@@ -320,7 +320,7 @@ const up = document.getElementById("up");
 function showUpcoming(list){
   setEvents(list, () => showUpcoming(ALL_EVENTS));
   const next = list.slice(0,3);
-  up.innerHTML = next.length ? next.map(eventCard).join("") : '<div class="msg">New dates coming soon. Check back shortly!</div>';
+  up.innerHTML = next.length ? next.map(eventCard).join("") : emptyBox("New dates coming soon","Courses and training can be set up around you. Request a date and we'll make it happen.");
 }
 loadEvents(showUpcoming).catch(()=>{ if(!ALL_EVENTS.length) up.innerHTML='<div class="msg">Couldn\'t load dates right now. <a href="events.html">Try the calendar</a>.</div>'; });
 

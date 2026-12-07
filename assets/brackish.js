@@ -50,6 +50,11 @@ function eventCard(e){
 
 const LEVELS = `<option>Never tried freediving</option><option>Tried it (no card yet)</option><option>Brackish Intro to Freediving</option><optgroup label="Molchanovs"><option>Molchanovs Discovery Wave</option><option>Molchanovs Wave 1</option><option>Molchanovs Wave 2</option><option>Molchanovs Wave 3</option><option>Molchanovs Wave 4</option><option>Molchanovs Instructor</option></optgroup><optgroup label="AIDA"><option>AIDA 1</option><option>AIDA 2</option><option>AIDA 3</option><option>AIDA 4</option><option>AIDA Instructor</option></optgroup><optgroup label="PADI"><option>PADI Basic Freediver</option><option>PADI Freediver</option><option>PADI Advanced Freediver</option><option>PADI Master Freediver</option><option>PADI Freediver Instructor</option></optgroup><optgroup label="Other"><option>SSI / other agency</option><option>Instructor, other agency</option></optgroup>`;
 
+function emptyBox(title, text){
+  return `<div class="empty"><img src="assets/brand/angus-head-ink.svg" alt=""><h3>${title}</h3><p>${text}</p>
+    <div class="acts"><button class="btn" data-request="">Request a date</button><a class="btn ghost" href="https://www.instagram.com/brackishfreediving/" rel="noopener" target="_blank">Follow for new dates</a></div></div>`;
+}
+
 /* Booking sheet */
 let ALL_EVENTS = [], onBooked = () => {};
 function setEvents(list, cb){ ALL_EVENTS = list; if(cb) onBooked = cb; }

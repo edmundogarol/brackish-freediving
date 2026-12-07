@@ -48,6 +48,7 @@ i.trip{background:var(--aqua)}i.training{background:var(--coral)}i.mine{backgrou
 .list{display:flex;flex-direction:column;gap:12px}
 .month{font:600 13px var(--head);letter-spacing:.2em;text-transform:uppercase;color:var(--muted);margin:14px 0 2px}
 .month:first-child{margin-top:0}
+.req[hidden]{display:none}
 .req{display:grid;grid-template-columns:56px 1fr auto;gap:16px;align-items:center;background:#fff;border:1.5px dashed var(--aqua);border-radius:18px;padding:18px 20px;margin-top:16px}
 .req img{width:56px}.req h3{font-size:22px;text-transform:uppercase}.req p{margin:4px 0 0;color:var(--muted);font-size:14px}
 .req .btn{background:var(--navy);color:var(--cream)}
@@ -129,7 +130,11 @@ function renderList(){
   let items = shown();
   if(selDay) items = items.filter(e => onDay(e, selDay));
   selNote.hidden = !selDay;
-  if(!items.length){ listEl.innerHTML = `<div class="msg">${selDay?"Nothing on this day.":"Nothing scheduled here yet. Check back soon!"}</div>`; return; }
+  const none = !ALL_EVENTS.length;
+  document.querySelector(".req").hidden = none;
+  if(!items.length){ listEl.innerHTML = selDay ? `<div class="msg">Nothing on this day.</div>`
+    : none ? emptyBox("New dates coming soon","We're setting the next courses, trips and training days. Want to go sooner? Request a date and we'll set one up around you.")
+    : `<div class="msg">Nothing in this category yet.</div>`; return; }
   let last="", html="";
   items.forEach(e=>{
     const m=toDate(e.start).toLocaleString("en",{month:"long",year:"numeric"});
