@@ -75,7 +75,7 @@ function openForm(id, wait){
       </div>
       <div class="two">
         <div><label for="f-spots">Spots</label><select id="f-spots" name="spots">${Array.from({length:Math.max(1,Math.min(left||1,4))},(_,i)=>`<option>${i+1}</option>`).join("")}</select></div>
-        <div><label for="f-level">Freediving level</label><select id="f-level" name="level"><option>Never tried</option><option>Beginner / Level 1</option><option>Level 2</option><option>Level 3+</option></select></div>
+        <div><label for="f-level">Highest freediving course</label><select id="f-level" name="level"><option>Never tried freediving</option><option>Tried it (no card yet)</option><option>Brackish Intro to Freediving</option><optgroup label="Molchanovs"><option>Molchanovs Discovery Wave</option><option>Molchanovs Wave 1</option><option>Molchanovs Wave 2</option><option>Molchanovs Wave 3</option><option>Molchanovs Wave 4</option></optgroup><optgroup label="AIDA"><option>AIDA 1</option><option>AIDA 2</option><option>AIDA 3</option><option>AIDA 4</option></optgroup><optgroup label="PADI"><option>PADI Basic Freediver</option><option>PADI Freediver</option><option>PADI Advanced Freediver</option><option>PADI Master Freediver</option></optgroup><optgroup label="Other"><option>SSI / other agency</option></optgroup></select></div>
       </div>
       <label for="f-notes">Anything we should know? (optional)</label><textarea id="f-notes" name="notes" rows="2" maxlength="500"></textarea>
       <input name="website" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px" aria-hidden="true">
