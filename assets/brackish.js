@@ -49,7 +49,7 @@ function eventCard(e){
         <div><div class="slots ${cls}">${label}</div><div class="bar"><i style="width:${pct}%"></i></div></div>
         ${left===0?`<button class="btn ghost" data-book="${esc(e.id)}" data-wait="1">Join waitlist</button>`:`<button class="btn" data-book="${esc(e.id)}">${k==="mine"?"Join session":"Request a spot"}</button>`}
       </div>
-      ${k==="mine"?`<p class="nonstudent">Not a Brackish student? <button type="button" data-request="${c==="depth"?"Depth training, Mabini":"Pool training"}">Request a training day</button></p>`:""}
+      ${k==="mine"?`<p class="nonstudent">Not a Brackish student? <button type="button" data-request="${c==="depth"?"Depth training, Mabini":"Pool training"}">Request a training day</button> · ${c==="depth"?"₱3,000":"₱2,000 (₱7,500 for 4)"}</p>`:""}
     </div>
   </article>`;
 }
@@ -126,7 +126,7 @@ const REQUESTS = [
   ["Molchanovs Discovery Wave / AIDA 1","₱5,000"],
   ["Beginner: Wave 1 / AIDA 2 / PADI Freediver","₱15,000"],
   ["Intermediate: Wave 2 / AIDA 3 / PADI Advanced","₱20,000"],
-  ["Pool training","₱2,000 / session"],
+  ["Pool training","₱2,000 / session · ₱7,500 for 4"],
   ["Depth training, Mabini","₱3,000 / session"],
   ["Private coaching, pool","₱3,500"],
   ["Private coaching, depth","₱5,000"],
