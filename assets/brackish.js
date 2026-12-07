@@ -1,5 +1,5 @@
 /* Brackish Freediving – shared site logic (events from the Google Sheet, booking form, menu). */
-const API_URL = "https://script.google.com/macros/s/AKfycbzlopHOtMktRrZEU-uL_ND-Htfyho66KvIAj4K34MCxVmWkXgo9O2Iz9smNQD24oWBy/exec";
+const API_URL = "https://script.google.com/macros/s/AKfycbxxAz6Y5RXUxa8sftQi_E4BQxZq633MW2Kc1Lx_WrB_5AWKG1mZV1Aq4Ru1fuvDOODjDg/exec";
 
 const KIND = {"Trip":"trip","Training":"training","My training":"mine"};
 const TAG = {trip:"Trip", training:"Training", mine:"Train with Edmundo"};
