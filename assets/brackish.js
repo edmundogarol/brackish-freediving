@@ -1,0 +1,103 @@
+/* Brackish Freediving – shared site logic (events from the Google Sheet, booking form, menu). */
+const API_URL = "https://script.google.com/macros/s/AKfycbzlopHOtMktRrZEU-uL_ND-Htfyho66KvIAj4K34MCxVmWkXgo9O2Iz9smNQD24oWBy/exec";
+
+const KIND = {"Trip":"trip","Training":"training","My training":"mine"};
+const TAG = {trip:"Trip", training:"Training", mine:"Train with Edmundo"};
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const toDate = d => new Date(d + "T00:00:00");
+const kindOf = e => KIND[e.type] || "trip";
+function dateRange(e){
+  const o={weekday:"short",month:"short",day:"numeric"};
+  return e.end && e.end!==e.start ? `${toDate(e.start).toLocaleDateString("en",o)} to ${toDate(e.end).toLocaleDateString("en",o)}` : toDate(e.start).toLocaleDateString("en",o);
+}
+
+/* Menu toggle (phones) */
+document.addEventListener("click", ev => {
+  const b = ev.target.closest(".menu-btn"); if(!b) return;
+  const nav = document.querySelector(".top nav"); const open = nav.classList.toggle("open");
+  b.setAttribute("aria-expanded", open);
+});
+
+/* Events: shows the last copy instantly, then refreshes from the sheet */
+async function loadEvents(onData){
+  const cached = sessionStorage.getItem("bf-events");
+  if(cached){ try{ onData(JSON.parse(cached)); }catch(_){} }
+  const r = await fetch(API_URL); const j = await r.json();
+  if(!j.ok) throw new Error("bad response");
+  sessionStorage.setItem("bf-events", JSON.stringify(j.events));
+  onData(j.events);
+  return j.events;
+}
+
+function eventCard(e){
+  const k=kindOf(e), left=e.slotsLeft, pct=e.slots?Math.round((e.slots-left)/e.slots*100):100;
+  const cls = left===0?"full":left<=2?"low":"";
+  const label = left===0?"Fully booked":`${left} of ${e.slots} slots left`;
+  const d=toDate(e.start);
+  return `<article class="ev" id="ev-${esc(e.id)}">
+    <div class="d"><small>${d.toLocaleString("en",{month:"short"})}</small><b>${d.getDate()}</b></div>
+    <div>
+      <span class="tag ${k}">${TAG[k]}</span>
+      <h3>${esc(e.name)}</h3>
+      <div class="meta">${dateRange(e)}${e.place?" · "+esc(e.place):""}${e.details?"<br>"+esc(e.details):""}${e.price?"<br><b>"+esc(e.price)+"</b>":""}</div>
+      <div class="row">
+        <div><div class="slots ${cls}">${label}</div><div class="bar"><i style="width:${pct}%"></i></div></div>
+        ${left===0?`<button class="btn ghost" data-book="${esc(e.id)}" data-wait="1">Join waitlist</button>`:`<button class="btn" data-book="${esc(e.id)}">Request a spot</button>`}
+      </div>
+    </div>
+  </article>`;
+}
+
+/* Booking sheet */
+let ALL_EVENTS = [], onBooked = () => {};
+function setEvents(list, cb){ ALL_EVENTS = list; if(cb) onBooked = cb; }
+document.addEventListener("click", ev => {
+  const b = ev.target.closest("[data-book]"); if(b) openForm(b.dataset.book, !!b.dataset.wait);
+});
+function sheetEls(){
+  let s=document.getElementById("sheet");
+  if(!s){ s=document.createElement("div"); s.id="sheet"; s.className="sheet"; s.innerHTML='<div class="panel" id="panel" role="dialog" aria-modal="true"></div>'; document.body.appendChild(s);
+    s.addEventListener("click", ev=>{ if(ev.target===s) s.classList.remove("open"); }); }
+  return [s, document.getElementById("panel")];
+}
+function openForm(id, wait){
+  const e = ALL_EVENTS.find(x=>x.id===id); if(!e) return;
+  const [sheet,panel]=sheetEls(), left=e.slotsLeft, close=()=>sheet.classList.remove("open");
+  panel.innerHTML=`
+    <span class="eyebrow">${wait?"Waitlist":"Request a spot"}</span>
+    <h2>${esc(e.name)}</h2>
+    <div class="meta" style="color:var(--muted)">${dateRange(e)}${e.place?" · "+esc(e.place):""}</div>
+    <form id="f">
+      <label for="f-name">Full name</label><input id="f-name" required name="name" autocomplete="name" maxlength="80">
+      <div class="two">
+        <div><label for="f-email">Email</label><input id="f-email" required type="email" name="email" autocomplete="email"></div>
+        <div><label for="f-phone">Mobile / WhatsApp</label><input id="f-phone" required type="tel" name="phone" autocomplete="tel"></div>
+      </div>
+      <div class="two">
+        <div><label for="f-spots">Spots</label><select id="f-spots" name="spots">${Array.from({length:Math.max(1,Math.min(left||1,4))},(_,i)=>`<option>${i+1}</option>`).join("")}</select></div>
+        <div><label for="f-level">Freediving level</label><select id="f-level" name="level"><option>Never tried</option><option>Beginner / Level 1</option><option>Level 2</option><option>Level 3+</option></select></div>
+      </div>
+      <label for="f-notes">Anything we should know? (optional)</label><textarea id="f-notes" name="notes" rows="2" maxlength="500"></textarea>
+      <input name="website" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px" aria-hidden="true">
+      <div class="err" id="err" role="alert"></div>
+      <div class="actions"><button type="button" class="btn ghost" id="cancel">Cancel</button><button class="btn" id="go">${wait?"Join waitlist":"Send request"}</button></div>
+    </form>`;
+  sheet.classList.add("open");
+  document.getElementById("cancel").onclick=close;
+  document.getElementById("f").onsubmit=async ev=>{
+    ev.preventDefault();
+    const data=Object.fromEntries(new FormData(ev.target)); data.eventId=id; data.waitlist=wait;
+    const go=document.getElementById("go"), err=document.getElementById("err");
+    go.disabled=true; go.textContent="Sending…"; err.textContent="";
+    let res;
+    try{ res=await (await fetch(API_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(data)})).json(); }
+    catch(_){ res={ok:false,error:"Couldn't send. Check your connection and try again."}; }
+    if(typeof res.slotsLeft==="number"){ e.slotsLeft=Math.max(0,res.slotsLeft); sessionStorage.removeItem("bf-events"); onBooked(); }
+    if(!res.ok){ err.textContent=res.error||"Something went wrong."; go.disabled=false; go.textContent=wait?"Join waitlist":"Send request"; return; }
+    const n=+data.spots;
+    panel.innerHTML=`<div class="done"><img src="assets/brand/angus-head-ink.svg" alt=""><h2>${wait?"You're on the waitlist":"Spot held for you"}</h2>
+      <p style="color:var(--muted)">${wait?"We'll message you if a spot opens up.":"We've held "+n+" spot"+(n>1?"s":"")+" and will message you within 24 hours to confirm and arrange your deposit."} A copy is on its way to your email.</p>
+      <button class="btn dark" id="done">Done</button></div>`;
+    document.getElementById("done").onclick=close;
+  };
+}
