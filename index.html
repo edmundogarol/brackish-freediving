@@ -56,6 +56,11 @@ section.block{padding:clamp(64px,9vw,110px) 0}
 .course dt{color:var(--muted)}.course dd{margin:0;font-weight:600}
 .course .btn{margin-top:auto;align-self:flex-start;background:var(--navy);color:var(--cream)}
 .course .btn:hover{background:var(--navy-2)}
+.cbtns{display:flex;flex-wrap:wrap;gap:10px;margin-top:auto}
+.course .cbtns .btn{margin-top:0}
+.course .btn.ghost{background:transparent;color:var(--navy);box-shadow:inset 0 0 0 1.5px var(--navy)}
+.course .btn.ghost:hover{background:var(--cream)}
+.perk .cbtns .btn{margin-top:0}.perk .btn.ghost{background:transparent;color:var(--cream);box-shadow:inset 0 0 0 1.5px var(--cream)}
 .also{margin-top:22px;background:var(--navy);color:var(--cream);border-radius:18px;padding:26px;display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap}
 .also h3{font-size:28px;text-transform:uppercase}.also p{margin:4px 0 0;opacity:.8}
 @media(max-width:900px){.courses{grid-template-columns:1fr}.course{display:grid;grid-template-columns:38% 1fr}.course .img{aspect-ratio:auto}}
@@ -166,7 +171,7 @@ section.block{padding:clamp(64px,9vw,110px) 0}
             <dt>AIDA 1</dt><dd>₱5,000</dd>
           </dl>
           <p style="font-size:14px">The ₱5,000 options add your first internationally recognised freediving card.</p>
-          <a class="btn" href="events.html?show=training">See class dates</a>
+          <div class="cbtns"><a class="btn" href="events.html?show=training">See class dates</a><a class="btn ghost" href="events.html?request=Intro+to+Freediving" data-request="Intro to Freediving">Request a date</a></div>
         </div>
       </article>
       <article class="course">
@@ -176,7 +181,7 @@ section.block{padding:clamp(64px,9vw,110px) 0}
           <p>Breath-hold, relaxation and breathing technique, buddying and rescue, then your first open-water dives in Mabini, Batangas, up to 20 m.</p>
           <dl><dt>Molchanovs</dt><dd>Wave 1</dd><dt>AIDA</dt><dd>AIDA 2</dd><dt>PADI</dt><dd>Freediver</dd></dl>
           <div class="price">₱15,000</div>
-          <a class="btn" href="events.html?show=training">See class dates</a>
+          <div class="cbtns"><a class="btn" href="events.html?show=training">See class dates</a><a class="btn ghost" href="events.html?request=Beginner%3A+Wave+1+%2F+AIDA+2+%2F+PADI+Freediver" data-request="Beginner: Wave 1 / AIDA 2 / PADI Freediver">Request a date</a></div>
         </div>
       </article>
       <article class="course">
@@ -186,7 +191,7 @@ section.block{padding:clamp(64px,9vw,110px) 0}
           <p>Go deeper, up to 30 m. Freefall, free immersion and your first no-fins (CNF) dives, plus deeper rescues.</p>
           <dl><dt>Molchanovs</dt><dd>Wave 2</dd><dt>AIDA</dt><dd>AIDA 3</dd><dt>PADI</dt><dd>Advanced Freediver</dd></dl>
           <div class="price">₱20,000</div>
-          <a class="btn" href="events.html?show=training">See class dates</a>
+          <div class="cbtns"><a class="btn" href="events.html?show=training">See class dates</a><a class="btn ghost" href="events.html?request=Intermediate%3A+Wave+2+%2F+AIDA+3+%2F+PADI+Advanced" data-request="Intermediate: Wave 2 / AIDA 3 / PADI Advanced">Request a date</a></div>
         </div>
       </article>
     </div>
@@ -195,7 +200,7 @@ section.block{padding:clamp(64px,9vw,110px) 0}
     <div class="perks">
       <div class="perk"><h3>Training</h3><p>For certified freedivers</p>
         <ul><li><span>Pool training</span><b>₱2,000 / session · ₱7,500 for 4</b></li><li><span>Depth training, Mabini</span><b>₱3,000 / session</b></li><li><span>Private coaching</span><b>Pool ₱3,500 · Depth ₱5,000</b></li></ul>
-        <a class="btn" href="events.html?show=training">Training dates</a></div>
+        <div class="cbtns"><a class="btn" href="events.html?show=training">Training dates</a><a class="btn ghost" href="events.html?request=Pool+training" data-request="Pool training">Request training</a></div></div>
       <div class="perk alt"><h3>Free coaching after your course</h3><p>Certified Wave 1 / AIDA 2 or higher with Brackish? Join our training days with free coaching whenever there are open slots. Pool or resort entry not included.</p></div>
       <div class="perk alt2"><h3>Barkada discount</h3><p>Sign up with friends. ₱1,000 off each when 2 or more join a certification course together.</p></div>
     </div>

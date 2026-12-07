@@ -48,6 +48,10 @@ i.trip{background:var(--aqua)}i.training{background:var(--coral)}i.mine{backgrou
 .list{display:flex;flex-direction:column;gap:12px}
 .month{font:600 13px var(--head);letter-spacing:.2em;text-transform:uppercase;color:var(--muted);margin:14px 0 2px}
 .month:first-child{margin-top:0}
+.req{display:grid;grid-template-columns:56px 1fr auto;gap:16px;align-items:center;background:#fff;border:1.5px dashed var(--aqua);border-radius:18px;padding:18px 20px;margin-top:16px}
+.req img{width:56px}.req h3{font-size:22px;text-transform:uppercase}.req p{margin:4px 0 0;color:var(--muted);font-size:14px}
+.req .btn{background:var(--navy);color:var(--cream)}
+@media(max-width:560px){.req{grid-template-columns:44px 1fr}.req img{width:44px}.req .btn{grid-column:1/-1}}
 .clear{background:none;border:0;color:var(--aqua-dk);font:600 14px var(--body);cursor:pointer;text-decoration:underline;padding:6px 0}
 </style>
 </head>
@@ -96,6 +100,7 @@ i.trip{background:var(--aqua)}i.training{background:var(--coral)}i.mine{backgrou
     <div>
       <div id="sel-note" hidden><button class="clear" id="clear">Show all dates</button></div>
       <div class="list" id="list"><div class="msg">Loading dates…</div></div>
+      <div class="req"><img src="assets/brand/angus-head-ink.svg" alt=""><div><h3>Don't see a date that works?</h3><p>Courses and training can be set up around you. Tell us what and when, and we'll make it happen.</p></div><button class="btn" data-request="">Request a date</button></div>
     </div>
   </div>
 </div>
@@ -172,6 +177,8 @@ function render(list){
   renderCal(); renderList();
 }
 view = null;
+const askFor = new URLSearchParams(location.search).get("request");
+if(askFor!==null) openRequest(askFor);
 loadEvents(render).catch(()=>{ if(!ALL_EVENTS.length) listEl.innerHTML='<div class="msg">Couldn\'t load the schedule. Please refresh, or message us directly.</div>'; });
 </script>
 </body>

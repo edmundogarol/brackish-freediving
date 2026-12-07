@@ -48,11 +48,14 @@ function eventCard(e){
   </article>`;
 }
 
+const LEVELS = `<option>Never tried freediving</option><option>Tried it (no card yet)</option><option>Brackish Intro to Freediving</option><optgroup label="Molchanovs"><option>Molchanovs Discovery Wave</option><option>Molchanovs Wave 1</option><option>Molchanovs Wave 2</option><option>Molchanovs Wave 3</option><option>Molchanovs Wave 4</option><option>Molchanovs Instructor</option></optgroup><optgroup label="AIDA"><option>AIDA 1</option><option>AIDA 2</option><option>AIDA 3</option><option>AIDA 4</option><option>AIDA Instructor</option></optgroup><optgroup label="PADI"><option>PADI Basic Freediver</option><option>PADI Freediver</option><option>PADI Advanced Freediver</option><option>PADI Master Freediver</option><option>PADI Freediver Instructor</option></optgroup><optgroup label="Other"><option>SSI / other agency</option><option>Instructor, other agency</option></optgroup>`;
+
 /* Booking sheet */
 let ALL_EVENTS = [], onBooked = () => {};
 function setEvents(list, cb){ ALL_EVENTS = list; if(cb) onBooked = cb; }
 document.addEventListener("click", ev => {
   const b = ev.target.closest("[data-book]"); if(b) openForm(b.dataset.book, !!b.dataset.wait);
+  const r = ev.target.closest("[data-request]"); if(r){ ev.preventDefault(); openRequest(r.dataset.request); }
 });
 function sheetEls(){
   let s=document.getElementById("sheet");
@@ -75,7 +78,7 @@ function openForm(id, wait){
       </div>
       <div class="two">
         <div><label for="f-spots">Spots</label><select id="f-spots" name="spots">${Array.from({length:Math.max(1,Math.min(left||1,4))},(_,i)=>`<option>${i+1}</option>`).join("")}</select></div>
-        <div><label for="f-level">Highest freediving course</label><select id="f-level" name="level"><option>Never tried freediving</option><option>Tried it (no card yet)</option><option>Brackish Intro to Freediving</option><optgroup label="Molchanovs"><option>Molchanovs Discovery Wave</option><option>Molchanovs Wave 1</option><option>Molchanovs Wave 2</option><option>Molchanovs Wave 3</option><option>Molchanovs Wave 4</option><option>Molchanovs Instructor</option></optgroup><optgroup label="AIDA"><option>AIDA 1</option><option>AIDA 2</option><option>AIDA 3</option><option>AIDA 4</option><option>AIDA Instructor</option></optgroup><optgroup label="PADI"><option>PADI Basic Freediver</option><option>PADI Freediver</option><option>PADI Advanced Freediver</option><option>PADI Master Freediver</option><option>PADI Freediver Instructor</option></optgroup><optgroup label="Other"><option>SSI / other agency</option><option>Instructor, other agency</option></optgroup></select></div>
+        <div><label for="f-level">Highest freediving course</label><select id="f-level" name="level">${LEVELS}</select></div>
       </div>
       <label for="f-notes">Anything we should know? (optional)</label><textarea id="f-notes" name="notes" rows="2" maxlength="500"></textarea>
       <input name="website" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px" aria-hidden="true">
@@ -97,6 +100,82 @@ function openForm(id, wait){
     const n=+data.spots;
     panel.innerHTML=`<div class="done"><img src="assets/brand/angus-head-ink.svg" alt=""><h2>${wait?"You're on the waitlist":"Spot held for you"}</h2>
       <p style="color:var(--muted)">${wait?"We'll message you if a spot opens up.":"We've held "+n+" spot"+(n>1?"s":"")+" and will message you within 24 hours to confirm and arrange your deposit."} A copy is on its way to your email.</p>
+      <button class="btn dark" id="done">Done</button></div>`;
+    document.getElementById("done").onclick=close;
+  };
+}
+
+/* Request a course or training when no date is scheduled */
+const REQUESTS = [
+  ["Intro to Freediving","₱3,500 all-in"],
+  ["Molchanovs Discovery Wave / AIDA 1","₱5,000"],
+  ["Beginner: Wave 1 / AIDA 2 / PADI Freediver","₱15,000"],
+  ["Intermediate: Wave 2 / AIDA 3 / PADI Advanced","₱20,000"],
+  ["Pool training","₱2,000 / session"],
+  ["Depth training, Mabini","₱3,000 / session"],
+  ["Private coaching, pool","₱3,500"],
+  ["Private coaching, depth","₱5,000"],
+  ["Something else","tell us in the notes"]
+];
+function openRequest(pick){
+  const [sheet,panel]=sheetEls(), close=()=>sheet.classList.remove("open");
+  const today=new Date(); today.setMinutes(today.getMinutes()-today.getTimezoneOffset());
+  const min=today.toISOString().slice(0,10);
+  panel.innerHTML=`
+    <span class="eyebrow">Request a date</span>
+    <h2>Book a course or training</h2>
+    <p style="color:var(--muted);margin:6px 0 0">No date that suits you? Tell us what you want and when, and we'll set one up with you.</p>
+    <form id="f">
+      <label for="f-course">What would you like?</label>
+      <select id="f-course" name="course" required>${REQUESTS.map(([n,p])=>`<option value="${esc(n)}"${n===pick?" selected":""}>${esc(n)} · ${esc(p)}</option>`).join("")}</select>
+      <div class="two">
+        <div><label for="f-from">Preferred date</label><input id="f-from" type="date" name="from" min="${min}"></div>
+        <div><label for="f-to">Or any time until (optional)</label><input id="f-to" type="date" name="to" min="${min}"></div>
+      </div>
+      <label for="f-flex">How flexible are you?</label>
+      <select id="f-flex" name="flex"><option>Those dates only</option><option selected>Flexible by a few days</option><option>Weekends only</option><option>Weekdays only</option><option>Any time, just get in touch</option></select>
+      <label for="f-name">Full name</label><input id="f-name" required name="name" autocomplete="name" maxlength="80">
+      <div class="two">
+        <div><label for="f-email">Email</label><input id="f-email" required type="email" name="email" autocomplete="email"></div>
+        <div><label for="f-phone">Mobile / WhatsApp</label><input id="f-phone" required type="tel" name="phone" autocomplete="tel"></div>
+      </div>
+      <div class="two">
+        <div><label for="f-spots">How many people?</label><select id="f-spots" name="spots">${Array.from({length:8},(_,i)=>`<option>${i+1}</option>`).join("")}</select></div>
+        <div><label for="f-level">Highest freediving course</label><select id="f-level" name="level">${LEVELS}</select></div>
+      </div>
+      <p id="barkada" style="font-size:13px;color:var(--muted);margin:8px 0 0" hidden>Barkada discount: ₱1,000 off each when 2 or more join a certification course together.</p>
+      <label for="f-notes">Anything we should know? (optional)</label><textarea id="f-notes" name="notes" rows="2" maxlength="500" placeholder="Preferred agency (Molchanovs, AIDA, PADI), times that suit you, goals…"></textarea>
+      <input name="website" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px" aria-hidden="true">
+      <div class="err" id="err" role="alert"></div>
+      <div class="actions"><button type="button" class="btn ghost" id="cancel">Cancel</button><button class="btn" id="go">Send request</button></div>
+    </form>`;
+  sheet.classList.add("open");
+  const f=document.getElementById("f"), from=f.from, to=f.to, flex=f.flex, spots=f.spots;
+  const bark=()=>document.getElementById("barkada").hidden = +spots.value<2;
+  spots.onchange=bark;
+  from.onchange=()=>{ to.min=from.value||min; if(to.value && to.value<from.value) to.value=""; };
+  document.getElementById("cancel").onclick=close;
+  f.onsubmit=async ev=>{
+    ev.preventDefault();
+    const err=document.getElementById("err"), go=document.getElementById("go");
+    const anyTime=flex.value.startsWith("Any time");
+    if(!from.value && !anyTime){ err.textContent="Pick a preferred date, or choose \"Any time\"."; return; }
+    const nice=v=>toDate(v).toLocaleDateString("en",{weekday:"short",month:"short",day:"numeric",year:"numeric"});
+    const when=[from.value?nice(from.value)+(to.value&&to.value!==from.value?" to "+nice(to.value):""):"", flex.value].filter(Boolean).join(" · ");
+    const d=Object.fromEntries(new FormData(f));
+    const data={request:true, course:d.course, dates:when, name:d.name, email:d.email, phone:d.phone, spots:d.spots, level:d.level, notes:d.notes, website:d.website};
+    go.disabled=true; go.textContent="Sending…"; err.textContent="";
+    let res;
+    try{ res=await (await fetch(API_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(data)})).json(); }
+    catch(_){ res={ok:false,error:"Couldn't send. Check your connection and try again."}; }
+    if(res.ok && res.status!=="request" && res.status!=="held") res={ok:false};
+    if(!res.ok){
+      err.innerHTML=res.error && res.error!=="That event is no longer available." ? esc(res.error)
+        : 'Requests aren\'t switched on yet. Please message us on <a href="https://www.instagram.com/brackishfreediving/" rel="noopener">Instagram</a> for now.';
+      go.disabled=false; go.textContent="Send request"; return;
+    }
+    panel.innerHTML=`<div class="done"><img src="assets/brand/angus-head-ink.svg" alt=""><h2>Request sent</h2>
+      <p style="color:var(--muted)">Thanks! We'll message you within 24 hours to lock in a date for <b>${esc(d.course)}</b>. A copy is on its way to your email.</p>
       <button class="btn dark" id="done">Done</button></div>`;
     document.getElementById("done").onclick=close;
   };

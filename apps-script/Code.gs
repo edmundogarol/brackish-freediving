@@ -5,6 +5,8 @@
  *  - "Events" tab: one row per trip / session. You edit this.
  *  - "Bookings" tab: one row per request. The website adds rows here.
  *    Change Status to Confirmed or Cancelled; Cancelled frees the slots.
+ *    "Request" rows have no Event ID: a diver asked for a course or training
+ *    on dates of their choice. Set a date with them, then add it to Events.
  *
  * Slots left = Total slots − spots on bookings with Status "Held" or "Confirmed".
  */
@@ -13,7 +15,7 @@ var TZ = 'Asia/Manila';
 var EVENTS = 'Events';
 var BOOKINGS = 'Bookings';
 var TYPES = ['Trip', 'Training', 'My training'];
-var STATUSES = ['Held', 'Confirmed', 'Waitlist', 'Cancelled'];
+var STATUSES = ['Request', 'Held', 'Confirmed', 'Waitlist', 'Cancelled'];
 var EV_HEAD = ['ID (auto)', 'Type', 'Name', 'Location', 'Start date', 'End date', 'Price', 'Total slots', 'Details', 'Show on site', 'Slots left'];
 var BK_HEAD = ['Received', 'Event ID', 'Event', 'Event date', 'Name', 'Email', 'Mobile', 'Spots', 'Level', 'Notes', 'Status'];
 
@@ -61,7 +63,7 @@ function setup() {
   style_(bk, BK_HEAD.length, [140, 80, 220, 110, 160, 200, 130, 60, 130, 240, 110]);
   bk.getRange('A2:A').setNumberFormat('d mmm yyyy h:mm am/pm');
   bk.getRange('K2:K').setDataValidation(SpreadsheetApp.newDataValidation().requireValueInList(STATUSES, true).build());
-  var rules = [['Held', '#fef3c7'], ['Confirmed', '#dcfce7'], ['Waitlist', '#e0e7ff'], ['Cancelled', '#f3f4f6']].map(function (r) {
+  var rules = [['Request', '#fde2d8'], ['Held', '#fef3c7'], ['Confirmed', '#dcfce7'], ['Waitlist', '#e0e7ff'], ['Cancelled', '#f3f4f6']].map(function (r) {
     return SpreadsheetApp.newConditionalFormatRule().whenTextEqualTo(r[0]).setBackground(r[1])
       .setRanges([bk.getRange('K2:K')]).build();
   });
@@ -105,6 +107,8 @@ function doPost(e) {
     var spots = Math.max(1, Math.min(10, parseInt(b.spots, 10) || 1));
     if (!name || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email) || !phone) return json_({ ok: false, error: 'Please fill in your name, email and mobile.' });
 
+    if (b.request) return request_(b, lock, { name: name, email: email, phone: phone, spots: spots });
+
     lock.waitLock(20000);
     var ev = listEvents_().filter(function (x) { return x.id === b.eventId; })[0];
     if (!ev) return json_({ ok: false, error: 'That event is no longer available.' });
@@ -126,6 +130,45 @@ function doPost(e) {
   } finally {
     try { lock.releaseLock(); } catch (_) {}
   }
+}
+
+/** A course or training request with no scheduled date yet. Holds nothing; just logs and emails. */
+function request_(b, lock, p) {
+  p.what = clean_(b.course, 100);
+  p.dates = clean_(b.dates, 160);
+  p.level = clean_(b.level, 40);
+  p.notes = clean_(b.notes, 500);
+  if (!p.what) return json_({ ok: false, error: 'Please pick a course or training.' });
+  if (!p.dates) return json_({ ok: false, error: 'Please tell us when suits you.' });
+  lock.waitLock(20000);
+  SpreadsheetApp.getActive().getSheetByName(BOOKINGS).appendRow([
+    new Date(), '', safe_('Request: ' + p.what), safe_(p.dates), safe_(p.name), safe_(p.email), "'" + p.phone, p.spots,
+    safe_(p.level), safe_(p.notes), 'Request'
+  ]);
+  SpreadsheetApp.flush();
+  lock.releaseLock();
+  var owner = ownerEmail_();
+  MailApp.sendEmail({
+    to: owner, replyTo: p.email,
+    subject: 'New request: ' + p.what + ' (' + p.spots + ' ' + (p.spots > 1 ? 'people' : 'person') + ') – ' + p.name,
+    body: [
+      p.name + ' wants to book ' + p.what + '. No date is scheduled yet.',
+      '', 'When: ' + p.dates, 'People: ' + p.spots, 'Level: ' + p.level,
+      'Name: ' + p.name, 'Email: ' + p.email, 'Mobile: ' + p.phone, 'Notes: ' + (p.notes || '-'),
+      '', 'Agree a date with them, then add it on the Events tab if others can join.',
+      'Bookings sheet: ' + SpreadsheetApp.getActive().getUrl(), '', 'Reply to this email to reach ' + p.name + '.'
+    ].join('\n')
+  });
+  MailApp.sendEmail({
+    to: p.email, replyTo: owner, name: 'Brackish Freediving',
+    subject: 'We got your request: ' + p.what,
+    body: [
+      'Hi ' + p.name.split(' ')[0] + ',', '',
+      'Thanks for asking about ' + p.what + ' (' + p.dates + '). We will message you within 24 hours to lock in a date that works.',
+      '', 'See you in the water,', 'Brackish Freediving'
+    ].join('\n')
+  });
+  return json_({ ok: true, status: 'request' });
 }
 
 /* ---------- Helpers ---------- */
