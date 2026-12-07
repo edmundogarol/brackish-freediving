@@ -37,12 +37,12 @@ function eventCard(e){
   return `<article class="ev" id="ev-${esc(e.id)}">
     <div class="d"><small>${d.toLocaleString("en",{month:"short"})}</small><b>${d.getDate()}</b></div>
     <div>
-      <span class="tag ${k}">${TAG[k]}</span>
+      <span class="tag ${k}">${TAG[k]}</span>${k==="mine"?`<span class="notclass">Not a class · train alongside Coach Yung</span>`:""}
       <h3>${esc(e.name)}</h3>
       <div class="meta">${dateRange(e)}${e.place?" · "+esc(e.place):""}${e.details?"<br>"+esc(e.details):""}${e.price?"<br><b>"+esc(e.price)+"</b>":""}</div>
       <div class="row">
         <div><div class="slots ${cls}">${label}</div><div class="bar"><i style="width:${pct}%"></i></div></div>
-        ${left===0?`<button class="btn ghost" data-book="${esc(e.id)}" data-wait="1">Join waitlist</button>`:`<button class="btn" data-book="${esc(e.id)}">Request a spot</button>`}
+        ${left===0?`<button class="btn ghost" data-book="${esc(e.id)}" data-wait="1">Join waitlist</button>`:`<button class="btn" data-book="${esc(e.id)}">${k==="mine"?"Ask to join":"Request a spot"}</button>`}
       </div>
     </div>
   </article>`;
@@ -71,10 +71,12 @@ function sheetEls(){
 function openForm(id, wait){
   const e = ALL_EVENTS.find(x=>x.id===id); if(!e) return;
   const [sheet,panel]=sheetEls(), left=e.slotsLeft, close=()=>sheet.classList.remove("open");
+  const mine=kindOf(e)==="mine", free=/free/i.test(e.price||"");
   panel.innerHTML=`
-    <span class="eyebrow">${wait?"Waitlist":"Request a spot"}</span>
+    <span class="eyebrow">${wait?"Waitlist":mine?"Ask to join":"Request a spot"}</span>
     <h2>${esc(e.name)}</h2>
     <div class="meta" style="color:var(--muted)">${dateRange(e)}${e.place?" · "+esc(e.place):""}</div>
+    ${mine?`<p class="minenote">This is Coach Yung's own training, not a lesson. You train alongside him and get pointers and drills where he can, but he'll be working on his own dives too. For certified freedivers.</p>`:""}
     <form id="f">
       <label for="f-name">Full name</label><input id="f-name" required name="name" autocomplete="name" maxlength="80">
       <div class="two">
@@ -88,7 +90,7 @@ function openForm(id, wait){
       <label for="f-notes">Anything we should know? (optional)</label><textarea id="f-notes" name="notes" rows="2" maxlength="500"></textarea>
       <input name="website" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px" aria-hidden="true">
       <div class="err" id="err" role="alert"></div>
-      <div class="actions"><button type="button" class="btn ghost" id="cancel">Cancel</button><button class="btn" id="go">${wait?"Join waitlist":"Send request"}</button></div>
+      <div class="actions"><button type="button" class="btn ghost" id="cancel">Cancel</button><button class="btn" id="go">${wait?"Join waitlist":mine?"Ask to join":"Send request"}</button></div>
     </form>`;
   sheet.classList.add("open");
   document.getElementById("cancel").onclick=close;
@@ -101,10 +103,10 @@ function openForm(id, wait){
     try{ res=await (await fetch(API_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(data)})).json(); }
     catch(_){ res={ok:false,error:"Couldn't send. Check your connection and try again."}; }
     if(typeof res.slotsLeft==="number"){ e.slotsLeft=Math.max(0,res.slotsLeft); sessionStorage.removeItem("bf-events"); onBooked(); }
-    if(!res.ok){ err.textContent=res.error||"Something went wrong."; go.disabled=false; go.textContent=wait?"Join waitlist":"Send request"; return; }
+    if(!res.ok){ err.textContent=res.error||"Something went wrong."; go.disabled=false; go.textContent=wait?"Join waitlist":mine?"Ask to join":"Send request"; return; }
     const n=+data.spots;
     panel.innerHTML=`<div class="done"><img src="assets/brand/angus-head-ink.svg" alt=""><h2>${wait?"You're on the waitlist":"Spot held for you"}</h2>
-      <p style="color:var(--muted)">${wait?"We'll message you if a spot opens up.":"We've held "+n+" spot"+(n>1?"s":"")+" and will message you within 24 hours to confirm and arrange your deposit."} A copy is on its way to your email.</p>
+      <p style="color:var(--muted)">${wait?"We'll message you if a spot opens up.":"We've held "+n+" spot"+(n>1?"s":"")+" and will message you within 24 hours to confirm"+(free?" the details.":" and arrange your deposit.")} A copy is on its way to your email.</p>
       <button class="btn dark" id="done">Done</button></div>`;
     document.getElementById("done").onclick=close;
   };
@@ -137,6 +139,7 @@ function openRequest(pick){
         <div><label for="f-from">Preferred date</label><input id="f-from" type="date" name="from" min="${min}"></div>
         <div><label for="f-to">Or any time until (optional)</label><input id="f-to" type="date" name="to" min="${min}"></div>
       </div>
+      <p class="avail"><b>When Coach Yung can teach:</b> any day, 3 to 9 PM. Depth sessions for courses: weekends from 9 AM in Mabini, Batangas.</p>
       <label for="f-flex">How flexible are you?</label>
       <select id="f-flex" name="flex"><option>Those dates only</option><option selected>Flexible by a few days</option><option>Weekends only</option><option>Weekdays only</option><option>Any time, just get in touch</option></select>
       <label for="f-name">Full name</label><input id="f-name" required name="name" autocomplete="name" maxlength="80">

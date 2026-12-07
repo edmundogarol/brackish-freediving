@@ -219,7 +219,7 @@ function notify_(ev, status, p) {
     body: [
       'Hi ' + p.name.split(' ')[0] + ',', '',
       status === 'Held'
-        ? 'Thanks for your request for ' + ev.name + ' (' + ev.dateText + '). We are holding ' + p.spots + ' spot' + (p.spots > 1 ? 's' : '') + ' for you and will message you within 24 hours to confirm and arrange your deposit.'
+        ? 'Thanks for your request for ' + ev.name + ' (' + ev.dateText + '). We are holding ' + p.spots + ' spot' + (p.spots > 1 ? 's' : '') + ' for you and will message you within 24 hours to confirm' + (/free/i.test(ev.price) ? ' the details.' : ' and arrange your deposit.')
         : 'You are on the waitlist for ' + ev.name + ' (' + ev.dateText + '). We will message you if a spot opens up.',
       '', 'See you in the water,', 'Brackish Freediving'
     ].join('\n')
