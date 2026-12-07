@@ -7,6 +7,9 @@
 const QUERY = process.env.GOOGLE_PLACE_QUERY || "Brackish Freediving";
 
 module.exports = async (req, res) => {
+  // Only the plain URL is answered, so every visitor shares the one cached copy and
+  // nobody can force extra Google calls with ?random=… or other methods.
+  if (req.method !== "GET" || (req.url || "").includes("?")) return send(res, 400, { ok: false, reason: "bad request" }, 86400);
   const key = process.env.GOOGLE_PLACES_KEY;
   if (!key) return send(res, 200, { ok: false, reason: "not set up" }, 300);
   try {
