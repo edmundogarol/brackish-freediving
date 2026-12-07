@@ -15,7 +15,9 @@ module.exports = async (req, res) => {
       const s = await fetch("https://places.googleapis.com/v1/places:searchText", {
         method: "POST",
         headers: { "Content-Type": "application/json", "X-Goog-Api-Key": key, "X-Goog-FieldMask": "places.id" },
-        body: JSON.stringify({ textQuery: QUERY, maxResultCount: 1 })
+        // Biased to the pin on his Google Maps listing (Brackish Freediving, Mandaluyong/Pasig area)
+        body: JSON.stringify({ textQuery: QUERY, maxResultCount: 1,
+          locationBias: { circle: { center: { latitude: 14.5689524, longitude: 121.0491478 }, radius: 1000 } } })
       }).then(r => r.json());
       id = s.places && s.places[0] && s.places[0].id;
       if (!id) return send(res, 200, { ok: false, reason: "place not found" }, 3600);
