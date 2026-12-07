@@ -200,7 +200,7 @@ function openRequest(pick){
 /* Gear: request to purchase (no checkout; lands in the Bookings sheet as a Request) */
 const TEE_SIZES = ["XS","S","M","L","XL","XXL"];
 const GEAR = [
-  {id:"angus-classic", cat:"T-shirt", name:"B. Angus Classic Tee", img:"angus-classic-tee", desc:"Coach B. Angus front and centre. Soft, breathable cotton, classic fit.", sizes:TEE_SIZES},
+  {id:"angus-classic", cat:"T-shirt", name:"B. Angus Classic Tee", img:"angus-classic-tee", desc:"Coach B. Angus front and centre. Soft, breathable cotton, classic fit.", sizes:TEE_SIZES, sleeve:true},
   {id:"angus-emblem", cat:"T-shirt", name:"B. Angus Emblem Tee", img:"angus-emblem-tee", desc:"Small Angus on the chest, Angus on the line on the back. Quick-dry training fabric.", sizes:TEE_SIZES, sleeve:true},
   {id:"line-diving", cat:"T-shirt", name:"Line Diving Tee", img:"line-diving-tee", desc:"Brackish logo on the chest, Angus line diving on the back. Quick-dry training fabric.", sizes:TEE_SIZES, sleeve:true},
   {id:"signature", cat:"T-shirt", name:"Signature Tee", img:"signature-tee", desc:"Brackish chest logo, Angus emblem and motto on the back. Quick-dry training fabric.", sizes:TEE_SIZES, sleeve:true},
@@ -223,7 +223,7 @@ function openBuy(id){
         ${g.sizes?`<div><label for="f-size">Size</label><select id="f-size" name="size">${g.sizes.map(s=>`<option${s==="M"?" selected":""}>${s}</option>`).join("")}</select></div>`:""}
         <div><label for="f-qty">Quantity</label><select id="f-qty" name="qty">${Array.from({length:10},(_,i)=>`<option>${i+1}</option>`).join("")}</select></div>
       </div>
-      ${named?`<label for="f-print">${g.back?"Name on the back":"Name on the sleeve"} (optional)</label><input id="f-print" name="print" maxlength="14" placeholder="e.g. AYIE" style="text-transform:uppercase">`:""}
+      ${named?`<label for="f-print">${g.back?"Name on the back":"Name on the sleeve"} (optional, free)</label><input id="f-print" name="print" maxlength="14" placeholder="e.g. AYIE" style="text-transform:uppercase">`:""}
       <label for="f-get">Pickup or delivery</label>
       <select id="f-get" name="get"><option>Pick up at a Brackish session</option><option>Deliver to me (shipping fee applies)</option></select>
       <label for="f-name">Full name</label><input id="f-name" required name="name" autocomplete="name" maxlength="80">
