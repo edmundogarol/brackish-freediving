@@ -7,3 +7,7 @@ Website for [brackishfreediving.com](https://brackishfreediving.com): courses, c
 - `apps-script/Code.gs` the Google Apps Script behind the "Brackish Schedule" sheet (events, bookings, emails)
 
 Events are managed in the Google Sheet. Pushing to `main` deploys the site on Vercel.
+
+## Workflow
+- `staging` branch = preview of the next batch: https://brackish-freediving-git-staging-edmundogarols-projects.vercel.app
+- `main` = live site. Merge staging into main only when Edmundo says publish.
