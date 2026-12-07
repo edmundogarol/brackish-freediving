@@ -196,3 +196,68 @@ function openRequest(pick){
     document.getElementById("done").onclick=close;
   };
 }
+
+/* Gear: request to purchase (no checkout; lands in the Bookings sheet as a Request) */
+const TEE_SIZES = ["XS","S","M","L","XL","XXL"];
+const GEAR = [
+  {id:"angus-classic", cat:"T-shirt", name:"B. Angus Classic Tee", img:"angus-classic-tee", desc:"Coach B. Angus front and centre. Soft, breathable cotton, classic fit.", sizes:TEE_SIZES},
+  {id:"angus-emblem", cat:"T-shirt", name:"B. Angus Emblem Tee", img:"angus-emblem-tee", desc:"Small Angus on the chest, Angus on the line on the back. Quick-dry training fabric.", sizes:TEE_SIZES, sleeve:true},
+  {id:"line-diving", cat:"T-shirt", name:"Line Diving Tee", img:"line-diving-tee", desc:"Brackish logo on the chest, Angus line diving on the back. Quick-dry training fabric.", sizes:TEE_SIZES, sleeve:true},
+  {id:"signature", cat:"T-shirt", name:"Signature Tee", img:"signature-tee", desc:"Brackish chest logo, Angus emblem and motto on the back. Quick-dry training fabric.", sizes:TEE_SIZES, sleeve:true},
+  {id:"signature-big", cat:"T-shirt", name:"Signature Tee · Big Logo", img:"signature-tee-big-logo", desc:"Large Brackish logo on the front, your name and the motto on the back.", sizes:TEE_SIZES, back:true},
+  {id:"keychain", cat:"Accessory", name:"B. Angus Keychain", img:"angus-keychain", desc:"3D-printed Angus figure with hand-painted details. Light enough for your dive bag."},
+  {id:"eq-trainer", cat:"Training tool", name:"Equalisation Trainer", img:"equalisation-trainer", desc:"3D-printed trainer for practising equalisation on land. Textured grip, pocket size."},
+  {id:"stickers", cat:"Accessory", name:"Sticker Collection", img:"sticker-collection", desc:"Waterproof, UV-resistant vinyl stickers: Angus, the Brackish fish and the emblem."}
+];
+document.addEventListener("click", ev => { const b = ev.target.closest("[data-buy]"); if(b) openBuy(b.dataset.buy); });
+function openBuy(id){
+  const g = GEAR.find(x=>x.id===id); if(!g) return;
+  const [sheet,panel]=sheetEls(), close=()=>sheet.classList.remove("open");
+  const named = g.sleeve||g.back;
+  panel.innerHTML=`
+    <span class="eyebrow">Request to buy</span>
+    <h2>${esc(g.name)}</h2>
+    <div class="meta" style="color:var(--muted)">${esc(g.price||"Price on request")} · we'll confirm before you pay</div>
+    <form id="f">
+      <div class="two">
+        ${g.sizes?`<div><label for="f-size">Size</label><select id="f-size" name="size">${g.sizes.map(s=>`<option${s==="M"?" selected":""}>${s}</option>`).join("")}</select></div>`:""}
+        <div><label for="f-qty">Quantity</label><select id="f-qty" name="qty">${Array.from({length:10},(_,i)=>`<option>${i+1}</option>`).join("")}</select></div>
+      </div>
+      ${named?`<label for="f-print">${g.back?"Name on the back":"Name on the sleeve"} (optional)</label><input id="f-print" name="print" maxlength="14" placeholder="e.g. AYIE" style="text-transform:uppercase">`:""}
+      <label for="f-get">Pickup or delivery</label>
+      <select id="f-get" name="get"><option>Pick up at a Brackish session</option><option>Deliver to me (shipping fee applies)</option></select>
+      <label for="f-name">Full name</label><input id="f-name" required name="name" autocomplete="name" maxlength="80">
+      <div class="two">
+        <div><label for="f-email">Email</label><input id="f-email" required type="email" name="email" autocomplete="email"></div>
+        <div><label for="f-phone">Mobile / WhatsApp</label><input id="f-phone" required type="tel" name="phone" autocomplete="tel"></div>
+      </div>
+      <label for="f-notes">Anything else? (optional)</label><textarea id="f-notes" name="notes" rows="2" maxlength="500" placeholder="Other items, colours, delivery city…"></textarea>
+      <input name="website" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px" aria-hidden="true">
+      <div class="err" id="err" role="alert"></div>
+      <div class="actions"><button type="button" class="btn ghost" id="cancel">Cancel</button><button class="btn" id="go">Send request</button></div>
+    </form>`;
+  sheet.classList.add("open");
+  document.getElementById("cancel").onclick=close;
+  const f=document.getElementById("f");
+  f.onsubmit=async ev=>{
+    ev.preventDefault();
+    const d=Object.fromEntries(new FormData(f)), err=document.getElementById("err"), go=document.getElementById("go");
+    const print=(d.print||"").trim().toUpperCase();
+    const what=["Gear: "+g.name, d.size?"size "+d.size:"", "qty "+d.qty, print?(g.back?"back":"sleeve")+" name "+print:""].filter(Boolean).join(" · ");
+    const data={request:true, course:what, dates:d.get, name:d.name, email:d.email, phone:d.phone, spots:d.qty, level:"Gear order", notes:d.notes, website:d.website};
+    go.disabled=true; go.textContent="Sending…"; err.textContent="";
+    let res;
+    try{ res=await (await fetch(API_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(data)})).json(); }
+    catch(_){ res={ok:false,error:"Couldn't send. Check your connection and try again."}; }
+    if(res.ok && res.status!=="request") res={ok:false};
+    if(!res.ok){
+      err.innerHTML=res.error && res.error!=="That event is no longer available." ? esc(res.error)
+        : 'Requests aren\'t switched on yet. Please message us on <a href="https://www.instagram.com/brackishfreediving/" rel="noopener">Instagram</a> for now.';
+      go.disabled=false; go.textContent="Send request"; return;
+    }
+    panel.innerHTML=`<div class="done"><img src="assets/brand/angus-head-ink.svg" alt=""><h2>Request sent</h2>
+      <p style="color:var(--muted)">Thanks! We'll message you within 24 hours to confirm price, ${d.size?"size, ":""}and pickup or delivery for your <b>${esc(g.name)}</b>. A copy is on its way to your email.</p>
+      <button class="btn dark" id="done">Done</button></div>`;
+    document.getElementById("done").onclick=close;
+  };
+}

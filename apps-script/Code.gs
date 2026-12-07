@@ -164,7 +164,9 @@ function request_(b, lock, p) {
     subject: 'We got your request: ' + p.what,
     body: [
       'Hi ' + p.name.split(' ')[0] + ',', '',
-      'Thanks for asking about ' + p.what + ' (' + p.dates + '). We will message you within 24 hours to lock in a date that works.',
+      /^Gear:/.test(p.what)
+        ? 'Thanks for your order request: ' + p.what.replace(/^Gear: /, '') + ' (' + p.dates + '). We will message you within 24 hours to confirm the price and arrange payment and pickup or delivery.'
+        : 'Thanks for asking about ' + p.what + ' (' + p.dates + '). We will message you within 24 hours to lock in a date that works.',
       '', 'See you in the water,', 'Brackish Freediving'
     ].join('\n')
   });

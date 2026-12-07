@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Gear & merch · Brackish Freediving</title>
+<meta name="description" content="Brackish Freediving gear: Angus tees, keychains, stickers and a 3D-printed equalisation trainer. Request to purchase and we will confirm with you directly.">
+<meta name="theme-color" content="#0A2E3B">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/brand/favicon-32.png">
+<link rel="apple-touch-icon" href="/assets/brand/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<meta name="apple-mobile-web-app-title" content="Brackish">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600;700&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.css">
+<style>
+.intro{background:var(--navy);color:var(--cream);padding:46px 0 56px;position:relative;overflow:hidden}
+.intro h1{font-size:clamp(44px,6vw,76px);text-transform:uppercase;margin-top:8px}
+.intro p{opacity:.85;max-width:560px;margin:14px 0 0;font-size:17px}
+.intro img.angus{position:absolute;right:max(22px,calc(50% - 560px));bottom:-14px;height:190px;opacity:.95}
+@media(max-width:700px){.intro img.angus{display:none}}
+.how{display:flex;gap:10px 26px;flex-wrap:wrap;margin:22px 0 0;padding:0;list-style:none;font-size:14px;opacity:.9}
+.how li{display:flex;gap:8px;align-items:center}.how b{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--aqua);color:var(--navy);font-size:13px}
+.gear{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:20px;padding:40px 0 80px}
+.item{background:#fff;border:1px solid var(--line);border-radius:18px;overflow:hidden;display:flex;flex-direction:column}
+.item .ph{aspect-ratio:1;background:#eceae6;cursor:zoom-in}.item .ph img{width:100%;height:100%;object-fit:cover;display:block}
+.item .bd{padding:16px 18px 18px;display:flex;flex-direction:column;gap:6px;flex:1}
+.item .cat{font:600 11px var(--head);letter-spacing:.16em;text-transform:uppercase;color:var(--aqua-dk)}
+.item h3{font-size:24px;text-transform:uppercase}
+.item p{margin:0;color:var(--muted);font-size:14px}
+.item .pr{font-weight:700;color:var(--navy);margin-top:auto;padding-top:8px}
+.item .btn{margin-top:8px;background:var(--navy);color:var(--cream);align-self:flex-start}
+.zoom{position:fixed;inset:0;background:rgba(10,46,59,.85);display:none;place-items:center;z-index:60;padding:20px;cursor:zoom-out}
+.zoom.open{display:grid}.zoom img{max-width:min(92vw,900px);max-height:88vh;border-radius:14px}
+</style>
+</head>
+<body>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="logo" href="./" aria-label="Brackish Freediving home"><img src="assets/brand/logo-dark-notag.svg" alt="Brackish Freediving"></a>
+    <button class="menu-btn" aria-label="Menu" aria-expanded="false"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
+    <nav>
+      <a href="./#courses">Courses</a>
+      <a href="events.html">Events &amp; trips</a>
+      <a href="./#angus">Meet Angus</a>
+      <a href="./#tools">Tools<small class="free">free</small></a>
+      <a href="gear.html" class="on">Gear</a>
+      <a class="btn" href="events.html">Book a spot</a>
+    </nav>
+  </div>
+</header>
+
+
+<main>
+<section class="intro">
+  <div class="wrap">
+    <div class="eyebrow">Gear &amp; merch</div>
+    <h1>Brackish gear</h1>
+    <p>Tees, Angus keychains, stickers and training tools, made for freedivers. Send a request and we'll confirm price, size and pickup or delivery with you directly.</p>
+    <ul class="how"><li><b>1</b>Pick an item</li><li><b>2</b>Send a request</li><li><b>3</b>We confirm and arrange payment</li></ul>
+  </div>
+  <img class="angus" src="assets/brand/angus-stand-cream.svg" alt="">
+</section>
+<div class="wrap"><div class="gear" id="gear"></div></div>
+</main>
+<div class="zoom" id="zoom"><img alt=""></div>
+
+<footer>
+  <div class="wrap">
+    <div><img class="flogo" src="assets/brand/logo-dark.svg" alt="Brackish Freediving"><p style="opacity:.75;margin-top:14px">Freediving courses and training.<br>Manila · Mabini, Batangas</p></div>
+    <div><h4>Explore</h4><a href="./#courses">Courses</a><a href="events.html">Events &amp; trips</a><a href="./#angus">Meet Angus</a></div>
+    <div><h4>Courses by</h4><a href="https://www.aidainternational.org" rel="noopener">AIDA</a><a href="https://molchanovs.com" rel="noopener">Molchanovs</a><a href="https://www.padi.com/freediving" rel="noopener">PADI</a></div>
+    <div><h4>Follow</h4><a href="https://www.instagram.com/brackishfreediving/" rel="noopener">Instagram @brackishfreediving</a><a href="https://www.instagram.com/edmundogarol/" rel="noopener">Coach @edmundogarol</a></div>
+    <div class="fine">© <span id="yr"></span> Brackish Freediving</div>
+  </div>
+</footer>
+
+<script src="assets/brackish.js"></script>
+<script>
+document.getElementById("yr").textContent = new Date().getFullYear();
+document.getElementById("gear").innerHTML = GEAR.map(g=>`<article class="item">
+  <div class="ph" data-zoom="assets/gear/${g.img}.jpg"><img src="assets/gear/${g.img}.jpg" alt="${esc(g.name)}" loading="lazy"></div>
+  <div class="bd"><span class="cat">${esc(g.cat)}</span><h3>${esc(g.name)}</h3><p>${esc(g.desc)}</p>
+    <div class="pr">${esc(g.price||"Price on request")}</div>
+    <button class="btn" data-buy="${esc(g.id)}">Request to buy</button></div></article>`).join("");
+const zoom=document.getElementById("zoom");
+document.addEventListener("click",e=>{ const z=e.target.closest("[data-zoom]"); if(z){ zoom.querySelector("img").src=z.dataset.zoom; zoom.classList.add("open"); } else if(e.target.closest("#zoom")) zoom.classList.remove("open"); });
+const want=new URLSearchParams(location.search).get("item"); if(want) openBuy(want);
+</script>
+</body>
+</html>
