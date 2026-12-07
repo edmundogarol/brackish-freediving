@@ -42,13 +42,14 @@ function eventCard(e){
   return `<article class="ev c-${c}" id="ev-${esc(e.id)}">
     <div class="d"><small>${d.toLocaleString("en",{month:"short"})}</small><b>${d.getDate()}</b></div>
     <div>
-      <span class="tag c-${c}">${ENV_LABEL[c]}</span>${k==="mine"?`<span class="notclass">Open training</span>`:""}
+      <span class="tag c-${c}">${ENV_LABEL[c]}</span>${k==="mine"?`<span class="notclass">Brackish students only</span>`:""}
       <h3>${esc(e.name)}</h3>
       <div class="meta">${dateRange(e)}${e.place?" · "+esc(e.place):""}${e.details?"<br>"+esc(e.details):""}${e.price?"<br><b>"+esc(e.price)+"</b>":""}</div>
       <div class="row">
         <div><div class="slots ${cls}">${label}</div><div class="bar"><i style="width:${pct}%"></i></div></div>
         ${left===0?`<button class="btn ghost" data-book="${esc(e.id)}" data-wait="1">Join waitlist</button>`:`<button class="btn" data-book="${esc(e.id)}">${k==="mine"?"Join session":"Request a spot"}</button>`}
       </div>
+      ${k==="mine"?`<p class="nonstudent">Not a Brackish student? <button type="button" data-request="${c==="depth"?"Depth training, Mabini":"Pool training"}">Request a training day</button></p>`:""}
     </div>
   </article>`;
 }
@@ -81,7 +82,7 @@ function openForm(id, wait){
     <span class="eyebrow">${wait?"Waitlist":mine?"Join session":"Request a spot"}</span>
     <h2>${esc(e.name)}</h2>
     <div class="meta" style="color:var(--muted)">${dateRange(e)}${e.place?" · "+esc(e.place):""}</div>
-    ${mine?`<p class="minenote">Open session with guidance available. For certified freedivers.</p>`:""}
+    ${mine?`<p class="minenote">For Brackish-certified divers and current Brackish course students.</p>`:""}
     <form id="f">
       <label for="f-name">Full name</label><input id="f-name" required name="name" autocomplete="name" maxlength="80">
       <div class="two">
@@ -92,6 +93,7 @@ function openForm(id, wait){
         <div><label for="f-spots">Spots</label><select id="f-spots" name="spots">${Array.from({length:Math.max(1,Math.min(left||1,4))},(_,i)=>`<option>${i+1}</option>`).join("")}</select></div>
         <div><label for="f-level">Highest freediving course</label><select id="f-level" name="level">${LEVELS}</select></div>
       </div>
+      ${mine?`<label class="check"><input type="checkbox" name="brackish" required> I'm certified with Brackish or currently in a Brackish course</label>`:""}
       <label for="f-notes">Anything we should know? (optional)</label><textarea id="f-notes" name="notes" rows="2" maxlength="500"></textarea>
       <input name="website" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px" aria-hidden="true">
       <div class="err" id="err" role="alert"></div>
@@ -102,6 +104,7 @@ function openForm(id, wait){
   document.getElementById("f").onsubmit=async ev=>{
     ev.preventDefault();
     const data=Object.fromEntries(new FormData(ev.target)); data.eventId=id; data.waitlist=wait;
+    if(mine){ delete data.brackish; data.notes="[Confirmed Brackish student] "+(data.notes||""); }
     const go=document.getElementById("go"), err=document.getElementById("err");
     go.disabled=true; go.textContent="Sending…"; err.textContent="";
     let res;

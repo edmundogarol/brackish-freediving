@@ -102,3 +102,7 @@ footer .fine{grid-column:1/-1;border-top:1px solid rgba(255,255,255,.12);padding
 i.c-pool{background:var(--pool)}i.c-depth{background:var(--depth)}i.c-trip{background:var(--trip)}i.c-course{background:var(--course)}
 .ev.c-pool .d{background:var(--pool);color:var(--navy)}.ev.c-pool .d small{color:var(--navy);opacity:.75}
 .tag.c-pool{background:var(--pool);color:#fff}
+.nonstudent{margin:10px 0 0;font-size:13px;color:var(--muted)}
+.nonstudent button{background:none;border:0;padding:0;font:600 13px var(--body);color:var(--aqua-dk);text-decoration:underline;cursor:pointer}
+.panel label.check{display:flex;gap:10px;align-items:flex-start;font-size:14px;color:var(--ink);font-weight:500;margin-top:16px}
+.panel label.check input{width:20px;height:20px;flex:none;margin:1px 0 0;padding:0}
