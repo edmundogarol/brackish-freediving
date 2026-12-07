@@ -200,11 +200,11 @@ function openRequest(pick){
 /* Gear: request to purchase (no checkout; lands in the Bookings sheet as a Request) */
 const TEE_SIZES = ["XS","S","M","L","XL","XXL"];
 const GEAR = [
-  {id:"angus-classic", cat:"T-shirt", name:"B. Angus Classic Tee", img:"angus-classic-tee", desc:"Coach B. Angus front and centre. Soft, breathable cotton, classic fit.", sizes:TEE_SIZES, sleeve:true},
-  {id:"angus-emblem", cat:"T-shirt", name:"B. Angus Emblem Tee", img:"angus-emblem-tee", desc:"Small Angus on the chest, Angus on the line on the back. Quick-dry training fabric.", sizes:TEE_SIZES, sleeve:true},
-  {id:"line-diving", cat:"T-shirt", name:"Line Diving Tee", img:"line-diving-tee", desc:"Brackish logo on the chest, Angus line diving on the back. Quick-dry training fabric.", sizes:TEE_SIZES, sleeve:true},
-  {id:"signature", cat:"T-shirt", name:"Signature Tee", img:"signature-tee", desc:"Brackish chest logo, Angus emblem and motto on the back. Quick-dry training fabric.", sizes:TEE_SIZES, sleeve:true},
-  {id:"signature-big", cat:"T-shirt", name:"Signature Tee · Big Logo", img:"signature-tee-big-logo", desc:"Large Brackish logo on the front, your name and the motto on the back.", sizes:TEE_SIZES, back:true},
+  {id:"angus-classic", price:"₱650", cat:"T-shirt", name:"B. Angus Classic Tee", img:"angus-classic-tee", desc:"Coach B. Angus front and centre. Premium cotton, classic fit.", sizes:TEE_SIZES, sleeve:true},
+  {id:"angus-emblem", price:"₱450", cat:"T-shirt", name:"B. Angus Emblem Tee", img:"angus-emblem-tee", desc:"Small Angus on the chest, Angus on the line on the back. Quick-dry training fabric.", sizes:TEE_SIZES, sleeve:true},
+  {id:"line-diving", price:"₱450", cat:"T-shirt", name:"Line Diving Tee", img:"line-diving-tee", desc:"Brackish logo on the chest, Angus line diving on the back. Quick-dry training fabric.", sizes:TEE_SIZES, sleeve:true},
+  {id:"signature", price:"₱450", cat:"T-shirt", name:"Signature Tee", img:"signature-tee", desc:"Brackish chest logo, Angus emblem and motto on the back. Quick-dry training fabric.", sizes:TEE_SIZES, sleeve:true},
+  {id:"signature-big", price:"₱450", cat:"T-shirt", name:"Signature Tee · Big Logo", img:"signature-tee-big-logo", desc:"Large Brackish logo on the front, your name and the motto on the back.", sizes:TEE_SIZES, back:true},
   {id:"keychain", cat:"Accessory", name:"B. Angus Keychain", img:"angus-keychain", desc:"3D-printed Angus figure with hand-painted details. Light enough for your dive bag."},
   {id:"eq-trainer", cat:"Training tool", name:"Equalisation Trainer", img:"equalisation-trainer", desc:"3D-printed trainer for practising equalisation on land. Textured grip, pocket size."},
   {id:"stickers", cat:"Accessory", name:"Sticker Collection", img:"sticker-collection", desc:"Waterproof, UV-resistant vinyl stickers: Angus, the Brackish fish and the emblem."}
@@ -217,13 +217,13 @@ function openBuy(id){
   panel.innerHTML=`
     <span class="eyebrow">Request to buy</span>
     <h2>${esc(g.name)}</h2>
-    <div class="meta" style="color:var(--muted)">${esc(g.price||"Price on request")} · we'll confirm before you pay</div>
+    <div class="meta" style="color:var(--muted)">${esc(g.price||"Price on request")}${g.sizes?" · custom name included":""} · we'll confirm before you pay</div>
     <form id="f">
       <div class="two">
         ${g.sizes?`<div><label for="f-size">Size</label><select id="f-size" name="size">${g.sizes.map(s=>`<option${s==="M"?" selected":""}>${s}</option>`).join("")}</select></div>`:""}
         <div><label for="f-qty">Quantity</label><select id="f-qty" name="qty">${Array.from({length:10},(_,i)=>`<option>${i+1}</option>`).join("")}</select></div>
       </div>
-      ${named?`<label for="f-print">${g.back?"Name on the back":"Name on the sleeve"} (optional)</label><input id="f-print" name="print" maxlength="14" placeholder="e.g. AYIE" style="text-transform:uppercase">`:""}
+      ${named?`<label for="f-print">${g.back?"Name on the back":"Name on the sleeve"} (optional, included)</label><input id="f-print" name="print" maxlength="14" placeholder="e.g. AYIE" style="text-transform:uppercase">`:""}
       <label for="f-get">Pickup or delivery</label>
       <select id="f-get" name="get"><option>Pick up at a Brackish session</option><option>Deliver to me (shipping fee applies)</option></select>
       <label for="f-name">Full name</label><input id="f-name" required name="name" autocomplete="name" maxlength="80">
