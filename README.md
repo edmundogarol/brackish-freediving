@@ -11,3 +11,6 @@ Events are managed in the Google Sheet. Pushing to `main` deploys the site on Ve
 ## Workflow
 - `staging` branch = preview of the next batch: https://brackish-freediving-git-staging-edmundogarols-projects.vercel.app
 - `main` = live site. Merge staging into main only when Edmundo says publish.
+
+## Google reviews
+`api/reviews.js` (Vercel function) reads `GOOGLE_PLACES_KEY` (Vercel env var, key restricted to Places API (New), daily quota capped). Optional `GOOGLE_PLACE_ID`. Cached 24h on Vercel's CDN.
