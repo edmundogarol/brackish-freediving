@@ -223,7 +223,7 @@ function openBuy(id){
         ${g.sizes?`<div><label for="f-size">Size</label><select id="f-size" name="size">${g.sizes.map(s=>`<option${s==="M"?" selected":""}>${s}</option>`).join("")}</select></div>`:""}
         <div><label for="f-qty">Quantity</label><select id="f-qty" name="qty">${Array.from({length:10},(_,i)=>`<option>${i+1}</option>`).join("")}</select></div>
       </div>
-      ${named?`<label for="f-print">${g.back?"Name on the back":"Name on the sleeve"} (optional, free)</label><input id="f-print" name="print" maxlength="14" placeholder="e.g. AYIE" style="text-transform:uppercase">`:""}
+      ${named?`<label for="f-print">${g.back?"Name on the back":"Name on the sleeve"} (optional)</label><input id="f-print" name="print" maxlength="14" placeholder="e.g. AYIE" style="text-transform:uppercase">`:""}
       <label for="f-get">Pickup or delivery</label>
       <select id="f-get" name="get"><option>Pick up at a Brackish session</option><option>Deliver to me (shipping fee applies)</option></select>
       <label for="f-name">Full name</label><input id="f-name" required name="name" autocomplete="name" maxlength="80">
