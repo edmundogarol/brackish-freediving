@@ -206,8 +206,8 @@ const GEAR = [
   {id:"signature", price:"₱450", cat:"T-shirt", name:"Signature Tee", img:"signature-tee", desc:"Brackish chest logo, Angus emblem and motto on the back. Quick-dry training fabric.", sizes:TEE_SIZES, sleeve:true},
   {id:"signature-big", price:"₱450", cat:"T-shirt", name:"Signature Tee · Big Logo", img:"signature-tee-big-logo", desc:"Large Brackish logo on the front, your name and the motto on the back.", sizes:TEE_SIZES, back:true},
   {id:"keychain", cat:"Accessory", name:"B. Angus Keychain", img:"angus-keychain", desc:"3D-printed Angus figure with hand-painted details. Light enough for your dive bag."},
-  {id:"eq-trainer", cat:"Training tool", name:"Equalisation Trainer", img:"equalisation-trainer", desc:"3D-printed trainer for practising equalisation on land. Textured grip, pocket size."},
-  {id:"stickers", cat:"Accessory", name:"Sticker Collection", img:"sticker-collection", desc:"Waterproof, UV-resistant vinyl stickers: Angus, the Brackish fish and the emblem."}
+  {id:"eq-trainer", price:"₱200", cat:"Training tool", name:"Equalisation Trainer", img:"equalisation-trainer", desc:"3D-printed trainer for practising equalisation on land. Textured grip, pocket size."},
+  {id:"stickers", price:"₱50 · pack of 4", cat:"Accessory", name:"Sticker Collection", img:"sticker-collection", desc:"Pack of 4 waterproof, UV-resistant vinyl stickers: Angus, two Brackish fish and the emblem."}
 ];
 document.addEventListener("click", ev => { const b = ev.target.closest("[data-buy]"); if(b) openBuy(b.dataset.buy); });
 function openBuy(id){
