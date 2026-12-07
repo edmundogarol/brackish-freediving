@@ -177,6 +177,19 @@ input[type=number]{width:64px;padding:6px 8px;border-radius:8px;border:1px solid
 .sync .vlab{fill:#fbcfe8;font-size:11px;font-weight:600;pointer-events:none}
 .sync .axis{fill:var(--text-dim);font-size:11px}
 .sync .btn{padding:6px 10px}
+.howto{border-bottom:1px solid var(--line);background:rgba(13,34,56,.5);font-size:13.5px;color:var(--text-secondary)}
+.howto>summary{cursor:pointer;list-style:none;padding:9px 24px;text-align:center;font-weight:600;color:#7fe3d9;user-select:none}
+.howto>summary::-webkit-details-marker{display:none}
+.howto>summary::after{content:" ▾"}.howto[open]>summary::after{content:" ▴"}
+.howto .hw{max-width:1100px;margin:0 auto;padding:4px 24px 16px}
+.howto ol{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin:0;padding:0;list-style:none;counter-reset:s}
+.howto ol>li{counter-increment:s;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px 12px 46px;position:relative;line-height:1.5}
+.howto ol>li::before{content:counter(s);position:absolute;left:14px;top:12px;width:22px;height:22px;border-radius:50%;background:#2BB3A8;color:#04101d;font-weight:700;font-size:12px;display:grid;place-items:center}
+.howto li b{color:var(--text-primary)}
+.howto details{margin-top:10px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px}
+.howto details summary{cursor:pointer;color:var(--text-primary);font-weight:600}
+.howto details ul{margin:8px 0 0;padding-left:18px;line-height:1.6}
+.howto kbd{font:12px ui-monospace,Menlo,monospace;background:rgba(120,180,230,.12);border-radius:4px;padding:1px 5px;color:var(--text-primary)}
 </style>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@700&display=swap" rel="stylesheet">
 </head>
@@ -192,6 +205,18 @@ input[type=number]{width:64px;padding:6px 8px;border-radius:8px;border:1px solid
   <label class="btn primary">＋ Add files<input id="file" type="file" multiple accept=".fit,.zip,.FIT,.ZIP" hidden></label>
 </header>
 <div class="privacy"><span><b>Free</b> from Brackish Freediving</span><span>Depth profiles, dive stats and video overlay for Garmin freedives</span><span>🔒 Runs in your browser. <b>Your files never leave your device.</b></span><a href="/">brackishfreediving.com</a></div>
+<details class="howto" id="howto"><summary>❔ How to use Dive Lab</summary><div class="hw">
+<ol>
+<li><b>Get your dive files.</b> Garmin Connect (web): open the activity, click ⚙ › <b>Export Original</b> to download a .zip. Or plug in the watch over USB and use its <kbd>GARMIN/Activity</kbd> folder.</li>
+<li><b>Load them.</b> Drop the .zip or .fit files on this page, or click <b>Load a folder</b> and pick the watch's GARMIN folder. Open <b>Stats</b> for profiles, speeds and trends.</li>
+<li><b>Add your video.</b> In the <b>Video</b> tab, open a clip, line it up with the dive, then <b>Export</b>. Keep this tab visible while it exports.</li>
+</ol>
+<details><summary>Watch not showing up?</summary><ul>
+<li>In the folder picker press <kbd>⌘ ⇧ G</kbd> and type <kbd>/Volumes/GARMIN</kbd>.</li>
+<li>Finder › Settings › Sidebar: tick <b>External disks</b> so the watch appears.</li>
+<li>Still nothing? Your watch may use MTP. Install the free <a href="https://openmtp.ganeshrvel.com/" target="_blank" rel="noopener">OpenMTP</a>, copy the <kbd>GARMIN/Activity</kbd> files to your computer, then drop them here.</li>
+</ul></details>
+</div></details>
 <div class="layout">
   <aside>
     <div class="card">
@@ -562,7 +587,7 @@ function render(){
   renderList();
   const V=$('#view');
   $('#drop').style.display=state.sessions.length?'':'none';
-  if(!state.sessions.length){ V.innerHTML=`<div class="card empty"><h2>Your dives, decoded.</h2><p class="muted">Plug in your Descent and click <b>Load a folder</b>, or drop a .fit / .zip file anywhere on this page.</p><p><label class="btn primary">＋ Add files<input type="file" multiple accept=".fit,.zip" hidden onchange="handleFiles([...this.files])"></label></p></div>`; return; }
+  if(!state.sessions.length){ if(!window.__howto){window.__howto=1;const h=document.getElementById('howto');if(h)h.open=true;} V.innerHTML=`<div class="card empty"><h2>Your dives, decoded.</h2><p class="muted">Plug in your Descent and click <b>Load a folder</b>, or drop a .fit / .zip file anywhere on this page.</p><p><label class="btn primary">＋ Add files<input type="file" multiple accept=".fit,.zip" hidden onchange="handleFiles([...this.files])"></label></p></div>`; return; }
   document.body.classList.toggle('tab-video',state.tab==='video');
   document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('on',b.dataset.tab===state.tab));
   if(state.tab==='stats'&&state.view==='trends') return renderTrends(V);
