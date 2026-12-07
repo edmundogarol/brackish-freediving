@@ -1,0 +1,1185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Brackish Dive Lab · Free depth profiles and dive stats for Garmin freedives</title>
+<meta name="description" content="Free tool by Brackish Freediving: load your Garmin Descent freedives to see depth profiles, descent and ascent speeds, dive stats and trends, and add a depth overlay to your dive videos. Runs in your browser.">
+<meta name="theme-color" content="#0A2E3B">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/brand/favicon-32.png">
+<link rel="apple-touch-icon" href="/assets/brand/apple-touch-icon.png">
+<style>
+:root{
+  color-scheme:dark;
+  --bg0:#04101d; --bg1:#071a2e; --card:rgba(13,34,56,.72); --card-solid:#0d2238; --line:rgba(120,180,230,.14); --grid:rgba(120,180,230,.09);
+  --text-primary:#e8f4ff; --text-secondary:#8fb0cc; --text-dim:#5f7f9b;
+  --accent:#22d3ee; --accent2:#38bdf8;
+  --s-depth:#38bdf8; --s-speed:#2dd4bf; --s-hr:#f472b6; --s-ghost:#94a3b8; --s-trend2:#a78bfa;
+  --gold:#fbbf24; --warn:#fbbf24; --good:#34d399;
+}
+*{box-sizing:border-box}
+html{background:var(--bg0)}
+body{margin:0;min-height:100vh;font:14px/1.5 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif;color:var(--text-primary);
+  background:radial-gradient(1200px 600px at 70% -10%,rgba(34,211,238,.13),transparent 60%),radial-gradient(900px 700px at -10% 20%,rgba(56,189,248,.08),transparent 60%),linear-gradient(180deg,var(--bg1) 0%,var(--bg0) 70%);background-attachment:fixed}
+header{display:flex;align-items:center;gap:14px;padding:14px 24px;position:sticky;top:0;z-index:10;background:rgba(4,16,29,.72);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.logo{display:flex;align-items:center;gap:10px;font-weight:700;letter-spacing:.14em;font-size:15px}
+.logo svg{filter:drop-shadow(0 0 8px rgba(34,211,238,.5))}
+.logo small{font-weight:400;letter-spacing:0;color:var(--text-secondary);font-size:13px;margin-left:4px}
+.logo a.home{display:flex;align-items:center}.logo a.home img{height:30px;width:auto;display:block}
+.logo .bdl{font-family:"Barlow Semi Condensed",-apple-system,sans-serif;font-weight:700;letter-spacing:.16em;font-size:17px;padding-left:12px;border-left:1px solid var(--line)}
+.privacy{display:flex;gap:8px 18px;flex-wrap:wrap;align-items:center;justify-content:center;padding:8px 24px;font-size:12.5px;color:var(--text-secondary);border-bottom:1px solid var(--line);background:rgba(43,179,168,.06)}
+.privacy b{color:#7fe3d9;font-weight:600}.privacy a{color:#7fe3d9}
+.spacer{flex:1}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.03);color:var(--text-primary);cursor:pointer;font:inherit;font-size:13px;transition:.15s}
+.btn:hover:not(:disabled){border-color:var(--accent);background:rgba(34,211,238,.08)}
+.btn:disabled{opacity:.35;cursor:default}
+.btn.primary{background:linear-gradient(135deg,#22d3ee,#3b82f6);border:0;color:#03121f;font-weight:600;box-shadow:0 4px 20px rgba(34,211,238,.25)}
+.btn.primary:hover{filter:brightness(1.1)}
+select.btn{appearance:none;padding-right:28px;background-image:linear-gradient(45deg,transparent 50%,var(--text-secondary) 50%),linear-gradient(135deg,var(--text-secondary) 50%,transparent 50%);background-position:calc(100% - 15px) 52%,calc(100% - 10px) 52%;background-size:5px 5px;background-repeat:no-repeat}
+select.btn option{background:var(--card-solid)}
+.layout{display:grid;grid-template-columns:250px 1fr;gap:20px;padding:20px 24px 60px;max-width:1440px;margin:0 auto}
+@media(max-width:860px){.layout{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px;margin-bottom:20px;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 10px 40px rgba(0,0,0,.25)}
+aside .card{padding:14px}
+.eyebrow{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--text-secondary);font-weight:600;margin:0 0 10px}
+h2{font-size:18px;margin:0;font-weight:600}
+.sess{display:block;width:100%;text-align:left;padding:10px 12px;border-radius:12px;border:1px solid transparent;background:none;color:inherit;font:inherit;cursor:pointer;margin-bottom:4px;transition:.15s}
+.sess:hover{background:rgba(56,189,248,.07)}
+.sess.sel{background:linear-gradient(135deg,rgba(34,211,238,.16),rgba(59,130,246,.10));border-color:rgba(34,211,238,.35)}
+.sess b{font-weight:600}
+.sess small{display:block;color:var(--text-secondary);font-size:12px}
+.sess .d{float:right;font-weight:700;color:var(--accent);font-variant-numeric:tabular-nums}
+.drop{border:1.5px dashed var(--line);border-radius:18px;padding:22px;text-align:center;color:var(--text-secondary);margin-bottom:20px;transition:.15s}
+.drop.over{border-color:var(--accent);background:rgba(34,211,238,.06);color:var(--text-primary)}
+.empty{text-align:center;padding:60px 20px}
+.empty h2{font-size:26px;margin-bottom:8px}
+.hero{display:flex;flex-wrap:wrap;align-items:flex-end;gap:8px 36px;margin:6px 0 18px}
+.hero .big{font-size:64px;font-weight:700;line-height:1;letter-spacing:-.03em;background:linear-gradient(180deg,#e0f7ff,#38bdf8 60%,#1d4ed8);-webkit-background-clip:text;background-clip:text;color:transparent;font-variant-numeric:tabular-nums}
+.hero .big small{font-size:24px;-webkit-text-fill-color:var(--text-secondary)}
+.stat .k{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--text-secondary)}
+.stat .v{font-size:24px;font-weight:600;font-variant-numeric:tabular-nums}
+.stat .v small{font-size:13px;font-weight:400;color:var(--text-secondary)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;margin-bottom:16px}
+.tile{border:1px solid var(--line);border-radius:14px;padding:12px 14px;background:rgba(255,255,255,.02)}
+.tile .k{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--text-secondary)}
+.tile .v{font-size:22px;font-weight:600;font-variant-numeric:tabular-nums;margin-top:2px}
+.tile .v small{font-size:12px;font-weight:400;color:var(--text-secondary)}
+.badge{display:inline-flex;align-items:center;gap:4px;padding:2px 9px;border-radius:999px;font-size:11px;font-weight:700;letter-spacing:.06em;vertical-align:middle}
+.badge.pb{background:rgba(251,191,36,.14);color:var(--gold);border:1px solid rgba(251,191,36,.4)}
+.badge.warn{background:rgba(251,191,36,.12);color:var(--warn)}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.between{justify-content:space-between}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th{font-weight:600;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--text-secondary)}
+th:first-child,td:first-child{text-align:left}
+tbody tr.click{cursor:pointer}
+tbody tr.click:hover{background:rgba(56,189,248,.06)}
+tbody tr.sel{background:rgba(34,211,238,.12)}
+.tablewrap{overflow-x:auto}
+.note{font-size:12px;color:var(--text-dim);margin-top:10px}
+.grid2{display:grid;grid-template-columns:1.1fr 1fr;gap:20px}
+@media(max-width:1100px){.grid2{grid-template-columns:1fr}}
+.ins{display:flex;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.ins:last-child{border-bottom:0}
+.ins .ic{flex:none;width:34px;height:34px;border-radius:10px;display:grid;place-items:center;font-size:16px;background:rgba(34,211,238,.1)}
+.ins.warn .ic{background:rgba(251,191,36,.12)}
+.ins.good .ic{background:rgba(52,211,153,.12)}
+.ins.pb .ic{background:rgba(251,191,36,.16)}
+.ins b{display:block;font-weight:600;margin-bottom:2px}
+.ins p{margin:0;color:var(--text-secondary);font-size:13px}
+.bar{height:8px;border-radius:4px;background:var(--s-depth);display:inline-block;vertical-align:middle;margin-left:8px}
+.bar.up{background:var(--s-speed)}
+.chart{position:relative}
+.chart svg{display:block;overflow:visible}
+.chart .axis{fill:var(--text-dim);font-size:11px}
+.chart .ptitle{fill:var(--text-secondary);font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase}
+.chart .gridl{stroke:var(--grid);stroke-width:1}
+.chart .base{stroke:rgba(120,180,230,.3);stroke-width:1}
+.chart .band{fill:rgba(56,189,248,.06);cursor:pointer;transition:fill .15s}
+.chart .band:hover{fill:rgba(56,189,248,.16)}
+.chart .band.sel{fill:rgba(34,211,238,.22)}
+.chart .xh{stroke:rgba(232,244,255,.5);stroke-width:1;stroke-dasharray:3 3}
+.chart .mlabel{fill:var(--text-primary);font-size:11px;font-weight:600}
+.chart .mlabel2{fill:var(--text-secondary);font-size:11px}
+.legend{display:flex;gap:16px;font-size:12px;color:var(--text-secondary);margin:-4px 0 8px}
+.legend i{display:inline-block;width:16px;height:3px;border-radius:2px;vertical-align:middle;margin-right:6px}
+.legend i.dash{background:repeating-linear-gradient(90deg,var(--s-ghost) 0 4px,transparent 4px 7px)!important}
+.tip{position:absolute;pointer-events:none;background:rgba(7,26,46,.94);border:1px solid var(--line);border-radius:10px;padding:8px 11px;font-size:12px;box-shadow:0 8px 24px rgba(0,0,0,.4);white-space:nowrap;display:none;z-index:3;backdrop-filter:blur(8px)}
+.tip .sw{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px}
+.muted{color:var(--text-secondary)}
+input[type=number]{width:64px;padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:inherit;font:inherit}
+.msg{padding:12px 16px;border-radius:12px;margin-bottom:16px;background:rgba(34,211,238,.08);border:1px solid rgba(34,211,238,.25)}
+.msg.err{background:rgba(244,114,182,.08);border-color:rgba(244,114,182,.35)}
+.vwrap{display:flex;justify-content:center;margin:6px 0 14px}
+.vbox{--ar:1.7778;position:relative;aspect-ratio:var(--ar);width:min(100%,calc(70vh * var(--ar)));container-type:size;overflow:hidden;border-radius:12px;background:#000}
+.vbox video{position:absolute;inset:0;width:100%;height:100%;display:block;object-fit:fill}
+.vwrap:fullscreen{background:#000;align-items:center;margin:0}
+.vwrap:fullscreen{width:100vw;height:100vh}
+/* !important: beats the tab/big-preview sizes so full screen always uses the whole screen height (or width) */
+.vwrap:fullscreen .vbox{width:min(100vw,calc(100vh * var(--ar)))!important;max-height:100vh;border-radius:0}
+/* overlay is sized in container units, so it scales with the picture and always stays inside the frame */
+.hud{position:absolute;inset:0;pointer-events:none;font-variant-numeric:tabular-nums}
+.hud-l{position:absolute;left:3cqmin;top:3cqmin;padding:1.6cqmin 2.6cqmin 2cqmin;border-radius:2.4cqmin;background:linear-gradient(135deg,rgba(4,16,29,.72),rgba(4,16,29,.35));border:.25cqmin solid rgba(34,211,238,.3)}
+.hud .hd{font-size:10cqmin;font-weight:700;line-height:1;letter-spacing:-.02em;color:#fff;text-shadow:0 0 3cqmin rgba(34,211,238,.6);white-space:nowrap}
+.hud .hd small{font-size:4cqmin;color:#a5f3fc;margin-left:.6cqmin}
+.hud .hph{display:inline-block;font-size:2.8cqmin;font-weight:800;letter-spacing:.06em;padding:.9cqmin 1.5cqmin;border-radius:3cqmin;margin-bottom:1cqmin;transform-origin:left center;white-space:nowrap}
+.hud .hmini{display:block;width:34cqmin;height:15cqmin;margin-top:1.2cqmin}
+.hud .hdt{font-size:2cqmin;line-height:2.6cqmin;color:rgba(203,231,255,.6);letter-spacing:.04em;white-space:nowrap;margin-top:-.4cqmin}
+.tagrow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:6px 0 4px}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:4px 6px 4px 10px;border-radius:999px;background:rgba(251,191,36,.12);border:1px solid rgba(251,191,36,.45);color:#fde68a;font-size:12px;cursor:pointer}
+.chip .x{border:0;background:none;color:inherit;cursor:pointer;font-size:11px;opacity:.7}
+.btn.sug{border-color:rgba(251,191,36,.5);color:#fde68a}
+.tagrow select.btn{padding:5px 30px 5px 10px;font-size:12px;min-width:170px}
+.hud .har{font-size:7cqmin;margin-right:1.2cqmin;vertical-align:.4cqmin}
+.hud .hs{font-size:3.6cqmin;color:#cbe7ff;margin-top:.8cqmin;min-height:4.4cqmin;white-space:nowrap}
+.hud .ht{font-size:2.8cqmin;color:#cbe7ff;opacity:.9;white-space:nowrap}
+.hud .hs{display:flex;align-items:baseline;justify-content:space-between;gap:3cqmin}
+.hud .hck{white-space:nowrap}.hud .hck i{font-style:normal;font-size:2.4cqmin;font-weight:800;letter-spacing:.12em;color:#a5f3fc;margin-right:.9cqmin}.hud .hck b{color:#fff;font-weight:700}
+.gauge{position:absolute;right:4cqmin;top:12%;height:66%;width:1.4cqmin;border-radius:1cqmin;background:rgba(255,255,255,.2);transition:opacity .3s}
+.gfill{position:absolute;left:0;right:0;top:0;border-radius:1cqmin;background:linear-gradient(180deg,#22d3ee,#1d4ed8)}
+.gmark{position:absolute;left:50%;width:3.6cqmin;height:3.6cqmin;margin:-1.8cqmin 0 0 -1.8cqmin;border-radius:50%;background:#fff;box-shadow:0 0 2.4cqmin rgba(34,211,238,.9)}
+.gauge .g0,.gauge .gmax{position:absolute;right:2.6cqmin;font-size:2.6cqmin;color:#cbe7ff;white-space:nowrap}
+.gauge .g0{top:-1.3cqmin}.gauge .gmax{bottom:-1.3cqmin}
+.fsbtn{position:absolute;right:1.5cqmin;top:1.5cqmin;padding:4px 9px;background:rgba(4,16,29,.6);opacity:0;transition:opacity .2s}
+.vbox:hover .fsbtn,.vwrap:fullscreen .fsbtn{opacity:1}
+.tabs{display:flex;gap:4px;margin-left:18px;padding:4px;border-radius:12px;background:rgba(255,255,255,.04);border:1px solid var(--line)}
+.tab{border:0;background:none;color:var(--text-secondary);font:inherit;font-size:13px;font-weight:600;padding:7px 16px;border-radius:9px;cursor:pointer}
+.tab.on{background:linear-gradient(135deg,rgba(34,211,238,.22),rgba(59,130,246,.18));color:var(--text-primary)}
+.tab-video .layout{grid-template-columns:1fr;max-width:none;padding:12px 18px 12px}
+.tab-video aside,.tab-video #drop{display:none}
+.vidtab{margin:0;padding:12px 16px}
+.vidtab .vhead{margin-bottom:8px}
+.vidtab .vwrap{margin:0 0 8px}
+.tab-video .vbox{width:min(100%,calc((100vh - 440px) * var(--ar)))}
+.tab-video.bigprev .vbox{width:min(100%,calc((100vh - 256px) * var(--ar)))}
+.bigprev .vidtab #syncChart,.bigprev .vidtab .sync .note,.bigprev .vidtab .sync [data-at],.bigprev .vidtab .sync [data-n],.bigprev .vidtab .sync .row .row .muted{display:none}
+.btn.on{border-color:var(--accent);background:rgba(34,211,238,.12)}
+.vidtab .sync{padding:8px 12px}
+.vidtab .sync .btn{padding:5px 9px;font-size:12px}
+.reopen{margin-top:10px}
+.vempty{display:flex;flex-direction:column;align-items:center;gap:8px;padding:70px 20px;margin-top:10px;border:1.5px dashed var(--line);border-radius:16px;cursor:pointer;text-align:center}
+.vempty:hover{border-color:var(--accent)}
+.exprog{align-items:center;gap:12px;margin:4px 0 10px}
+.bar2{flex:1;height:8px;border-radius:4px;background:rgba(255,255,255,.08);overflow:hidden}
+.bar2 i{display:block;height:100%;width:0;background:linear-gradient(90deg,#22d3ee,#3b82f6)}
+.sync{border:1px solid var(--line);border-radius:14px;padding:12px 14px;background:rgba(255,255,255,.02)}
+.sync .vspan{fill:rgba(244,114,182,.15)}
+.sync .vframe{fill:none;stroke:#f472b6;stroke-width:2}
+.sync .lane{fill:var(--text-secondary);font-size:10px;font-weight:600;letter-spacing:.1em}
+.sync .dlane{fill:rgba(56,189,248,.05);stroke:rgba(56,189,248,.25);stroke-dasharray:4 4}
+.sync .tlab{fill:#1a1203;font-size:10px;font-weight:700}
+.sync .dlab{fill:var(--text-dim);font-size:10px}
+.syncsvg{cursor:pointer}
+#ph .phl{transition:stroke-width .12s}
+#ph.hot .phl{stroke-width:4;filter:drop-shadow(0 0 6px rgba(34,211,238,.9))}
+#ph.hot circle{filter:drop-shadow(0 0 6px rgba(34,211,238,.9))}
+.sync .vlab{fill:#fbcfe8;font-size:11px;font-weight:600;pointer-events:none}
+.sync .axis{fill:var(--text-dim);font-size:11px}
+.sync .btn{padding:6px 10px}
+</style>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@700&display=swap" rel="stylesheet">
+</head>
+<body>
+<header>
+  <div class="logo">
+    <a class="home" href="/" title="Brackish Freediving home"><img src="/assets/brand/logo-dark-notag.svg" alt="Brackish Freediving"></a>
+    <span class="bdl">DIVE LAB</span> <small>for Garmin Descent · v4.14</small>
+  </div>
+  <nav class="tabs"><button class="tab on" data-tab="stats">📊 Stats</button><button class="tab" data-tab="video">🎬 Video</button></nav>
+  <span class="spacer"></span>
+  <button class="btn" id="folderBtn" title="Pick the watch's GARMIN folder, or any folder of .fit files">📁 Load a folder</button>
+  <label class="btn primary">＋ Add files<input id="file" type="file" multiple accept=".fit,.zip,.FIT,.ZIP" hidden></label>
+</header>
+<div class="privacy"><span><b>Free</b> from Brackish Freediving</span><span>Depth profiles, dive stats and video overlay for Garmin freedives</span><span>🔒 Runs in your browser. <b>Your files never leave your device.</b></span><a href="/">brackishfreediving.com</a></div>
+<div class="layout">
+  <aside>
+    <div class="card">
+      <p class="eyebrow">Sessions</p>
+      <div id="sessList" class="muted">None yet</div>
+      <div style="margin-top:10px" class="row">
+        <button class="btn" id="trendsBtn">📈 Trends</button>
+        <button class="btn" id="clearBtn" title="Remove all saved sessions from this browser">Clear</button>
+      </div>
+    </div>
+    <div class="card">
+      <p class="eyebrow">Settings</p>
+      <div class="row"><label for="thr">Dive starts below</label><input id="thr" type="number" step="0.1" min="0.3" max="5"> m</div>
+      <div class="note">Garmin's apnea mode uses about 1.2 m.</div>
+    </div>
+  </aside>
+  <main>
+    <div id="drop" class="drop">Drop <b>.fit</b> or <b>.zip</b> files here, straight from the watch over USB or from Garmin Connect. Everything stays on this computer.</div>
+    <div id="msg"></div>
+    <div id="view"></div>
+  </main>
+</div>
+
+<script id="core">
+/* ---------- ZIP (Garmin "Export Original" gives a .zip) ---------- */
+async function unzipFits(buf){
+  const u8=new Uint8Array(buf), dv=new DataView(buf); let e=-1;
+  for(let i=u8.length-22;i>=Math.max(0,u8.length-65558);i--){ if(dv.getUint32(i,true)===0x06054b50){e=i;break;} }
+  if(e<0) throw new Error('Not a valid zip file');
+  const n=dv.getUint16(e+10,true); let p=dv.getUint32(e+16,true); const out=[];
+  for(let k=0;k<n;k++){
+    if(dv.getUint32(p,true)!==0x02014b50) break;
+    const method=dv.getUint16(p+10,true), csize=dv.getUint32(p+20,true);
+    const nl=dv.getUint16(p+28,true), xl=dv.getUint16(p+30,true), cl=dv.getUint16(p+32,true), lo=dv.getUint32(p+42,true);
+    const name=new TextDecoder().decode(u8.subarray(p+46,p+46+nl)); p+=46+nl+xl+cl;
+    if(!/\.fit$/i.test(name)) continue;
+    const ds=lo+30+dv.getUint16(lo+26,true)+dv.getUint16(lo+28,true);
+    const data=u8.slice(ds,ds+csize);
+    let raw;
+    if(method===0) raw=data.buffer;
+    else if(method===8) raw=await new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer();
+    else continue;
+    out.push({name,buf:raw});
+  }
+  return out;
+}
+
+/* ---------- FIT decoder (just what we need) ---------- */
+const FIT_EPOCH=631065600; // 1989-12-31T00:00:00Z in unix seconds
+function fitVal(dv,p,type,size,le){
+  const bt=type&0x1f;
+  try{switch(bt){
+    case 0: case 2: case 13:{const v=dv.getUint8(p);return v===0xFF?null:v;}
+    case 10:{const v=dv.getUint8(p);return v===0?null:v;}
+    case 1:{const v=dv.getInt8(p);return v===0x7F?null:v;}
+    case 3:{if(size<2)return null;const v=dv.getInt16(p,le);return v===0x7FFF?null:v;}
+    case 4:{if(size<2)return null;const v=dv.getUint16(p,le);return v===0xFFFF?null:v;}
+    case 11:{if(size<2)return null;const v=dv.getUint16(p,le);return v===0?null:v;}
+    case 5:{if(size<4)return null;const v=dv.getInt32(p,le);return v===0x7FFFFFFF?null:v;}
+    case 6:{if(size<4)return null;const v=dv.getUint32(p,le);return v===0xFFFFFFFF?null:v;}
+    case 12:{if(size<4)return null;const v=dv.getUint32(p,le);return v===0?null:v;}
+    case 8:{if(size<4)return null;const v=dv.getFloat32(p,le);return isFinite(v)?v:null;}
+    case 9:{if(size<8)return null;const v=dv.getFloat64(p,le);return isFinite(v)?v:null;}
+    case 7:{let s='';for(let i=0;i<size;i++){const c=dv.getUint8(p+i);if(!c)break;s+=String.fromCharCode(c);}return s||null;}
+    default:return null;
+  }}catch(e){return null;}
+}
+function parseFit(buf){
+  const u8=new Uint8Array(buf), dv=new DataView(buf);
+  if(u8.length<14) throw new Error('File too small');
+  const hs=u8[0];
+  if(String.fromCharCode(u8[8],u8[9],u8[10],u8[11])!=='.FIT') throw new Error('Not a FIT file');
+  const end=Math.min(hs+dv.getUint32(4,true),u8.length-0);
+  const defs={}, out={records:[],sessions:[],fileId:null,laps:[],sums:[]};
+  let p=hs,lastTs=null;
+  while(p<end){
+    const h=u8[p++];
+    if(!(h&0x80) && (h&0x40)){ // definition
+      const lt=h&0x0F, hasDev=h&0x20; p++; const le=u8[p++]===0;
+      const g=dv.getUint16(p,le); p+=2; const nf=u8[p++]; const fields=[];
+      for(let i=0;i<nf;i++){fields.push({num:u8[p],size:u8[p+1],type:u8[p+2]});p+=3;}
+      let dev=0; if(hasDev){const nd=u8[p++];for(let i=0;i<nd;i++){dev+=u8[p+1];p+=3;}}
+      defs[lt]={g,le,fields,dev}; continue;
+    }
+    let lt,cts=null;
+    if(h&0x80){ lt=(h>>5)&3; const off=h&0x1F; if(lastTs!=null){cts=lastTs+((off-(lastTs&0x1F))&0x1F);} }
+    else lt=h&0x0F;
+    const d=defs[lt]; if(!d) throw new Error('Corrupt FIT (missing definition)');
+    const m={};
+    for(const f of d.fields){m[f.num]=fitVal(dv,p,f.type,f.size,d.le);p+=f.size;}
+    p+=d.dev;
+    if(m[253]!=null) lastTs=m[253]; else if(cts!=null){m[253]=cts;lastTs=cts;}
+    if(d.g===20){ // record
+      if(m[253]==null) continue;
+      out.records.push({t:m[253]+FIT_EPOCH, d:m[92]!=null?m[92]/1000:null, hr:m[3], tp:m[13]});
+    } else if(d.g===18){
+      out.sessions.push({start:m[2]!=null?m[2]+FIT_EPOCH:null,sport:m[5],sub:m[6],el:m[7]!=null&&m[7]<4e9?m[7]/1000:null});
+    } else if(d.g===19){ // lap
+      out.laps.push({idx:m[254]!=null&&m[254]<65535?m[254]:out.laps.length,start:m[2]!=null?m[2]+FIT_EPOCH:null,el:m[7]!=null&&m[7]<4e9?m[7]/1000:null});
+    } else if(d.g===268){ // dive summary: the watch's own dive time (bottom_time, ms) and max depth
+      if(m[11]!=null&&m[11]<4e9) out.sums.push({ref:m[0],idx:m[1],bt:m[11]/1000,maxD:m[3]!=null&&m[3]<4e9?m[3]/1000:null});
+    } else if(d.g===0 && !out.fileId){
+      out.fileId={manufacturer:m[1],product:m[2],created:m[4]!=null?m[4]+FIT_EPOCH:null};
+    }
+  }
+  return out;
+}
+
+/* ---------- dive analysis ---------- */
+const SUBSPORT={53:'Scuba, single gas',54:'Scuba, multi gas',55:'Gauge',56:'Freedive',57:'Apnea hunt'};
+function interpCross(a,b,thr){ // time where depth crosses thr between samples a and b
+  if(a.d==null||b.d==null||a.d===b.d) return b.t;
+  return a.t+(thr-a.d)/(b.d-a.d)*(b.t-a.t);
+}
+function analyse(samples,thr){
+  const S=samples.filter(s=>s.d!=null);
+  // vertical speed (m/s, + = going down), centred over ~2 s
+  for(let i=0;i<S.length;i++){
+    const a=S[Math.max(0,i-1)],b=S[Math.min(S.length-1,i+1)];
+    S[i].v=(b.t>a.t)?(b.d-a.d)/(b.t-a.t):0;
+  }
+  const raw=[]; let cur=null;
+  for(let i=0;i<S.length;i++){
+    if(S[i].d>=thr){ if(!cur)cur={a:i,b:i}; cur.b=i; }
+    else if(cur){ raw.push(cur); cur=null; }
+  }
+  if(cur) raw.push(cur);
+  // merge splashes: gaps under 3 s at the surface belong to the same dive
+  const segs=[];
+  for(const r of raw){ const L=segs[segs.length-1]; if(L && S[r.a].t-S[L.b].t<=3) L.b=r.b; else segs.push({...r}); }
+  const dives=[];
+  for(const sg of segs){
+    const i0=Math.max(0,sg.a-1), i1=Math.min(S.length-1,sg.b+1);
+    // if the recording starts already below the threshold, extrapolate back with the first speed
+    const tStart=sg.a>0?interpCross(S[sg.a-1],S[sg.a],thr):(S[0].v>0.1?S[0].t-(S[0].d-thr)/S[0].v:S[0].t);
+    const tEnd=sg.b<S.length-1?interpCross(S[sg.b],S[sg.b+1],thr):S[sg.b].t;
+    let maxD=0; for(let i=sg.a;i<=sg.b;i++) if(S[i].d>maxD) maxD=S[i].d;
+    const dur=tEnd-tStart; if(dur<3 && maxD<thr+0.5) continue; // ignore tiny bobs
+    const tol=Math.max(0.5,0.03*maxD); let z0=-1,z1=-1;
+    for(let i=sg.a;i<=sg.b;i++){ if(S[i].d>=maxD-tol){ if(z0<0)z0=i; z1=i; } }
+    const descT=Math.max(0.5,S[z0].t-tStart), ascT=Math.max(0.5,tEnd-S[z1].t);
+    // final 10 m of the ascent
+    let last10=null;
+    if(maxD>=12){
+      for(let i=sg.b;i>z1;i--){ if(S[i].d>=10){ const tt=interpCross(S[i],S[i+1],10); const tl=tEnd-tt; if(tl>0) last10=(10-thr)/tl; break; } }
+    }
+    let hrMin=null,hrMax=null,temp=null,maxDown=0,maxUp=0;
+    for(let i=sg.a;i<=sg.b;i++){
+      const s=S[i];
+      if(s.hr!=null){hrMin=hrMin==null?s.hr:Math.min(hrMin,s.hr);hrMax=hrMax==null?s.hr:Math.max(hrMax,s.hr);}
+      if(s.tp!=null) temp=temp==null?s.tp:Math.min(temp,s.tp);
+      if(s.v>maxDown)maxDown=s.v; if(-s.v>maxUp)maxUp=-s.v;
+    }
+    // heart rate just before the dive (last reading in the 20 s before)
+    let hrPre=null; for(let i=sg.a;i>=0&&S[i].t>=tStart-20;i--){ if(S[i].hr!=null){hrPre=S[i].hr;break;} }
+    dives.push({i0,i1,tStart,tEnd,dur,maxD,descT,ascT,descV:S[z0].d/descT,ascV:S[z1].d/ascT,
+      bottom:S[z1].t-S[z0].t,last10,hrPre,hrMin,hrMax,temp,maxDown,maxUp});
+  }
+  dives.forEach((d,k)=>{ d.n=k+1; d.si=k?d.tStart-dives[k-1].tEnd:null; d.shortSI=k?d.si<2*dives[k-1].dur:false; });
+  return {S,dives};
+}
+</script>
+
+<script>
+/* ---------- extra analysis: phases, splits ---------- */
+function splitPhase(S,a,b){ // best single change point in speed between samples a..b
+  const n=b-a+1; if(n<12) return null;
+  const v=[]; for(let i=a;i<=b;i++) v.push(S[i].v);
+  const pre=[0],pre2=[0]; v.forEach(x=>{pre.push(pre[pre.length-1]+x);pre2.push(pre2[pre2.length-1]+x*x);});
+  const sse=(i,j)=>{const m=j-i, s=pre[j]-pre[i], s2=pre2[j]-pre2[i]; return s2-s*s/m;};
+  let best=null; const lo=Math.max(5,Math.floor(n*.15)), hi=Math.min(n-5,Math.ceil(n*.85));
+  for(let k=lo;k<=hi;k++){ const e=sse(0,k)+sse(k,n); if(!best||e<best.e) best={e,k}; }
+  if(!best) return null;
+  const v1=(pre[best.k])/best.k, v2=(pre[n]-pre[best.k])/(n-best.k);
+  return {i:a+best.k,depth:S[a+best.k].d,t:S[a+best.k].t,v1,v2};
+}
+function crossTime(S,a,b,m,dir){ // first time depth reaches m going down (dir=1) / last time above m going up (dir=-1)
+  if(dir>0){ for(let i=a+1;i<=b;i++) if(S[i].d>=m&&S[i-1].d<m) return interpCross(S[i-1],S[i],m); if(S[a].d>=m) return S[a].t; }
+  else { for(let i=b;i>a;i--) if(S[i-1].d>=m&&S[i].d<m) return interpCross(S[i-1],S[i],m); }
+  return null;
+}
+function enrich(S,d){
+  if(d._x) return d; d._x=true;
+  const tol=Math.max(0.5,0.03*d.maxD); let z0=-1,z1=-1;
+  for(let i=d.i0;i<=d.i1;i++) if(S[i].d>=d.maxD-tol){ if(z0<0)z0=i; z1=i; }
+  // descent phase change (skip the first 2 m of duck dive); ascent phase change
+  let a=d.i0; while(a<z0&&S[a].d<2) a++;
+  d.descPhase=splitPhase(S,a,z0-1);
+  d.ascPhase=splitPhase(S,z1+1,d.i1-1);
+  if(d.descPhase&&Math.abs(d.descPhase.v1-d.descPhase.v2)<0.15) d.descPhase=null;
+  if(d.ascPhase&&Math.abs(d.ascPhase.v1-d.ascPhase.v2)<0.15) d.ascPhase=null;
+  // 10 m splits
+  d.splits=[]; const top=Math.floor(d.maxD/10)*10;
+  for(let m=10;m<=top;m+=10){
+    const dn0=m===10?d.tStart:crossTime(S,d.i0,z0,m-10,1), dn1=crossTime(S,d.i0,z0,m,1);
+    const up1=m===10?d.tEnd:crossTime(S,z1,d.i1,m-10,-1), up0=crossTime(S,z1,d.i1,m,-1);
+    const seg=m===10?10-state.thr:10;
+    const down=dn0!=null&&dn1!=null?dn1-dn0:null, up=up0!=null&&up1!=null?up1-up0:null;
+    d.splits.push({from:m-10,to:m,down,up,vd:down?seg/down:null,vu:up?seg/up:null});
+  }
+  return d;
+}
+
+/* ---------- storage ---------- */
+const LS='divelab.v1.';
+const state={big:localStorage.getItem('divelab.v1.big')==='1',tab:'stats',sessions:[],cur:null,dive:null,cmp:'best',thr:parseFloat(localStorage.getItem(LS+'thr'))||1.0,view:'session'};
+function packSamples(rs){ const t0=rs[0].t; const t=[],d=[],hr=[],tp=[];
+  for(const r of rs){t.push(Math.round(r.t-t0));d.push(r.d==null?null:Math.round(r.d*100));hr.push(r.hr??null);tp.push(r.tp??null);} return {t0,t,d,hr,tp}; }
+function unpack(p){ return p.t.map((x,i)=>({t:p.t0+x,d:p.d[i]==null?null:p.d[i]/100,hr:p.hr[i],tp:p.tp[i]})); }
+function loadAll(){
+  const idx=JSON.parse(localStorage.getItem(LS+'index')||'[]');
+  state.sessions=idx.map(m=>{const raw=localStorage.getItem(LS+'s.'+m.id);return raw?{...m,packed:JSON.parse(raw)}:null;}).filter(Boolean);
+  state.sessions.sort((a,b)=>b.start-a.start);
+}
+function saveIndex(){ localStorage.setItem(LS+'index',JSON.stringify(state.sessions.map(({packed,_a,...m})=>m))); }
+function addSession(name,fit){
+  const rs=fit.records.filter(r=>r.d!=null||r.hr!=null);
+  if(!rs.some(r=>r.d!=null)) throw new Error('no depth data (is this a dive activity?)');
+  rs.sort((a,b)=>a.t-b.t);
+  let a=rs.findIndex(r=>r.d!=null&&r.d>=0.3), b=-1; for(let i=rs.length-1;i>=0;i--) if(rs[i].d!=null&&rs[i].d>=0.3){b=i;break;}
+  if(a>=0){ const t0=rs[a].t-180, t1=rs[b].t+180; const cut=rs.filter(r=>r.t>=t0&&r.t<=t1); rs.length=0; rs.push(...cut); }
+  const s0=fit.sessions[0]||{}; const id=String(rs[0].t);
+  // the watch's own dive times: one window per lap (or the whole session) with its recorded dive time
+  const watch=[]; for(const sm of (fit.sums||[])){
+    if(sm.ref===19){ const LL=fit.laps||[], L=LL.find(l=>l.idx===sm.idx)||LL[sm.idx]; if(L&&L.start!=null) watch.push({lvl:'lap',t0:L.start,t1:L.start+(L.el||0),bt:sm.bt,maxD:sm.maxD}); }
+    else if(sm.ref===18&&s0.start!=null) watch.push({lvl:'session',t0:s0.start,t1:s0.start+(s0.el||1e6),bt:sm.bt,maxD:sm.maxD}); }
+  const meta={id,name,start:rs[0].t,sport:s0.sport,sub:s0.sub,watch}; const packed=packSamples(rs);
+  try{ localStorage.setItem(LS+'s.'+id,JSON.stringify(packed)); }catch(e){ showMsg('Browser storage is full, so this session is shown but not saved.',true); }
+  state.sessions=state.sessions.filter(s=>s.id!==id); state.sessions.push({...meta,packed}); state.sessions.sort((a,b)=>b.start-a.start);
+  saveIndex(); return id;
+}
+function getA(s){ if(!s._a||s._a.thr!==state.thr){ s._a=analyse(unpack(s.packed),state.thr); s._a.thr=state.thr; s._a.dives.forEach(d=>{d.sid=s.id;}); applyWatch(s,s._a.dives); } return s._a; }
+// use the dive time the watch itself recorded, when a watch window holds exactly one dive
+function applyWatch(s,dives){
+  const W=(s.watch||[]).slice().sort((a,b)=>(a.lvl==='lap'?0:1)-(b.lvl==='lap'?0:1));
+  for(const d of dives){ d.durOwn=d.dur; d.clk0=d.tStart; d.durSrc='depth';
+    for(const w of W){ const inside=dives.filter(x=>x.tEnd>w.t0-2&&x.tStart<w.t1+2); if(inside.length===1&&inside[0]===d&&w.bt>0&&Math.abs(w.bt-d.dur)<Math.max(20,0.3*d.dur)){ d.dur=w.bt; d.durSrc='watch'; break; } } }
+  dives.forEach((d,k)=>{ d.shortSI=k?d.si<2*dives[k-1].dur:false; });
+}
+function allDives(){ return state.sessions.flatMap(s=>getA(s).dives); }
+function bests(){ let deep=null,long=null; for(const d of allDives()){ if(!deep||d.maxD>deep.maxD)deep=d; if(!long||d.dur>long.dur)long=d; } return {deep,long}; }
+
+/* ---------- formatting ---------- */
+const pad=n=>String(n).padStart(2,'0');
+const fmtElapsed=s=>{ s=Math.max(0,Math.floor(s+1e-6)); return `${Math.floor(s/60)}:${pad(s%60)}`; };
+const fmtDur=s=>{ if(s==null||!isFinite(s))return '–'; s=Math.round(s); const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60; return h?`${h}:${pad(m)}:${pad(x)}`:`${m}:${pad(x)}`; };
+const fmtClock=t=>{const d=new Date(t*1000);return `${pad(d.getHours())}:${pad(d.getMinutes())}`;};
+const fmtClockS=t=>{const d=new Date(t*1000);return `${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;};
+const fmtDate=t=>new Date(t*1000).toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short',year:'numeric'});
+const fmtStamp=t=>new Date(t*1000).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})+' · '+fmtClock(t);
+const fmtDateShort=t=>new Date(t*1000).toLocaleDateString(undefined,{day:'numeric',month:'short'});
+const f1=v=>v==null||!isFinite(v)?'–':v.toFixed(1);
+const f2=v=>v==null||!isFinite(v)?'–':v.toFixed(2);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const signT=v=>(v<0?'−':'')+fmtDur(Math.abs(v));
+
+/* ---------- charts: stacked panels on one time axis (no dual axes) ---------- */
+function niceStep(range,n){ const r=range/n, p=Math.pow(10,Math.floor(Math.log10(r))), f=r/p; return (f<1.5?1:f<3?2:f<7?5:10)*p; }
+function ticks(lo,hi,n){ const st=niceStep(hi-lo||1,n); const a=[]; for(let v=Math.ceil(lo/st-1e-9)*st;v<=hi+1e-9;v+=st)a.push(+v.toFixed(6)); return a; }
+function timeTicks(x0,x1){ const span=x1-x0, opts=[5,10,15,30,60,120,300,600,900,1800,3600,7200,10800,21600,43200,86400];
+  const st=opts.find(o=>span/o<=7)||86400; const a=[]; for(let v=Math.ceil(x0/st)*st;v<=x1;v+=st)a.push(v); return a; }
+let gid=0;
+function chart(el,ts,panels,o={}){
+  el.classList.add('chart'); el.innerHTML='';
+  const W=Math.max(320,el.clientWidth||800), gap=40, ml=44, mr=14, mt=22, mb=26;
+  const P=panels.filter(p=>p.values.some(v=>v!=null));
+  const PHs=P.map(p=>p.h||o.panelH||180);
+  const tops=[]; let y=mt; P.forEach((p,k)=>{tops.push(y); y+=PHs[k]+gap;}); const yBot=y-gap;
+  const H=yBot+mb;
+  const x0=o.x0??ts[0], x1=o.x1??ts[ts.length-1]; const X=t=>ml+(t-x0)/((x1-x0)||1)*(W-ml-mr);
+  const g='g'+(++gid);
+  let s=`<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="${esc(o.aria||'chart')}"><defs>
+    <linearGradient id="${g}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#22d3ee" stop-opacity=".05"/><stop offset="1" stop-color="#1d4ed8" stop-opacity=".55"/></linearGradient>
+    <filter id="${g}f"><feGaussianBlur stdDeviation="3"/></filter></defs>`;
+  (o.bands||[]).forEach((b,i)=>{ s+=`<rect class="band${b.sel?' sel':''}" data-b="${i}" rx="4" x="${X(b.x0)}" y="${mt}" width="${Math.max(3,X(b.x1)-X(b.x0))}" height="${yBot-mt}"><title>${esc(b.label)}</title></rect>`; });
+  P.forEach((p,k)=>{
+    const top=tops[k], PH=PHs[k];
+    let lo=Infinity,hi=-Infinity; for(const arr of [p.values,...(p.extra||[]).map(e=>e.values)]) for(const v of arr) if(v!=null){ if(v<lo)lo=v; if(v>hi)hi=v; }
+    if(p.min!=null) lo=Math.min(lo,p.min); if(p.max!=null) hi=Math.max(hi,p.max);
+    if(p.symmetric){const m=Math.max(Math.abs(lo),Math.abs(hi));lo=-m;hi=m;}
+    if(hi-lo<1e-9){hi+=1;lo-=1;}
+    const tk=ticks(lo,hi,4), st=tk.length>1?tk[1]-tk[0]:niceStep(hi-lo,4);
+    if(tk[tk.length-1]<hi-1e-9)tk.push(+(tk[tk.length-1]+st).toFixed(6)); if(tk[0]>lo+1e-9)tk.unshift(+(tk[0]-st).toFixed(6)); lo=tk[0]; hi=tk[tk.length-1];
+    const Y=v=>p.invert?top+(v-lo)/(hi-lo)*PH:top+PH-(v-lo)/(hi-lo)*PH; p._Y=Y;
+    s+=`<text class="ptitle" x="${ml}" y="${top-9}">${esc(p.label)}</text>`;
+    for(const v of tk){ s+=`<line class="gridl" x1="${ml}" x2="${W-mr}" y1="${Y(v)}" y2="${Y(v)}"/><text class="axis" x="${ml-8}" y="${Y(v)+4}" text-anchor="end">${p.tick?p.tick(v):v}</text>`; }
+    if(p.zero && lo<0 && hi>0) s+=`<line class="base" x1="${ml}" x2="${W-mr}" y1="${Y(0)}" y2="${Y(0)}"/>`;
+    const path=vals=>{let d='',pen=false,first=null,last=null; ts.forEach((t,i)=>{const v=vals[i]; if(v==null){pen=false;return;} const x=X(t).toFixed(1),yy=Y(v).toFixed(1); d+=(pen?'L':'M')+x+' '+yy; pen=true; if(first==null)first=x; last=x;}); return {d,first,last};};
+    (p.extra||[]).forEach(e=>{ const q=path(e.values); s+=`<path d="${q.d}" fill="none" stroke="${e.color}" stroke-width="1.5" stroke-dasharray="5 4" opacity=".85"/>`; });
+    const q=path(p.values);
+    if(p.area){ let seg=[]; const flush=()=>{ if(seg.length>1) s+=`<path d="M${seg.map(a=>a.join(' ')).join('L')}L${seg[seg.length-1][0]} ${Y(lo)}L${seg[0][0]} ${Y(lo)}Z" fill="url(#${g})"/>`; seg=[]; };
+      ts.forEach((t,i)=>{const v=p.values[i]; if(v==null) flush(); else seg.push([X(t).toFixed(1),Y(v).toFixed(1)]);}); flush(); }
+    if(p.glow) s+=`<path d="${q.d}" fill="none" stroke="${p.color}" stroke-width="5" opacity=".45" filter="url(#${g}f)"/>`;
+    s+=`<path d="${q.d}" fill="none" stroke="${p.color}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`;
+    (p.segments||[]).forEach(sg=>{ s+=`<line x1="${X(sg.t0)}" x2="${X(sg.t1)}" y1="${Y(sg.v)}" y2="${Y(sg.v)}" stroke="var(--text-primary)" stroke-width="1.5" stroke-dasharray="2 3" opacity=".8"/><text class="mlabel2" x="${(X(sg.t0)+X(sg.t1))/2}" y="${Y(sg.v)+(sg.v>=0?-6:14)}" text-anchor="middle">${esc(sg.label)}</text>`; });
+    if(p.dots) ts.forEach((t,i)=>{const v=p.values[i]; if(v!=null) s+=`<circle cx="${X(t)}" cy="${Y(v)}" r="4.5" fill="${p.color}" stroke="var(--bg0)" stroke-width="2"/>`;});
+    (p.marks||[]).forEach(m=>{ const mx=X(m.t), my=Y(m.v), right=mx<W*0.6; s+=`<circle cx="${mx}" cy="${my}" r="5" fill="var(--bg0)" stroke="${m.color||p.color}" stroke-width="2"/><text class="mlabel" x="${mx+(right?10:-10)}" y="${my+(m.dy||4)}" text-anchor="${right?'start':'end'}">${esc(m.label)}</text>`; });
+  });
+  const xt=o.xTicks?o.xTicks(x0,x1):timeTicks(x0,x1);
+  xt.forEach(t=>{ s+=`<text class="axis" x="${X(t)}" y="${yBot+18}" text-anchor="middle">${o.xFmt?o.xFmt(t):t}</text>`; });
+  s+=`<line class="xh" x1="0" x2="0" y1="${mt}" y2="${yBot}" visibility="hidden"/>`;
+  P.forEach((p,k)=>{ s+=`<circle class="hd" r="5" fill="${p.color}" stroke="var(--bg0)" stroke-width="2" visibility="hidden"/>`; });
+  s+='</svg>';
+  el.innerHTML=s+'<div class="tip"></div>';
+  const svg=el.querySelector('svg'), tip=el.querySelector('.tip'), xh=svg.querySelector('.xh'), dots=[...svg.querySelectorAll('.hd')];
+  svg.querySelectorAll('.band').forEach(r=>r.addEventListener('click',()=>o.bands[+r.dataset.b].onClick()));
+  const hide=()=>{tip.style.display='none';xh.setAttribute('visibility','hidden');dots.forEach(c=>c.setAttribute('visibility','hidden'));};
+  svg.addEventListener('mouseleave',hide);
+  svg.addEventListener('mousemove',ev=>{
+    const r=svg.getBoundingClientRect(), mx=(ev.clientX-r.left)*W/r.width;
+    if(mx<ml||mx>W-mr){hide();return;}
+    const t=x0+(mx-ml)/(W-ml-mr)*(x1-x0);
+    let lo=0,hi=ts.length-1; while(hi-lo>1){const m=(lo+hi)>>1; if(ts[m]<t)lo=m; else hi=m;}
+    const i=Math.abs(ts[lo]-t)<Math.abs(ts[hi]-t)?lo:hi, x=X(ts[i]);
+    xh.setAttribute('x1',x);xh.setAttribute('x2',x);xh.setAttribute('visibility','visible');
+    let html=`<b>${o.tipTitle?o.tipTitle(i,ts[i]):''}</b>`;
+    P.forEach((p,k)=>{const v=p.values[i]; if(v==null){dots[k].setAttribute('visibility','hidden');}
+      else{dots[k].setAttribute('cx',x);dots[k].setAttribute('cy',p._Y(v));dots[k].setAttribute('visibility','visible');
+      html+=`<div><span class="sw" style="background:${p.color}"></span>${esc(p.tipLabel||p.label)}: <b>${p.fmt?p.fmt(v):v}</b></div>`;}
+      (p.extra||[]).forEach(e=>{const w=e.values[i]; if(w!=null) html+=`<div class="muted"><span class="sw" style="background:${e.color}"></span>${esc(e.label)}: ${p.fmt?p.fmt(w):w}</div>`;});});
+    if(o.tipExtra) html+=o.tipExtra(i);
+    tip.innerHTML=html; tip.style.display='block';
+    const px=x*r.width/W; tip.style.left=(px+14+tip.offsetWidth>r.width?px-14-tip.offsetWidth:px+14)+'px'; tip.style.top='10px';
+  });
+}
+
+/* ---------- insights (plain language, honest about guesses) ---------- */
+function insights(S,d,dives,B){
+  const out=[];
+  if(B.deep===d) out.push({k:'pb',ic:'🏆',t:'Deepest dive in Dive Lab',p:`${f1(d.maxD)} m is your deepest recorded dive so far.`});
+  else if(B.deep&&B.deep.maxD-d.maxD<2) out.push({k:'pb',ic:'🎯',t:`${f1(B.deep.maxD-d.maxD)} m short of your best`,p:`Your deepest is ${f1(B.deep.maxD)} m.`});
+  if(B.long===d&&dives.length+0>0&&B.deep!==d) out.push({k:'pb',ic:'⏱️',t:'Longest dive in Dive Lab',p:`${fmtElapsed(d.dur)} is your longest recorded dive.`});
+  const dp=d.descPhase;
+  if(dp){
+    if(dp.v2<dp.v1) out.push({k:'warn',ic:'⬇️',t:`Descent slowed at ${Math.round(dp.depth)} m`,p:`You went from ${f2(dp.v1)} to ${f2(dp.v2)} m/s. If ${Math.round(dp.depth)} m is where you stop kicking, your freefall is slower than your finning. A tighter streamline (chin tucked, arms long) or kicking a few metres deeper often fixes this.`});
+    else out.push({k:'good',ic:'🪂',t:`Faster from ${Math.round(dp.depth)} m`,p:`Speed rose from ${f2(dp.v1)} to ${f2(dp.v2)} m/s, which looks like a good freefall.`});
+  } else if(d.maxD>=10) out.push({k:'good',ic:'➖',t:'Even descent',p:`Your speed stayed close to ${f2(d.descV)} m/s all the way down.`});
+  if(d.last10!=null){
+    if(d.last10<0.8*d.ascV) out.push({k:'warn',ic:'⚠️',t:'You slowed in the last 10 m',p:`${f2(d.last10)} m/s versus ${f2(d.ascV)} m/s for the whole ascent. Fine if you meant to glide, but an unplanned slowdown near the surface can be a sign of fatigue or low oxygen. Worth noticing on deep dives.`});
+    else out.push({k:'good',ic:'⬆️',t:'Strong finish',p:`Last 10 m at ${f2(d.last10)} m/s, as fast as or faster than your ascent average (${f2(d.ascV)} m/s).`});
+  }
+  const r=d.ascV/d.descV;
+  if(d.maxD>=10) out.push({k:'',ic:'⚖️',t:`Ascent ${r>=1?Math.round((r-1)*100)+'% faster':Math.round((1-r)*100)+'% slower'} than descent`,p:`Down ${fmtDur(d.descT)} at ${f2(d.descV)} m/s, up ${fmtDur(d.ascT)} at ${f2(d.ascV)} m/s. Most of a deep dive's oxygen goes on the way up, so a firm, steady ascent pays off.`});
+  if(d.hrPre&&d.hrMin){ out.push({k:'',ic:'❤️',t:`Heart rate dropped ${Math.round((1-d.hrMin/d.hrPre)*100)}%`,p:`From ${d.hrPre} to ${d.hrMin} bpm, your dive reflex at work. Wrist readings underwater are rough, so compare trends, not single numbers.`}); }
+  const rest=Math.max(2*d.dur,d.maxD>=30?d.maxD/5*60:0);
+  out.push({k:'',ic:'🌊',t:`Rest at least ${fmtDur(rest)} before the next dive`,p:`Twice the dive time${d.maxD>=30?', or depth ÷ 5 in minutes for deep dives, whichever is longer':''}. Common rules of thumb, not a safety guarantee.`});
+  if(d.si!=null && d.shortSI) out.push({k:'warn',ic:'⏳',t:'Short rest before this dive',p:`${fmtDur(d.si)} at the surface, less than twice the previous dive (${fmtDur(dives[d.n-2].dur)}).`});
+  return out;
+}
+
+/* ---------- views ---------- */
+const $=s=>document.querySelector(s);
+const col=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+function showMsg(t,err){ $('#msg').innerHTML=t?`<div class="msg ${err?'err':''}">${t}</div>`:''; }
+function renderList(){
+  const L=$('#sessList');
+  if(!state.sessions.length){L.innerHTML='<span class="muted">None yet</span>';return;}
+  L.innerHTML=state.sessions.map(s=>{const a=getA(s);const md=Math.max(0,...a.dives.map(d=>d.maxD));
+    return `<button class="sess ${state.view==='session'&&state.cur===s.id?'sel':''}" data-id="${s.id}"><span class="d">${f1(md)} m</span><b>${fmtDateShort(s.start)}</b><small>${a.dives.length} dive${a.dives.length===1?'':'s'}${SUBSPORT[s.sub]?' · '+SUBSPORT[s.sub]:''}</small></button>`;}).join('');
+  L.querySelectorAll('.sess').forEach(b=>b.onclick=()=>{state.view='session';state.cur=b.dataset.id;state.dive=null;render();});
+}
+const tile=(k,v,unit)=>`<div class="tile"><div class="k">${k}</div><div class="v">${v}${unit?` <small>${unit}</small>`:''}</div></div>`;
+const stat=(k,v,unit)=>`<div class="stat"><div class="k">${k}</div><div class="v">${v}${unit?` <small>${unit}</small>`:''}</div></div>`;
+function render(){
+  // never rebuild the page while full screen: moving the video box makes Chrome drop out of full screen
+  if(document.fullscreenElement){ FS.pending=true; return; }
+  saveUi();
+  renderList();
+  const V=$('#view');
+  $('#drop').style.display=state.sessions.length?'':'none';
+  if(!state.sessions.length){ V.innerHTML=`<div class="card empty"><h2>Your dives, decoded.</h2><p class="muted">Plug in your Descent and click <b>Load a folder</b>, or drop a .fit / .zip file anywhere on this page.</p><p><label class="btn primary">＋ Add files<input type="file" multiple accept=".fit,.zip" hidden onchange="handleFiles([...this.files])"></label></p></div>`; return; }
+  document.body.classList.toggle('tab-video',state.tab==='video');
+  document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('on',b.dataset.tab===state.tab));
+  if(state.tab==='stats'&&state.view==='trends') return renderTrends(V);
+  const s=state.sessions.find(x=>x.id===state.cur)||state.sessions[0];
+  state.cur=s.id; renderList();
+  const {S,dives}=getA(s);
+  if(!dives.length){V.innerHTML=`<div class="card">No dives deeper than ${state.thr} m found in this file.</div>`;return;}
+  if(state.dive==null||state.dive>dives.length) state.dive=dives.reduce((b,d)=>d.maxD>b.maxD?d:b).n;
+  const deepest=dives.reduce((b,d)=>d.maxD>b.maxD?d:b), longest=dives.reduce((b,d)=>d.dur>b.dur?d:b);
+  const under=dives.reduce((a,d)=>a+d.dur,0), sis=dives.filter(d=>d.si!=null).map(d=>d.si);
+  const hasHR=S.some(x=>x.hr!=null), B=bests();
+  if(state.tab==='video'){ V.innerHTML='<div class="card vidtab" id="vidCard"></div>'; renderVideoCard(S,dives,dives[state.dive-1]); return; }
+  V.innerHTML=`
+  <div class="card">
+    <p class="eyebrow">${fmtDate(s.start)} · ${fmtClock(dives[0].tStart)}–${fmtClock(dives[dives.length-1].tEnd)}${SUBSPORT[s.sub]?' · '+SUBSPORT[s.sub]:''}</p>
+    <div class="hero">
+      <div><div class="big">${f1(deepest.maxD)}<small> m</small></div><div class="muted">deepest this session ${B.deep===deepest?'<span class="badge pb">★ PB</span>':''}</div></div>
+      ${stat('Dives',dives.length)}${stat('Longest',fmtDur(longest.dur))}${stat('Underwater',fmtDur(under))}${stat('Avg rest',sis.length?fmtDur(sis.reduce((a,b)=>a+b,0)/sis.length):'–')}
+    </div>
+    <div id="ov"></div>${dives.length>1?'<div class="note">Click a dive to open it.</div>':''}
+  </div>
+  <div class="card" id="diveCard"></div>
+  <div class="grid2">
+    <div class="card" id="insCard"></div>
+    <div class="card" id="splitCard"></div>
+  </div>
+  <div class="card"><p class="eyebrow">All dives this session</p><div class="tablewrap"><table><thead><tr>
+    <th>#</th><th>Time</th><th>Depth</th><th>Duration</th><th>Down</th><th>Up</th><th>Last 10 m</th><th>Bottom</th><th>Rest before</th>${hasHR?'<th>HR</th>':''}</tr></thead>
+    <tbody>${dives.map(d=>`<tr data-n="${d.n}" class="click ${d.n===state.dive?'sel':''}"><td>${d.n}${B.deep===d?' <span class="badge pb">PB</span>':''}</td><td>${fmtClockS(d.tStart)}</td><td><b>${f1(d.maxD)} m</b></td><td>${fmtElapsed(d.dur)}</td><td>${f2(d.descV)} m/s</td><td>${f2(d.ascV)} m/s</td><td>${d.last10?f2(d.last10)+' m/s':'–'}</td><td>${fmtDur(d.bottom)}</td><td>${d.si==null?'–':fmtDur(d.si)}${d.shortSI?' <span class="badge warn">short</span>':''}</td>${hasHR?`<td>${d.hrPre??'–'} → ${d.hrMin??'–'}</td>`:''}</tr>`).join('')}</tbody></table></div>
+    <div class="note">Down/up are average speeds. Bottom = time within about 3% of max depth. "Short" rest = under twice the previous dive time.</div>
+  </div>`;
+  const ts=S.map(x=>x.t);
+  chart($('#ov'),ts,[{label:'Depth (m)',tipLabel:'Depth',values:S.map(x=>x.d),color:col('--s-depth'),invert:true,min:0,area:true,fmt:v=>f1(v)+' m',h:130}],
+    {xFmt:fmtClock,tipTitle:(i,t)=>fmtClockS(t),aria:'Depth over the whole session',
+     bands:dives.map(d=>({x0:d.tStart,x1:d.tEnd,sel:d.n===state.dive,label:`Dive ${d.n}: ${f1(d.maxD)} m, ${fmtElapsed(d.dur)}`,onClick:()=>{state.dive=d.n;render();}}))});
+  V.querySelectorAll('tbody tr').forEach(r=>r.onclick=()=>{state.dive=+r.dataset.n;render();$('#diveCard').scrollIntoView({behavior:'smooth',block:'start'});});
+  renderDive(s,S,dives,hasHR,B);
+}
+function resample(S,tStart,grid){ // depth of a dive at relative times
+  let j=0; return grid.map(g=>{const t=tStart+g; while(j<S.length-2&&S[j+1].t<t)j++; const a=S[j],b=S[j+1]; if(!b||t<a.t-1||t>b.t+1) return null; if(a.d==null||b.d==null)return null; return a.d+(b.d-a.d)*Math.max(0,Math.min(1,(t-a.t)/((b.t-a.t)||1)));});
+}
+function renderDive(s,S,dives,hasHR,B){
+  const d=enrich(S,dives[state.dive-1]); const total=dives.length;
+  // comparison options
+  const all=allDives(); const opts=[['none','No comparison']];
+  if(B.deep&&B.deep!==d) opts.push(['best',`Your deepest (${f1(B.deep.maxD)} m)`]);
+  if(d.n>1) opts.push(['prev',`Previous dive (${f1(dives[d.n-2].maxD)} m)`]);
+  const similar=all.filter(x=>x!==d&&Math.abs(x.maxD-d.maxD)<=Math.max(3,d.maxD*.1)).sort((a,b)=>b.tStart-a.tStart).slice(0,6);
+  similar.forEach(x=>opts.push(['d:'+x.sid+':'+x.n,`${fmtDateShort(x.tStart)} #${x.n} (${f1(x.maxD)} m)`]));
+  if(!opts.some(o=>o[0]===state.cmp)) state.cmp=opts.length>1?opts[1][0]:'none';
+  let cmp=null; const c=state.cmp;
+  if(c==='best') cmp=B.deep; else if(c==='prev') cmp=dives[d.n-2]; else if(c.startsWith('d:')){const [,sid,n]=c.split(':'); const ss=state.sessions.find(x=>x.id===sid); cmp=ss&&getA(ss).dives[+n-1];}
+  const cmpS=cmp?getA(state.sessions.find(x=>x.id===cmp.sid)).S:null;
+  const pre=8, post=10, len=Math.max(d.dur,cmp?cmp.dur:0);
+  const grid=[]; for(let g=-pre;g<=len+post;g++) grid.push(g);
+  // nearest real samples for speed/hr/temp
+  const near=[]; {let j=0; for(const g of grid){const t=d.tStart+g; while(j<S.length-1&&Math.abs(S[j+1].t-t)<=Math.abs(S[j].t-t))j++; near.push(Math.abs(S[j].t-t)<=1.5?S[j]:null);} }
+  const depth=resample(S,d.tStart,grid);
+  const C=$('#diveCard');
+  C.innerHTML=`<div class="row between"><div><p class="eyebrow">Dive ${d.n} of ${total} · ${fmtClockS(d.tStart)}</p></div>
+    <div class="row"><button class="btn" id="toVid">🎬 Video</button><select class="btn" id="cmpSel" title="Overlay another dive">${opts.map(o=>`<option value="${o[0]}" ${o[0]===state.cmp?'selected':''}>${o[0]==='none'?o[1]:'Compare: '+o[1]}</option>`).join('')}</select>
+    <button class="btn" id="prevD" ${d.n<=1?'disabled':''}>◀</button><button class="btn" id="nextD" ${d.n>=total?'disabled':''}>▶</button></div></div>
+    <div class="hero">
+      <div><div class="big">${f1(d.maxD)}<small> m</small></div><div class="muted">in ${fmtElapsed(d.dur)}${d.durSrc==='watch'?'':' <span class="badge" title="Add this .zip/.fit again to use the dive time your watch recorded">estimated</span>'} ${B.deep===d?'<span class="badge pb">★ PB</span>':''}</div></div>
+      ${stat('Down',f2(d.descV),'m/s')}${stat('Up',f2(d.ascV),'m/s')}${stat('Last 10 m',d.last10?f2(d.last10):'–',d.last10?'m/s':'')}${stat('Bottom',fmtDur(d.bottom))}${hasHR&&d.hrMin?stat('Heart rate',`${d.hrPre??'–'}→${d.hrMin}`,'bpm'):''}
+    </div>
+    ${cmp?`<div class="legend"><span><i style="background:${col('--s-depth')}"></i>This dive</span><span><i class="dash"></i>${esc(opts.find(o=>o[0]===state.cmp)[1])}</span></div>`:''}
+    <div id="dc"></div>
+    <div class="note">Time from the start of the dive. Speed above zero = going down, below zero = coming up. Dashed lines on the speed chart are phase averages.</div>`;
+  const marks=[]; const segs=[];
+  const dp=d.descPhase, ap=d.ascPhase;
+  const tMax=S.slice(d.i0,d.i1+1).find(x=>x.d===d.maxD).t-d.tStart;
+  marks.push({t:tMax,v:d.maxD,label:`${f1(d.maxD)} m`,dy:16});
+  if(dp){ marks.push({t:dp.t-d.tStart,v:dp.depth,label:`${dp.v2<dp.v1?'Slows':'Speeds up'} at ${Math.round(dp.depth)} m`}); }
+  if(dp){ segs.push({t0:0,t1:dp.t-d.tStart,v:dp.v1,label:f2(dp.v1)}); segs.push({t0:dp.t-d.tStart,t1:tMax,v:dp.v2,label:f2(dp.v2)}); }
+  else segs.push({t0:0,t1:tMax,v:d.descV,label:f2(d.descV)});
+  if(ap){ segs.push({t0:tMax+d.bottom,t1:ap.t-d.tStart,v:ap.v1,label:f2(-ap.v1)}); segs.push({t0:ap.t-d.tStart,t1:d.dur,v:ap.v2,label:f2(-ap.v2)}); marks.push({t:ap.t-d.tStart,v:ap.depth,label:`${-ap.v2<-ap.v1?'Slows':'Speeds up'} at ${Math.round(ap.depth)} m`}); }
+  else segs.push({t0:tMax+d.bottom,t1:d.dur,v:-d.ascV,label:f2(d.ascV)});
+  const panels=[
+    {label:'Depth (m)',tipLabel:'Depth',values:depth,color:col('--s-depth'),invert:true,min:0,area:true,glow:true,h:240,fmt:v=>f1(v)+' m',marks,
+     extra:cmp?[{values:resample(cmpS,cmp.tStart,grid),color:col('--s-ghost'),label:'Compared'}]:[]},
+    {label:'Vertical speed (m/s)',tipLabel:'Speed',values:near.map(x=>x?x.v:null),color:col('--s-speed'),symmetric:true,zero:true,h:150,segments:segs,fmt:v=>f2(Math.abs(v))+' m/s '+(v>0.05?'↓':v<-0.05?'↑':'')},
+  ];
+  if(hasHR) panels.push({label:'Heart rate (bpm)',tipLabel:'Heart rate',values:near.map(x=>x?x.hr:null),color:col('--s-hr'),h:130,fmt:v=>v+' bpm'});
+  chart($('#dc'),grid,panels,{xFmt:signT,tipTitle:(i,t)=>signT(t),aria:`Dive ${d.n} profile`,
+    tipExtra:i=>near[i]&&near[i].tp!=null?`<div class="muted">Watch temp ${near[i].tp} °C</div>`:''});
+  $('#prevD').onclick=()=>{state.dive--;render();}; $('#nextD').onclick=()=>{state.dive++;render();};
+  C.querySelector('#toVid').onclick=()=>{state.tab='video';render();window.scrollTo(0,0);};
+  $('#cmpSel').onchange=e=>{state.cmp=e.target.value;render();};
+  // insights
+  $('#insCard').innerHTML=`<p class="eyebrow">Insights for this dive</p>`+insights(S,d,dives,B).map(x=>`<div class="ins ${x.k}"><div class="ic">${x.ic}</div><div><b>${esc(x.t)}</b><p>${esc(x.p)}</p></div></div>`).join('');
+  // splits
+  const maxV=Math.max(0.1,...d.splits.flatMap(x=>[x.vd||0,x.vu||0]));
+  $('#splitCard').innerHTML=`<p class="eyebrow">10 m splits</p>${d.splits.length?`<div class="tablewrap"><table><thead><tr><th>Band</th><th>Down</th><th style="text-align:left">speed</th><th>Up</th><th style="text-align:left">speed</th></tr></thead><tbody>
+    ${d.splits.map(x=>`<tr><td>${x.from}–${x.to} m</td><td>${fmtDur(x.down)}</td><td style="text-align:left">${f2(x.vd)}<span class="bar" style="width:${(x.vd||0)/maxV*70}px"></span></td><td>${fmtDur(x.up)}</td><td style="text-align:left">${f2(x.vu)}<span class="bar up" style="width:${(x.vu||0)/maxV*70}px"></span></td></tr>`).join('')}
+    </tbody></table></div><div class="note">Time and average speed (m/s) through each 10 m band. Down bars are blue, up bars are teal. Spot where you lose speed.</div>`:'<p class="muted">Splits appear for dives of 10 m or more.</p>'}`;
+}
+function renderTrends(V){
+  const rows=[...state.sessions].sort((a,b)=>a.start-b.start).map(s=>{const {dives}=getA(s); if(!dives.length)return null;
+    return {s,t:s.start,n:dives.length,max:Math.max(...dives.map(d=>d.maxD)),long:Math.max(...dives.map(d=>d.dur)),
+      desc:dives.reduce((a,d)=>a+d.descV,0)/dives.length,asc:dives.reduce((a,d)=>a+d.ascV,0)/dives.length};}).filter(Boolean);
+  const B=bests();
+  V.innerHTML=`<div class="card"><p class="eyebrow">Trends across ${rows.length} session${rows.length===1?'':'s'}</p>
+  <div class="hero">${B.deep?`<div><div class="big">${f1(B.deep.maxD)}<small> m</small></div><div class="muted">deepest ever · ${fmtDateShort(B.deep.tStart)}</div></div>`:''}${B.long?stat('Longest ever',fmtDur(B.long.dur)):''}${stat('Sessions',rows.length)}${stat('Total dives',rows.reduce((a,r)=>a+r.n,0))}</div>
+  ${rows.length<2?'<p class="muted">Add at least two sessions to see trend lines.</p>':'<div id="tc"></div>'}</div>
+  <div class="card"><div class="tablewrap"><table><thead><tr><th>Date</th><th>Dives</th><th>Max depth</th><th>Longest</th><th>Avg down</th><th>Avg up</th><th></th></tr></thead>
+  <tbody>${rows.slice().reverse().map(r=>`<tr class="click" data-id="${r.s.id}"><td>${fmtDate(r.t)}</td><td>${r.n}</td><td><b>${f1(r.max)} m</b></td><td>${fmtDur(r.long)}</td><td>${f2(r.desc)} m/s</td><td>${f2(r.asc)} m/s</td><td><button class="btn del" data-id="${r.s.id}" title="Remove this session">✕</button></td></tr>`).join('')}</tbody></table></div></div>`;
+  if(rows.length>=2){
+    const ts=rows.map(r=>r.t), padT=Math.max(86400,(ts[ts.length-1]-ts[0])*0.04);
+    chart($('#tc'),ts,[
+      {label:'Max depth (m)',tipLabel:'Max depth',values:rows.map(r=>r.max),color:col('--s-depth'),min:0,dots:true,glow:true,fmt:v=>f1(v)+' m',h:170},
+      {label:'Longest dive',tipLabel:'Longest dive',values:rows.map(r=>r.long),color:col('--s-trend2'),min:0,dots:true,fmt:fmtDur,tick:fmtDur,h:140},
+      {label:'Avg descent speed (m/s)',tipLabel:'Avg descent',values:rows.map(r=>r.desc),color:col('--s-speed'),dots:true,fmt:v=>f2(v)+' m/s',h:120},
+    ],{x0:ts[0]-padT,x1:ts[ts.length-1]+padT,xFmt:fmtDateShort,tipTitle:(i,t)=>fmtDate(t),aria:'Trends across sessions',
+      xTicks:(a,b)=>{const st=Math.max(86400,Math.ceil((b-a)/6/86400)*86400);const r=[];for(let v=Math.ceil(a/86400)*86400;v<=b;v+=st)r.push(v);return r;}});
+  }
+  V.querySelectorAll('tbody tr').forEach(tr=>tr.onclick=e=>{ if(e.target.classList.contains('del'))return; state.view='session';state.cur=tr.dataset.id;state.dive=null;render(); });
+  V.querySelectorAll('.del').forEach(b=>b.onclick=()=>{ if(!confirm('Remove this session from Dive Lab?'))return; localStorage.removeItem(LS+'s.'+b.dataset.id); state.sessions=state.sessions.filter(s=>s.id!==b.dataset.id); saveIndex(); render(); });
+}
+
+/* ---------- video sync ---------- */
+const DUCK_BUFFER=1.5; // video starts this many seconds before the duck dive
+const VID={wrap:null,video:null,hud:null,file:null,key:null,start:null,why:'',r0:0,r1:1,S:null,dives:null,d:null,drag:false,raf:0};
+async function mp4CreationTime(file){
+  try{
+    const rd=async(o,n)=>new DataView(await file.slice(o,o+n).arrayBuffer());
+    let off=0;
+    for(let k=0;k<64&&off+8<=file.size;k++){
+      const h=await rd(off,16); let bs=h.getUint32(0); const typ=String.fromCharCode(h.getUint8(4),h.getUint8(5),h.getUint8(6),h.getUint8(7)); let hdr=8;
+      if(bs===1){bs=Number(h.getBigUint64(8));hdr=16;} else if(bs===0) bs=file.size-off;
+      if(typ==='moov'){
+        const m=await rd(off+hdr,Math.min(bs-hdr,4*1024*1024)); let p=0;
+        while(p+16<=m.byteLength){ const cs=m.getUint32(p); const ct=String.fromCharCode(m.getUint8(p+4),m.getUint8(p+5),m.getUint8(p+6),m.getUint8(p+7));
+          if(ct==='mvhd'){ const ver=m.getUint8(p+8); const c=ver===1?Number(m.getBigUint64(p+12)):m.getUint32(p+12); return c?c-2082844800:null; }
+          if(cs<8)break; p+=cs; }
+        return null;
+      }
+      if(bs<8)break; off+=bs;
+    }
+  }catch(e){}
+  return null;
+}
+function depthAt(S,t){
+  if(!S||!S.length||t<S[0].t-1||t>S[S.length-1].t+1) return null;
+  let lo=0,hi=S.length-1; while(hi-lo>1){const m=(lo+hi)>>1; if(S[m].t<=t)lo=m; else hi=m;}
+  const a=S[lo],b=S[hi]; const f=b.t>a.t?Math.max(0,Math.min(1,(t-a.t)/(b.t-a.t))):0;
+  return {d:a.d+(b.d-a.d)*f, v:a.v+(b.v-a.v)*f, tp:f<.5?a.tp:b.tp, hr:f<.5?a.hr:b.hr};
+}
+function ensureVideoDom(){
+  if(VID.wrap) return;
+  const w=document.createElement('div'); w.className='vwrap';
+  w.innerHTML=`<div class="vbox"><video playsinline controls controlslist="nofullscreen" disablepictureinpicture></video>
+   <div class="hud"><div class="hud-l"><div class="hph"></div><div class="hd">–</div><div class="hs"></div><div class="ht"></div><canvas class="hmini"></canvas><div class="hdt"></div></div>
+   <div class="gauge"><div class="gfill"></div><div class="gmark"><span></span></div><span class="g0">0 m</span><span class="gmax"></span></div></div>
+   <button class="btn fsbtn" title="Full screen with depth overlay">⛶</button></div>`;
+  VID.wrap=w; VID.video=w.querySelector('video'); VID.hud=w.querySelector('.hud');
+  w.querySelector('.fsbtn').onclick=()=>{ if(document.fullscreenElement) document.exitFullscreen(); else w.requestFullscreen(); };
+  const v=VID.video;
+  const loop=()=>{ updateHud(); if(!v.paused&&!v.ended) VID.raf=requestAnimationFrame(loop); };
+  v.addEventListener('play',()=>{cancelAnimationFrame(VID.raf);loop();});
+  ['seeked','timeupdate','loadeddata','pause'].forEach(e=>v.addEventListener(e,updateHud));
+  v.addEventListener('timeupdate',()=>saveVidState()); ['pause','seeked'].forEach(e=>v.addEventListener(e,()=>saveVidState(true)));
+  v.addEventListener('seeked',()=>{ if(pendingSeek!=null){const t=pendingSeek; pendingSeek=null; v.currentTime=t;} });
+}
+function saveSync(){ if(VID.key) localStorage.setItem(VID.key,String(VID.start)); saveVidState(true); }
+async function loadVideo(file,S,d,restore){
+  ensureVideoDom();
+  if(VID.video.src) URL.revokeObjectURL(VID.video.src);
+  VID.file=file; VID.key=LS+'vid.'+file.name+'.'+file.size;
+  VID.video.src=URL.createObjectURL(file);
+  await new Promise(r=>{VID.video.onloadedmetadata=r; VID.video.onerror=r;});
+  if(VID.video.error){ showMsg(`Chrome can't play "${esc(file.name)}". Try an .mp4 or .mov file.`,true); VID.file=null; renderVideoCard(); return; }
+  const dur=VID.video.duration||0, saved=localStorage.getItem(VID.key);
+  const vw=VID.video.videoWidth, vh=VID.video.videoHeight; if(vw&&vh) VID.wrap.querySelector('.vbox').style.setProperty('--ar',String(vw/vh));
+  if(restore){ VID.start=restore.start; VID.why='restored'; VID.video.currentTime=Math.min(restore.time||0,Math.max(0,dur-0.1)); }
+  else { VID.start=d.tStart-DUCK_BUFFER; VID.why='duck'; VID.video.currentTime=0; }
+  VID.diveKey=d.sid+':'+d.n;
+  VID.thumbs=null; makeThumbs(file,20);
+  VID.range=null; renderVideoCard(); saveVidState(true);
+}
+const FS={pending:false};
+document.addEventListener('fullscreenchange',()=>{ if(!document.fullscreenElement&&FS.pending){ FS.pending=false; render(); } });
+function renderVideoCard(S,dives,d){
+  if(document.fullscreenElement){ FS.pending=true; return; }
+  if(S){ if(d!==VID.d) VID.range=null; VID.S=S;VID.dives=dives;VID.d=d;
+    // switching to another dive re-snaps the video to that dive's duck dive
+    const k=d.sid+':'+d.n; if(VID.file&&VID.diveKey!==k){ VID.diveKey=k; VID.start=d.tStart-DUCK_BUFFER; VID.why='duck'; VID.video.pause(); VID.video.currentTime=0; } }
+  const C=document.getElementById('vidCard'); if(!C) return;
+  document.body.classList.toggle('bigprev',!!state.big);
+  const picker=`<select class="btn" id="divePick" title="Which dive is in this video">${state.sessions.map(ss=>`<optgroup label="${fmtDate(ss.start)}">${getA(ss).dives.map(dd=>`<option value="${ss.id}:${dd.n}" ${ss.id===state.cur&&dd.n===state.dive?'selected':''}>${fmtDateShort(ss.start)} · dive ${dd.n} · ${f1(dd.maxD)} m</option>`).join('')}</optgroup>`).join('')}</select>`;
+  const pickHook=()=>{ const ps=C.querySelector('#divePick'); if(ps) ps.onchange=e=>{ const [sid,n]=e.target.value.split(':'); state.cur=sid; state.dive=+n; render(); }; };
+  if(!VID.file){
+    C.innerHTML=`<div class="row between"><div class="row"><p class="eyebrow" style="margin:0">Dive video</p>${picker}</div></div>
+      ${(()=>{const vs=getVidState(); return VID.lastHandle&&vs?`<button class="btn primary reopen" id="reopenBtn">↺ Reopen ${esc(vs.name)} where you left off</button>`:'';})()}
+      <label class="vempty"><input type="file" accept="video/*,.mp4,.mov,.MP4,.MOV" hidden id="vidFile"><div style="font-size:42px">🎬</div><b>Add a video of this dive</b><span class="muted">Pick the dive above first. The video lines up with its duck dive, and your live depth appears on top.</span><span class="btn primary">Choose video</span></label>`;
+    pickHook(); const rb=C.querySelector('#reopenBtn'); if(rb) rb.onclick=reopenLast;
+  } else {
+    const how={saved:'Using your saved sync.','video timestamp':"Synced automatically from the video's timestamp. Check it, then fine-tune if needed.",'file time':"Synced roughly from the file's time. Check it, then fine-tune if needed.",guess:'',duck:`Starts ${DUCK_BUFFER} s before dive ${VID.d?VID.d.n:''}'s duck dive.`,restored:'Picked up where you left off.'}[VID.why]||'';
+    C.innerHTML=`<div class="row between vhead"><div class="row"><p class="eyebrow" style="margin:0">${esc(VID.file.name)}</p>${picker}</div>
+      <div class="row"><button class="btn ${state.big?'on':''}" id="bigBtn" title="Hide the line-up timeline to make the video bigger">${state.big?'🗗 Show timeline':'⛶ Big preview'}</button><button class="btn primary expBtn" id="expAll" title="Save a new video with the depth overlay built in">⬇ Export video</button><button class="btn expBtn" id="expDive" title="Only this dive, 3 s either side">⬇ Dive ${VID.d?VID.d.n:''} only</button><label class="btn">Change video<input type="file" accept="video/*,.mp4,.mov,.MP4,.MOV" hidden id="vidFile"></label><button class="btn" id="vidClose">✕</button></div></div>
+      <div id="expProg" class="exprog" style="display:none"><div class="bar2"><i></i></div><span class="ptxt muted"></span><button class="btn" id="expCancel">Cancel</button></div>
+      <div id="vidSlot"></div>
+      <div class="sync">
+        <div class="row between"><div><b>Line up</b> <span class="muted" id="syncTxt"></span></div>
+          <div class="row"><span class="muted" title="Pause on the moment, then tap">This frame is:</span><button class="btn" data-at="start">🫧 Duck dive</button><button class="btn" data-at="bottom">⚓ Bottom</button><button class="btn" data-at="end">☀️ Surfacing</button>
+          <span class="muted" style="margin-left:8px" title="Depth looks behind the video? Press +. Ahead? Press −.">Depth</span><button class="btn" data-n="-1">−1 s</button><button class="btn" data-n="-0.1">−0.1</button><button class="btn" data-n="0.1">+0.1</button><button class="btn" data-n="1">+1 s</button></div></div>
+        <div id="tagRow" class="tagrow"></div>
+        <div id="syncChart"></div>
+        <div class="note" style="margin-top:2px">${how} Drag the depth line to sync. Drag the white line or click the video strip to look around.</div>
+      </div>`;
+    C.querySelector('#vidSlot').appendChild(VID.wrap);
+    C.querySelector('#bigBtn').onclick=()=>{ state.big=!state.big; localStorage.setItem('divelab.v1.big',state.big?'1':'0'); renderVideoCard(); };
+    C.querySelector('#expAll').onclick=()=>exportVideo('all');
+    C.querySelector('#expDive').onclick=()=>exportVideo('dive');
+    C.querySelector('#expCancel').onclick=()=>{ if(EXP.cancel) EXP.cancel(); };
+    if(EXP.busy) setExportUi(0,1);
+    C.querySelector('#vidClose').onclick=()=>{ VID.video.pause(); URL.revokeObjectURL(VID.video.src); VID.video.removeAttribute('src'); VID.file=null; renderVideoCard(); };
+    C.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>{ VID.start+=+b.dataset.n; saveSync(); drawSync(); updateHud(); });
+    C.querySelectorAll('[data-at]').forEach(b=>b.onclick=()=>{ const dd=VID.d; if(!dd)return;
+      let t=dd.tStart; if(b.dataset.at==='end') t=dd.tEnd; if(b.dataset.at==='bottom'){ const S=VID.S; let best=null; for(let i=dd.i0;i<=dd.i1;i++) if(!best||S[i].d>best.d) best=S[i]; t=best.t; }
+      VID.start=t-VID.video.currentTime; VID.range=null; saveSync(); drawSync(); updateHud(); });
+    drawSync(); renderTagRow(); pickHook();
+  }
+  const inp=C.querySelector('#vidFile'); if(inp){ inp.onchange=e=>{ const f=e.target.files[0]; if(f) loadVideo(f,VID.S,VID.d); };
+    const lab=inp.closest('label'); if(lab&&window.showOpenFilePicker) lab.onclick=e=>{ e.preventDefault(); pickVideo(); }; }
+  if(VID.file) updateHud();
+}
+function syncRange(){
+  const S=VID.S, d=VID.d, dur=VID.video.duration||0;
+  let r0=Math.min(VID.start,d?d.tStart-20:VID.start), r1=Math.max(VID.start+dur,d?d.tEnd+20:VID.start+dur);
+  r0=Math.max(r0,S[0].t); r1=Math.min(r1,S[S.length-1].t); if(r1-r0<30){ r0-=15; r1+=15; }
+  VID.range=[r0,r1];
+}
+async function makeThumbs(file,n){
+  const v=document.createElement('video'); v.muted=true; v.preload='auto'; const url=URL.createObjectURL(file); v.src=url;
+  try{
+    await new Promise((r,j)=>{v.onloadeddata=r; v.onerror=j;});
+    const c=document.createElement('canvas'); c.height=72; c.width=Math.round(72*(v.videoWidth/v.videoHeight||16/9)); const g=c.getContext('2d');
+    const out=[];
+    for(let i=0;i<n;i++){
+      if(VID.file!==file) break;
+      v.currentTime=(i+0.5)*v.duration/n; await new Promise(r=>{v.onseeked=r; setTimeout(r,1500);});
+      g.drawImage(v,0,0,c.width,c.height); out.push(c.toDataURL('image/jpeg',0.6));
+      if(VID.file===file){ VID.thumbs=out.slice(); if(i%4===3||i===n-1) drawSync(); }
+    }
+  }catch(e){}
+  URL.revokeObjectURL(url);
+}
+let pendingSeek=null;
+function scrubTo(t){ const v=VID.video, dur=v.duration||0; t=Math.max(0,Math.min(dur-0.05,t)); if(v.seeking){pendingSeek=t;return;} v.currentTime=t; }
+function drawSync(){
+  const el=document.getElementById('syncChart'); if(!el||!VID.S) return;
+  const v=VID.video, dur=v.duration||0, S=VID.S;
+  const W=Math.max(320,el.clientWidth||800), ml=8, mr=8;
+  const dTop=22, dBot=74, vTop=88, vBot=134, H=152;
+  const pad=Math.max(2,dur*0.04), r0=-pad, r1=dur+pad; // x axis = video time; the video strip never moves
+  const Xv=tv=>ml+(tv-r0)/(r1-r0)*(W-ml-mr), sec=px=>px/(W-ml-mr)*(r1-r0);
+  let maxD=1; for(const x of S) if(x.t>=VID.start+r0-30&&x.t<=VID.start+r1+30&&x.d>maxD) maxD=x.d;
+  const Y=d=>dTop+Math.max(0,d)/maxD*(dBot-dTop);
+  const base=VID.start; // path is drawn for this sync; dragging just translates it
+  let p=''; S.forEach((x,i)=>{p+=(i?'L':'M')+Xv(x.t-base).toFixed(1)+' '+Y(x.d).toFixed(1);});
+  const tagMarks=(VID.dives||[]).flatMap(d=>getTags(d).map(tg=>{const x=Xv(d.tStart+tg.t-base); return `<line x1="${x}" x2="${x}" y1="${dTop-2}" y2="${dBot}" stroke="#fbbf24" stroke-width="1.5"/><rect x="${x}" y="${dTop-2}" width="${tg.label.length*6+12}" height="14" rx="3" fill="rgba(251,191,36,.9)"/><text x="${x+6}" y="${dTop+8}" class="tlab">${esc(tg.label)}</text>`;})).join('');
+  const labels=tagMarks+(VID.dives||[]).map(d=>`<text class="dlab" x="${Xv(d.tStart-base)+4}" y="${dBot+12}">dive ${d.n}</text><line x1="${Xv(d.tStart-base)}" x2="${Xv(d.tStart-base)}" y1="${dTop}" y2="${dBot+4}" stroke="rgba(56,189,248,.35)" stroke-dasharray="2 3"/>`).join('');
+  const all=VID.thumbs||[], bw=Xv(dur)-Xv(0), nShow=all.length?Math.max(1,Math.min(all.length,Math.floor(bw/80))):0, tw=nShow?bw/nShow:0;
+  const th=Array.from({length:nShow},(_,j)=>all[Math.floor((j+0.5)*all.length/nShow)]);
+  el.innerHTML=`<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" class="syncsvg" style="display:block;touch-action:none">
+    <defs><clipPath id="dclip"><rect x="${ml}" y="0" width="${W-ml-mr}" height="${vTop-4}"/></clipPath><clipPath id="vclip"><rect x="${Xv(0)}" y="${vTop}" width="${bw}" height="${vBot-vTop}" rx="8"/></clipPath></defs>
+    <rect class="dlane" x="${ml}" y="${dTop-6}" width="${W-ml-mr}" height="${dBot-dTop+22}" rx="8"/>
+    <text class="lane" x="${ml+8}" y="${dTop-10}">YOUR DIVE · drag it left or right to line up ⇔</text>
+    <g clip-path="url(#dclip)"><g id="dtrack">${labels}<path d="${p}" fill="none" stroke="var(--s-depth)" stroke-width="2.5"/></g></g>
+    <rect class="vspan" x="${Xv(0)}" y="${vTop}" width="${bw}" height="${vBot-vTop}" rx="8"/>
+    <g clip-path="url(#vclip)">${th.map((u,i)=>`<image href="${u}" x="${Xv(0)+i*tw}" y="${vTop}" width="${tw+0.5}" height="${vBot-vTop}" preserveAspectRatio="xMidYMid slice"/>`).join('')}</g>
+    <rect class="vframe" x="${Xv(0)}" y="${vTop}" width="${bw}" height="${vBot-vTop}" rx="8"/>
+    ${th.length?'':`<text class="vlab" x="${Xv(0)+10}" y="${(vTop+vBot)/2+4}">loading frames…</text>`}
+    <text class="axis" x="${Xv(0)}" y="${H-3}">0:00</text><text class="axis" x="${Xv(dur)}" y="${H-3}" text-anchor="end">${fmtDur(dur)}</text><text class="axis" x="${W/2}" y="${H-3}" text-anchor="middle">your video · drag the white line to look around</text>
+    <g id="ph"><line class="phhit" y1="${dTop-8}" y2="${vBot+6}" stroke="transparent" stroke-width="20"/><line class="phl" y1="${dTop-8}" y2="${vBot+6}" stroke="#fff" stroke-width="2"/><circle cy="${vBot+6}" r="6" fill="#fff"/><circle id="phDot" r="5" fill="#fff" stroke="var(--s-depth)" stroke-width="2"/></g></svg>`;
+  const svg=el.querySelector('svg'), trk=svg.querySelector('#dtrack');
+  const toPx=ev=>{const r=svg.getBoundingClientRect(); return [(ev.clientX-r.left)*W/r.width,(ev.clientY-r.top)*H/r.height];};
+  const tvOf=x=>r0+(x-ml)/(W-ml-mr)*(r1-r0);
+  let st=null;
+  svg.onpointerdown=ev=>{
+    const [x,y]=toPx(ev), phx=Xv(v.currentTime);
+    const onPlayhead=Math.abs(x-phx)<=10, onDepth=y<vTop-4;
+    st={mode:onDepth&&!onPlayhead?'sync':'scrub',x,start:VID.start,moved:false};
+    v.pause();
+    if(st.mode==='scrub'&&!onPlayhead) scrubTo(tvOf(x));
+    try{svg.setPointerCapture(ev.pointerId);}catch(e){}
+  };
+  const phG=svg.querySelector('#ph');
+  const hover=ev=>{ // cursor shows what a click or drag will do
+    const [x,y]=toPx(ev), onPh=Math.abs(x-Xv(v.currentTime))<=10;
+    phG.classList.toggle('hot',onPh);
+    svg.style.cursor=onPh?'col-resize':(y<vTop-4?'grab':'pointer');
+  };
+  svg.onpointerleave=()=>{ if(!st){ phG.classList.remove('hot'); } };
+  svg.onpointermove=ev=>{
+    if(!st){ hover(ev); return; } const x=toPx(ev)[0], dx=x-st.x;
+    if(!st.moved&&Math.abs(dx)<(st.mode==='sync'?5:3)) return;
+    if(!st.moved){ st.moved=true; svg.classList.add(st.mode==='sync'?'dragging':'scrubbing'); svg.style.cursor=st.mode==='sync'?'grabbing':'col-resize'; if(st.mode==='scrub') phG.classList.add('hot'); }
+    if(st.mode==='scrub'){ scrubTo(tvOf(x)); updateHud(); return; }
+    // sync: the depth track slides under the still video frame
+    VID.start=st.start-sec(dx);
+    trk.setAttribute('transform',`translate(${(base-VID.start)/(r1-r0)*(W-ml-mr)},0)`);
+    updateHud();
+  };
+  svg.onpointerup=()=>{
+    if(!st) return;
+    if(st.mode==='sync'&&st.moved){ saveSync(); drawSync(); }
+    else if(st.mode==='sync'){ scrubTo(tvOf(st.x)); updateHud(); } // a plain click on the dive lane just jumps playback there
+    svg.classList.remove('dragging','scrubbing'); st=null; phG.classList.remove('hot'); svg.style.cursor='';
+  };
+  VID._X=t=>Xv(t-VID.start); VID._Y=Y; updateHud();
+}
+function updateHud(){
+  if(!VID.file||!VID.hud) return;
+  const v=VID.video, t=VID.start+v.currentTime, S=VID.S, x=depthAt(S,t);
+  const dive=VID.dives&&VID.dives.find(d=>t>=d.tStart&&t<=d.tEnd);
+  const H=VID.hud;
+  const show=x&&x.d>0.15;
+  const I=hudInfo(t), P=I.phase?pillStyle(I):null, L=H.querySelector('.hud-l'), pill=H.querySelector('.hph');
+  H.querySelector('.hd').innerHTML=I.show?`${P&&P.arrow?`<span class="har" style="color:${P.ac}">${P.arrow}</span>`:''}${I.depth}<small>m</small>`:I.depth;
+  pill.style.display=P?'':'none'; if(P){ pill.textContent=I.label; pill.style.background=P.bg; pill.style.color=P.fg; pill.style.transform=`scale(${1+0.12*I.pulse})`; }
+  L.style.borderColor=P?P.edge:''; L.style.borderWidth=P?'.5cqmin':'';
+  H.querySelector('.hs').innerHTML=`<span>${I.hs}</span>${I.clk?`<span class="hck"><i>${I.clk.lbl}</i><b>${I.clk.txt}</b></span>`:''}`;
+  H.querySelector('.ht').textContent=I.ht;
+  H.querySelector('.hdt').textContent=I.stamp;
+  drawMiniDom(t);
+  const maxD=dive?dive.maxD:(VID.d?VID.d.maxD:10);
+  H.querySelector('.gmax').textContent=f1(maxD)+' m';
+  const frac=show?Math.min(1,x.d/maxD):0;
+  H.querySelector('.gfill').style.height=(frac*100)+'%';
+  H.querySelector('.gmark').style.top=(frac*100)+'%';
+  H.querySelector('.gauge').style.opacity=dive||show?1:.35;
+  const st=document.getElementById('syncTxt');
+  if(st) st.innerHTML=`🎬 video <b>${fmtDur(v.currentTime)}</b> ↔ ${dive?`dive ${dive.n} at <b>${signT(t-dive.tStart)}</b>`:`<b>${fmtClockS(t)}</b>`}${x?` · <b>${x.d>0.15?f1(x.d)+' m':'surface'}</b>`:''}`;
+  const ph=document.querySelector('#syncChart #ph'); if(ph&&VID._X){ ph.setAttribute('transform',`translate(${VID._X(t)},0)`); const pd=document.getElementById('phDot'); if(pd){ if(x){pd.setAttribute('cy',VID._Y(Math.max(0,x.d)));pd.style.display='';} else pd.style.display='none'; } }
+}
+
+/* ---------- remember where you were (survives a page refresh) ---------- */
+const IDB={db:null,
+  async open(){ if(this.db) return this.db; return this.db=await new Promise((r,j)=>{ const q=indexedDB.open('divelab',1); q.onupgradeneeded=()=>q.result.createObjectStore('kv'); q.onsuccess=()=>r(q.result); q.onerror=()=>j(q.error); }); },
+  async get(k){ try{ const db=await this.open(); return await new Promise(r=>{ const q=db.transaction('kv').objectStore('kv').get(k); q.onsuccess=()=>r(q.result); q.onerror=()=>r(null); }); }catch(e){ return null; } },
+  async set(k,v){ try{ const db=await this.open(); await new Promise(r=>{ const t=db.transaction('kv','readwrite'); t.objectStore('kv').put(v,k); t.oncomplete=r; t.onerror=r; }); }catch(e){} }};
+function saveUi(){ try{ localStorage.setItem(LS+'ui',JSON.stringify({tab:state.tab,view:state.view,cur:state.cur,dive:state.dive,cmp:state.cmp})); }catch(e){} }
+function restoreUi(){ try{ const u=JSON.parse(localStorage.getItem(LS+'ui')||'null'); if(!u) return;
+  if(u.cur&&state.sessions.some(s=>s.id===u.cur)){ state.cur=u.cur; state.dive=u.dive; } if(u.tab) state.tab=u.tab; if(u.view) state.view=u.view; if(u.cmp) state.cmp=u.cmp; }catch(e){} }
+let vsT=0;
+function saveVidState(force){
+  if(!VID.file||!VID.d) return; const now=Date.now(); if(!force&&now-vsT<1500) return; vsT=now;
+  localStorage.setItem(LS+'vidstate',JSON.stringify({name:VID.file.name,size:VID.file.size,sid:VID.d.sid,n:VID.d.n,start:VID.start,time:VID.video.currentTime}));
+}
+function getVidState(){ try{ return JSON.parse(localStorage.getItem(LS+'vidstate')||'null'); }catch(e){ return null; } }
+async function pickVideo(){
+  if(!window.showOpenFilePicker) return false;
+  let h; try{ [h]=await window.showOpenFilePicker({types:[{description:'Video',accept:{'video/*':['.mp4','.mov','.m4v','.MP4','.MOV']}}]}); }catch(e){ return true; }
+  const f=await h.getFile(); VID.lastHandle=h; IDB.set('lastVideo',h);
+  await loadVideo(f,VID.S,VID.d); return true;
+}
+async function reopenLast(){
+  const h=VID.lastHandle, vs=getVidState(); if(!h) return;
+  try{ if((await h.queryPermission({mode:'read'}))!=='granted' && (await h.requestPermission({mode:'read'}))!=='granted') return; }catch(e){ return; }
+  let f; try{ f=await h.getFile(); }catch(e){ showMsg("Couldn't find that video any more. It may have been moved or renamed.",true); return; }
+  if(vs&&state.sessions.some(s=>s.id===vs.sid)){ state.cur=vs.sid; state.dive=vs.n; state.tab='video'; render(); }
+  await loadVideo(f,VID.S,VID.d,vs&&vs.name===f.name&&vs.size===f.size?vs:null);
+}
+
+/* ---------- tags (e.g. Freefall) saved per dive, time relative to the dive start ---------- */
+const tagKey=d=>LS+'tags.'+d.sid+':'+d.n;
+function getTags(d){ if(!d) return []; try{ return JSON.parse(localStorage.getItem(tagKey(d))||'[]'); }catch(e){ return []; } }
+function setTags(d,tags){ tags.sort((a,b)=>a.t-b.t); localStorage.setItem(tagKey(d),JSON.stringify(tags)); }
+function diveAtOrSel(t){ return (VID.dives&&VID.dives.find(d=>t>=d.tStart-1&&t<=d.tEnd+1))||VID.d; }
+function addTagAt(label){
+  const t=VID.start+VID.video.currentTime, d=diveAtOrSel(t); if(!d) return;
+  const tags=getTags(d); tags.push({t:+(t-d.tStart).toFixed(2),label}); setTags(d,tags); renderTagRow(); drawSync(); updateHud();
+}
+function renderTagRow(){
+  const el=document.getElementById('tagRow'); if(!el||!VID.d) return;
+  const d=VID.d, tags=getTags(d); enrich(VID.S,d);
+  const dp=d.descPhase, hasFF=tags.some(x=>/freefall/i.test(x.label));
+  el.innerHTML=`<span class="muted">🏷 Tags · dive ${d.n}</span>
+    ${tags.map((x,i)=>{const p=depthAt(VID.S,d.tStart+x.t); return `<span class="chip" data-i="${i}" title="Jump to this tag"><b>${esc(x.label)}</b> ${p?f1(p.d)+' m · ':''}${signT(x.t)}<button class="x" data-del="${i}" title="Remove tag">✕</button></span>`;}).join('')}
+    ${dp&&!hasFF?`<button class="btn sug" id="tagSug" title="Detected speed change on the way down">✨ Tag freefall at ${Math.round(dp.depth)} m (detected)</button>`:''}
+    <select class="btn" id="tagSel" title="Tag the moment shown in the video"><option value="">＋ Tag this moment…</option><option>Freefall</option><option>Kicking</option><option>Glide</option><option>Equalise</option><option value="__c">Custom…</option></select>`;
+  el.querySelectorAll('.chip').forEach(c=>c.onclick=e=>{ if(e.target.dataset.del!=null){ const t=getTags(d); t.splice(+e.target.dataset.del,1); setTags(d,t); renderTagRow(); drawSync(); updateHud(); return; }
+    const x=getTags(d)[+c.dataset.i]; scrubTo(d.tStart+x.t-VID.start); });
+  const sg=el.querySelector('#tagSug'); if(sg) sg.onclick=()=>{ const t=getTags(d); t.push({t:+(dp.t-d.tStart).toFixed(2),label:'Freefall'}); setTags(d,t); renderTagRow(); drawSync(); updateHud(); };
+  el.querySelector('#tagSel').onchange=e=>{ let v=e.target.value; e.target.value=''; if(!v) return; if(v==='__c'){ v=(prompt('Tag name')||'').trim(); if(!v) return; } addTagAt(v); };
+}
+function activeTag(dive,t,z){
+  const rel=t-dive.tStart, tags=getTags(dive); let lab=null;
+  for(const x of tags){ if(x.t>rel) break; const abs=dive.tStart+x.t;
+    if(t<z.t0&&abs<z.t0) lab=x.label; else if(t>z.t1&&abs>z.t1) lab=x.label; }
+  return lab;
+}
+/* mini dive profile drawn inside the depth box (same code for live view and export) */
+function drawMini(g,x,y,w,h,t,u){
+  const d=(VID.dives&&VID.dives.find(dd=>t>=dd.tStart-20&&t<=dd.tEnd+20))||VID.d; if(!d) return;
+  const S=VID.S, a=d.tStart-1, b=d.tEnd+1, X=tt=>x+(tt-a)/(b-a)*w, Y=dd=>y+Math.max(0,dd)/d.maxD*h;
+  const path=()=>{ g.beginPath(); let f=true; for(let i=Math.max(0,d.i0-1);i<=Math.min(S.length-1,d.i1+1);i++){ const p=S[i]; if(p.t<a||p.t>b) continue; if(f){g.moveTo(X(p.t),Y(p.d));f=false;} else g.lineTo(X(p.t),Y(p.d)); } };
+  g.save(); g.lineJoin='round'; g.lineCap='round';
+  g.strokeStyle='rgba(255,255,255,.12)'; g.lineWidth=.2*u; g.beginPath(); g.moveTo(x,y); g.lineTo(x+w,y); g.stroke();
+  path(); g.strokeStyle='rgba(255,255,255,.3)'; g.lineWidth=.5*u; g.stroke();
+  const tx=Math.max(x,Math.min(x+w,X(t)));
+  g.save(); g.beginPath(); g.rect(x-u,y-u,tx-x+u,h+2*u); g.clip(); path(); g.strokeStyle='#67e8f9'; g.lineWidth=.8*u; g.stroke(); g.restore();
+  enrich(S,d);
+  if(d.descPhase){ const p=d.descPhase, px=X(p.t), py=Y(p.depth), r=.9*u; g.beginPath(); g.moveTo(px,py-r); g.lineTo(px+r,py); g.lineTo(px,py+r); g.lineTo(px-r,py); g.closePath(); g.strokeStyle='rgba(255,255,255,.75)'; g.lineWidth=.3*u; g.stroke(); }
+  for(const tg of getTags(d)){ const abs=d.tStart+tg.t, p=depthAt(S,abs); if(!p) continue; const px=X(abs), py=Y(p.d);
+    g.beginPath(); g.arc(px,py,.8*u,0,Math.PI*2); g.fillStyle='#fbbf24'; g.fill();
+    g.font=`700 ${2*u}px -apple-system,BlinkMacSystemFont,sans-serif`; g.textBaseline='middle'; g.textAlign=px>x+w*.6?'right':'left'; g.fillStyle='#fde68a'; g.fillText(tg.label,px+(px>x+w*.6?-1.4*u:1.4*u),py); }
+  if(t>=a&&t<=b){ const p=depthAt(S,t); g.strokeStyle='rgba(255,255,255,.45)'; g.lineWidth=.25*u; g.beginPath(); g.moveTo(tx,y-.5*u); g.lineTo(tx,y+h+.5*u); g.stroke();
+    if(p){ g.save(); g.shadowColor='rgba(34,211,238,.95)'; g.shadowBlur=1.6*u; g.beginPath(); g.arc(tx,Y(p.d),1.1*u,0,Math.PI*2); g.fillStyle='#fff'; g.fill(); g.restore(); } }
+  g.restore();
+}
+function drawMiniDom(t){
+  const cv=VID.hud&&VID.hud.querySelector('.hmini'); if(!cv) return;
+  const box=VID.wrap.querySelector('.vbox').getBoundingClientRect(), u=Math.min(box.width,box.height)/100, dpr=devicePixelRatio||1;
+  const w=cv.clientWidth, h=cv.clientHeight; if(!w||!h) return;
+  if(cv.width!==Math.round(w*dpr)||cv.height!==Math.round(h*dpr)){ cv.width=Math.round(w*dpr); cv.height=Math.round(h*dpr); }
+  const g=cv.getContext('2d'); g.setTransform(dpr,0,0,dpr,0,0); g.clearRect(0,0,w,h);
+  drawMini(g,1.2*u,1.2*u,w-2.4*u,h-2.4*u,t,u);
+}
+
+/* ---------- export: burn the overlay into a new video file (runs in real time) ---------- */
+const PHASE={
+  desc:{label:'▼ DESCENT',bg:'rgba(37,99,235,.92)',fg:'#ffffff',edge:'rgba(59,130,246,.95)',arrow:'▼',ac:'#93c5fd'},
+  asc:{label:'▲ ASCENT',bg:'rgba(240,249,255,.94)',fg:'#04101d',edge:'rgba(224,242,254,.95)',arrow:'▲',ac:'#ffffff'},
+  bottom:{label:'⚓ BOTTOM',bg:'rgba(251,191,36,.94)',fg:'#1a1203',edge:'rgba(251,191,36,.9)',arrow:'',ac:''},
+  turn:{label:'↺ TURN',bg:'rgba(251,191,36,.94)',fg:'#1a1203',edge:'rgba(251,191,36,.9)',arrow:'',ac:''}};
+const TAG_STYLE={bg:'#fbbf24',fg:'#1a1203',edge:'rgba(251,191,36,.95)'}; // same amber as tag dots/flags
+function pillStyle(I){ const P=PHASE[I.phase]; return I.tagged?{...P,...TAG_STYLE}:P; }
+function diveZone(d){
+  if(d._zone) return d._zone; const S=VID.S, tol=Math.max(0.5,0.03*d.maxD); let t0=null,t1=null;
+  for(let i=d.i0;i<=d.i1;i++) if(S[i].d>=d.maxD-tol){ if(t0==null)t0=S[i].t; t1=S[i].t; }
+  return d._zone={t0,t1};
+}
+function hudInfo(t){
+  const x=depthAt(VID.S,t), dive=VID.dives&&VID.dives.find(d=>t>=d.tStart&&t<=d.tEnd), show=!!(x&&x.d>0.15);
+  const maxD=dive?dive.maxD:(VID.d?VID.d.maxD:10);
+  let phase=null, pulse=0;
+  if(dive&&show){ const z=diveZone(dive);
+    phase=t<z.t0?'desc':t>z.t1?'asc':'bottom';
+    if(t>=z.t1-1&&t<=z.t1+1.5){ phase='turn'; pulse=Math.max(0,Math.sin((t-(z.t1-1))/2.5*Math.PI)); } }
+  let label=phase?PHASE[phase].label:'', tagged=false; if(phase==='desc'||phase==='asc'){ const tg=activeTag(dive,t,diveZone(dive)); if(tg){ label=PHASE[phase].arrow+' '+tg.toUpperCase(); tagged=true; } }
+  // dive clock: runs from duck dive, holds the final time for a few seconds after surfacing, hidden between dives
+  let clk=null; const CLK_HOLD=8;
+  // runs from the duck dive for exactly the dive time the watch recorded, then holds it
+  const cd=VID.dives&&VID.dives.find(d=>t>=d.tStart&&t<=Math.max(d.tEnd,d.tStart+d.dur)+CLK_HOLD);
+  if(cd){ const e=t-cd.tStart; clk=e<cd.dur?{txt:fmtElapsed(e),lbl:'DIVE',final:false}:{txt:fmtElapsed(cd.dur),lbl:'FINAL',final:true}; }
+  const sd=dive||VID.d; const stamp=sd?fmtStamp(sd.tStart):'';
+  return {stamp,clk,show,phase,pulse,label,tagged,depth:show?f1(x.d):(x?'Surface':'No dive data'),
+    hs:show&&Math.abs(x.v)>0.05?`${f2(Math.abs(x.v))} m/s`:'',
+    ht:dive?`MAX ${f1(dive.maxD)} m`:'',
+    maxTxt:f1(maxD)+' m',frac:show?Math.min(1,x.d/maxD):0,gaugeAlpha:dive||show?1:.35};
+}
+function rrect(g,x,y,w,h,r){g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath();}
+function drawHud(g,w,h,t){
+  const u=Math.min(w,h)/100, I=hudInfo(t), F='-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif';
+  // depth box: phase pill, big arrow + depth, speed, dive clock
+  const P=I.phase?pillStyle(I):null, pillH=P?4.6*u:0, gap=P?1*u:0;
+  g.font=`700 ${10*u}px ${F}`; const dw=g.measureText(I.depth).width;
+  g.font=`700 ${7*u}px ${F}`; const aw=P&&P.arrow?g.measureText(P.arrow).width+1.2*u:0;
+  g.font=`400 ${4*u}px ${F}`; const mw=I.show?g.measureText('m').width+0.6*u:0;
+  g.font=`400 ${3.6*u}px ${F}`; let sw=g.measureText(I.hs).width; let cTw=0,cLw=0; if(I.clk){ g.font=`700 ${3.6*u}px ${F}`; cTw=g.measureText(I.clk.txt).width; g.font=`800 ${2.4*u}px ${F}`; cLw=g.measureText(I.clk.lbl).width+I.clk.lbl.length*0.29*u+0.9*u; sw+=3*u+cTw+cLw; } g.font=`400 ${2.8*u}px ${F}`; const tw=g.measureText(I.ht).width;
+  g.font=`800 ${2.8*u}px ${F}`; const pw=P?g.measureText(I.label).width+3*u:0;
+  const dtH=I.stamp?2.2*u:0, miniW=34*u, miniH=15*u, bx=3*u, by=3*u, bw=Math.max(aw+dw+mw,sw,tw,pw,miniW)+5.2*u, bh=1.6*u+pillH+gap+10*u+0.8*u+4.4*u+3.6*u+2*u+1.2*u+miniH+dtH;
+  const gr=g.createLinearGradient(bx,by,bx+bw,by+bh); gr.addColorStop(0,'rgba(4,16,29,.72)'); gr.addColorStop(1,'rgba(4,16,29,.35)');
+  rrect(g,bx,by,bw,bh,2.4*u); g.fillStyle=gr; g.fill(); g.lineWidth=(P?.5:.25)*u; g.strokeStyle=P?P.edge:'rgba(34,211,238,.3)'; g.stroke();
+  const lx=bx+2.6*u; let y=by+1.6*u;
+  if(P){ const sc=1+0.12*I.pulse; g.save(); g.translate(lx,y+pillH/2); g.scale(sc,sc); rrect(g,0,-pillH/2,pw,pillH,pillH/2); g.fillStyle=P.bg; g.fill();
+    g.fillStyle=P.fg; g.font=`800 ${2.8*u}px ${F}`; g.textBaseline='middle'; g.textAlign='left'; g.fillText(I.label,1.5*u,0.1*u); g.restore(); y+=pillH+gap; }
+  g.textBaseline='alphabetic'; g.textAlign='left';
+  if(P&&P.arrow){ g.fillStyle=P.ac; g.font=`700 ${7*u}px ${F}`; g.fillText(P.arrow,lx,y+8.2*u); }
+  g.save(); g.shadowColor='rgba(34,211,238,.6)'; g.shadowBlur=3*u; g.fillStyle='#fff'; g.font=`700 ${10*u}px ${F}`; g.fillText(I.depth,lx+aw,y+8.6*u); g.restore();
+  if(I.show){ g.fillStyle='#a5f3fc'; g.font=`400 ${4*u}px ${F}`; g.fillText('m',lx+aw+dw+0.6*u,y+8.6*u); }
+  g.fillStyle='#cbe7ff'; g.font=`400 ${3.6*u}px ${F}`; g.fillText(I.hs,lx,y+10*u+0.8*u+3.4*u);
+  if(I.clk){ const ry=y+10*u+0.8*u+3.4*u, rx=bx+bw-2.6*u; g.save(); g.textAlign='right'; g.fillStyle='#fff'; g.font=`700 ${3.6*u}px ${F}`; g.fillText(I.clk.txt,rx,ry);
+    g.fillStyle='#a5f3fc'; g.font=`800 ${2.4*u}px ${F}`; if('letterSpacing' in g) g.letterSpacing=(0.29*u)+'px'; g.fillText(I.clk.lbl,rx-cTw-0.9*u,ry); if('letterSpacing' in g) g.letterSpacing='0px'; g.restore(); }
+  g.fillStyle='rgba(203,231,255,.9)'; g.font=`400 ${2.8*u}px ${F}`; g.fillText(I.ht,lx,by+bh-dtH-2*u-0.4*u-1.2*u-miniH);
+  drawMini(g,lx+1.2*u,by+bh-dtH-2*u-miniH+1.2*u,bw-5.2*u-2.4*u,miniH-2.4*u,t,u);
+  if(I.stamp){ g.save(); g.fillStyle='rgba(203,231,255,.6)'; g.font=`400 ${2*u}px ${F}`; g.textAlign='left'; g.textBaseline='alphabetic'; if('letterSpacing' in g) g.letterSpacing=(0.08*u)+'px'; g.fillText(I.stamp,lx,by+bh-2*u-0.2*u); g.restore(); }
+  // gauge
+  g.save(); g.globalAlpha=I.gaugeAlpha;
+  const gx=w-4*u-1.4*u, gy=h*.12, gh=h*.66, gw=1.4*u;
+  rrect(g,gx,gy,gw,gh,u); g.fillStyle='rgba(255,255,255,.2)'; g.fill();
+  if(I.frac>0){ const fg=g.createLinearGradient(0,gy,0,gy+gh*I.frac); fg.addColorStop(0,'#22d3ee'); fg.addColorStop(1,'#1d4ed8'); rrect(g,gx,gy,gw,Math.max(gw,gh*I.frac),u); g.fillStyle=fg; g.fill(); }
+  g.save(); g.shadowColor='rgba(34,211,238,.9)'; g.shadowBlur=2.4*u; g.beginPath(); g.arc(gx+gw/2,gy+gh*I.frac,1.8*u,0,Math.PI*2); g.fillStyle='#fff'; g.fill(); g.restore();
+  g.fillStyle='#cbe7ff'; g.font=`400 ${2.6*u}px ${F}`; g.textAlign='right'; g.textBaseline='middle';
+  g.fillText('0 m',gx-1.2*u,gy); g.fillText(I.maxTxt,gx-1.2*u,gy+gh);
+  g.restore();
+}
+/* Brackish mark on exported videos (bottom-right) */
+const BRAND_IMG=new Image(); BRAND_IMG.src='/assets/brand/logo-dark-notag.svg';
+function drawBrand(g,w,h){
+  const u=Math.min(w,h)/100, bw=Math.min(w*0.15,24*u), bh=bw*192/600, x=w-bw-4*u, y=h-bh-5*u;
+  g.save(); g.globalAlpha=.85;
+  if(BRAND_IMG.complete&&BRAND_IMG.naturalWidth) g.drawImage(BRAND_IMG,x,y,bw,bh);
+  g.fillStyle='rgba(255,255,255,.8)'; g.font=`600 ${2.2*u}px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif`; g.textAlign='right'; g.textBaseline='top';
+  g.fillText('brackishfreediving.com',w-4*u,y+bh+0.6*u); g.restore();
+}
+function pickRecorderType(){
+  const c=['video/mp4;codecs=avc1.640033,mp4a.40.2','video/mp4;codecs=avc1.4d0033,mp4a.40.2','video/mp4;codecs=avc1,mp4a.40.2','video/mp4;codecs=avc1','video/mp4;codecs=avc3,mp4a.40.2','video/webm;codecs=vp9,opus','video/webm']; // H.264 MP4 plays everywhere (Photos, QuickTime, Instagram)
+  return c.find(x=>window.MediaRecorder&&MediaRecorder.isTypeSupported(x))||null;
+}
+const EXP={busy:false,cancel:null};
+async function exportVideo(range){
+  if(EXP.busy) return;
+  const type=pickRecorderType(); if(!type){ showMsg('This browser cannot record video. Please use Chrome.',true); return; }
+  const src=VID.video, dur=src.duration, vw=src.videoWidth, vh=src.videoHeight;
+  let a=0,b=dur;
+  if(range==='dive'&&VID.d){ a=Math.max(0,VID.d.tStart-3-VID.start); b=Math.min(dur,VID.d.tEnd+3-VID.start); if(b-a<1){ showMsg('Dive '+VID.d.n+' is not inside this video. Line it up first, or export the whole clip.',true); return; } }
+  EXP.busy=true; src.pause(); setExportUi(0,b-a); showMsg('');
+  // the export player sits in the page (invisible) so Chrome keeps decoding it at full speed
+  const v=document.createElement('video'); v.playsInline=true; v.preload='auto'; v.src=URL.createObjectURL(VID.file);
+  v.style.cssText='position:fixed;left:0;top:0;width:2px;height:2px;opacity:0.01;pointer-events:none;z-index:-1';
+  document.body.appendChild(v);
+  await new Promise(r=>{v.onloadeddata=r; v.onerror=r;});
+  const cv=document.createElement('canvas'); cv.width=vw; cv.height=vh; const g=cv.getContext('2d');
+  const stream=cv.captureStream(60);
+  let ac=null;
+  try{ ac=new AudioContext(); const srcNode=ac.createMediaElementSource(v), dest=ac.createMediaStreamDestination(); srcNode.connect(dest); dest.stream.getAudioTracks().forEach(tr=>stream.addTrack(tr)); }catch(e){}
+  const rec=new MediaRecorder(stream,{mimeType:type,videoBitsPerSecond:Math.round(Math.min(40e6,Math.max(6e6,vw*vh*30*0.12)))});
+  const chunks=[]; rec.ondataavailable=e=>{ if(e.data.size) chunks.push(e.data); };
+  let failMsg=null; rec.onerror=e=>{ failMsg='The recorder stopped with an error ('+((e.error&&e.error.name)||'unknown')+').'; finish(); };
+  const stopped=new Promise(r=>rec.onstop=r);
+  let cancelled=false, done=false, hiddenPause=false;
+  const finish=()=>{ if(done) return; done=true; v.pause(); clearInterval(watch); document.removeEventListener('visibilitychange',onVis); setTimeout(()=>{ if(rec.state!=='inactive') rec.stop(); },200); };
+  EXP.cancel=()=>{ cancelled=true; finish(); };
+  v.currentTime=a; await new Promise(r=>{v.onseeked=r; setTimeout(r,3000);});
+  const draw=()=>{ g.drawImage(v,0,0,vw,vh); drawHud(g,vw,vh,VID.start+v.currentTime); drawBrand(g,vw,vh); };
+  const atEnd=()=>v.ended||v.currentTime>=b-0.05;
+  draw(); rec.start(1000);
+  const tick=()=>{ if(done) return; draw(); setExportUi(v.currentTime-a,b-a,hiddenPause);
+    if(atEnd()){ finish(); return; }
+    v.requestVideoFrameCallback(tick); };
+  v.onended=()=>{ draw(); finish(); };            // the last frame does not always trigger a frame callback
+  // leaving the tab: pause cleanly (hidden tabs stop drawing frames), resume when back
+  const onVis=()=>{ if(done) return;
+    if(document.hidden){ hiddenPause=true; v.pause(); if(rec.state==='recording') rec.pause(); setExportUi(v.currentTime-a,b-a,true); }
+    else if(hiddenPause){ hiddenPause=false; if(rec.state==='paused') rec.resume(); v.play().catch(()=>{}); v.requestVideoFrameCallback(tick); } };
+  document.addEventListener('visibilitychange',onVis);
+  // stall watchdog: nudge playback if it stops moving, give up with a clear message after 20 s
+  let lastT=-1, still=0;
+  const watch=setInterval(()=>{ if(done||hiddenPause) return;
+    if(atEnd()){ finish(); return; }
+    if(Math.abs(v.currentTime-lastT)<0.01){ still++; if(v.paused) v.play().catch(()=>{}); if(still===6) v.requestVideoFrameCallback(tick);
+      if(still>=40){ failMsg=`Playback stalled at ${fmtDur(v.currentTime-a)} and would not restart, so I saved what was recorded.`; finish(); } }
+    else { still=0; lastT=v.currentTime; } },500);
+  if(ac&&ac.state==='suspended') await ac.resume().catch(()=>{});
+  try{ await v.play(); }catch(e){ failMsg='Chrome would not play the video for export ('+e.name+').'; finish(); }
+  v.requestVideoFrameCallback(tick);
+  await stopped;
+  URL.revokeObjectURL(v.src); v.remove(); if(ac) ac.close();
+  EXP.busy=false; EXP.cancel=null; setExportUi(null);
+  if(cancelled) return;
+  if(!chunks.length){ showMsg((failMsg||'Export failed.')+' Nothing was recorded. Try "Dive only", or tell me what happened.',true); return; }
+  const blob=new Blob(chunks,{type:type.split(';')[0]}), ext=type.startsWith('video/mp4')?'mp4':'webm';
+  const name=VID.file.name.replace(/\.[^.]+$/,'')+(range==='dive'&&VID.d?`-dive${VID.d.n}`:'')+'-depth.'+ext;
+  const link=document.createElement('a'); link.href=URL.createObjectURL(blob); link.download=name; document.body.appendChild(link); link.click(); link.remove();
+  setTimeout(()=>URL.revokeObjectURL(link.href),120000);
+  showMsg(`${failMsg?failMsg+'<br>':''}Saved <b>${esc(name)}</b> to your Downloads (${(blob.size/1e6).toFixed(1)} MB, ${vw}×${vh}).`,!!failMsg);
+  VID.lastExport={name,size:blob.size,type,failMsg};
+}
+function setExportUi(done,total,paused){
+  const el=document.getElementById('expProg'); if(!el) return;
+  if(done==null){ el.style.display='none'; document.querySelectorAll('.expBtn').forEach(b=>b.disabled=false); return; }
+  el.style.display='flex'; document.querySelectorAll('.expBtn').forEach(b=>b.disabled=true);
+  const pct=total?Math.min(100,done/total*100):0;
+  el.querySelector('.bar2 i').style.width=pct+'%';
+  el.querySelector('.ptxt').textContent=paused?`Paused at ${fmtDur(done)}: come back to this tab to continue`:`Exporting ${fmtDur(done)} / ${fmtDur(total)} (${Math.round(pct)}%) · keep this tab in front`;
+}
+
+/* ---------- file intake ---------- */
+async function handleBuffer(name,buf){
+  const fits=/\.zip$/i.test(name)?await unzipFits(buf):[{name,buf}];
+  if(!fits.length) throw new Error('no .fit file inside the zip');
+  let id=null; for(const f of fits) id=addSession(f.name,parseFit(f.buf));
+  return id;
+}
+async function handleFiles(files,bulk){
+  const ok=[],bad=[]; let last=null,skipped=0;
+  for(const f of files){ try{ last=await handleBuffer(f.name,await f.arrayBuffer()); ok.push(f.name);}catch(e){ if(bulk&&/no depth data/.test(e.message))skipped++; else bad.push(`${esc(f.name)}: ${esc(e.message)}`);} }
+  let m=bulk?`Found ${ok.length} dive session${ok.length===1?'':'s'}${skipped?`, skipped ${skipped} non-dive activit${skipped===1?'y':'ies'}`:''}.`:'';
+  if(bad.length) m+=(m?'<br>':'')+`Could not read ${bad.length} file(s):<br>${bad.join('<br>')}`;
+  showMsg(m,bad.length>0);
+  if(last){state.view='session';state.cur=last;state.dive=null;}
+  render();
+}
+async function collectFits(dir,depth,out){
+  for await(const h of dir.values()){
+    if(h.kind==='file'&&/\.(fit|zip)$/i.test(h.name)) out.push(await h.getFile());
+    else if(h.kind==='directory'&&depth<4&&!h.name.startsWith('.')) await collectFits(h,depth+1,out);
+  }
+  return out;
+}
+$('#folderBtn').onclick=async()=>{
+  if(!window.showDirectoryPicker){showMsg('Folder loading needs Chrome on a computer. Use "Add files" instead.',true);return;}
+  let dir; try{dir=await window.showDirectoryPicker();}catch(e){return;}
+  showMsg('Reading folder…');
+  const files=await collectFits(dir,0,[]);
+  if(!files.length){showMsg('No .fit files found in that folder. On the watch they are usually in GARMIN › Activity.',true);return;}
+  handleFiles(files,true);
+};
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{ state.tab=b.dataset.tab; if(state.tab==='video') state.view='session'; render(); window.scrollTo(0,0); });
+$('#file').onchange=e=>{handleFiles([...e.target.files]);e.target.value='';};
+const dz=$('#drop');
+['dragenter','dragover'].forEach(t=>document.addEventListener(t,e=>{e.preventDefault();dz.style.display='';dz.classList.add('over');}));
+['dragleave','drop'].forEach(t=>document.addEventListener(t,e=>{e.preventDefault();if(t==='drop'||e.target===dz)dz.classList.remove('over');}));
+document.addEventListener('drop',e=>handleFiles([...e.dataTransfer.files]));
+$('#trendsBtn').onclick=()=>{state.view='trends';render();};
+$('#clearBtn').onclick=()=>{ if(!confirm('Remove all saved sessions from this browser?'))return; Object.keys(localStorage).filter(k=>k.startsWith(LS)&&k!==LS+'thr').forEach(k=>localStorage.removeItem(k)); state.sessions=[]; render(); };
+$('#thr').value=state.thr;
+$('#thr').onchange=e=>{const v=parseFloat(e.target.value); if(v>=0.3&&v<=5){state.thr=v;localStorage.setItem(LS+'thr',v);state.dive=null;render();}};
+let rt; window.addEventListener('resize',()=>{ if(document.fullscreenElement) return; clearTimeout(rt);rt=setTimeout(render,150);});
+loadAll(); restoreUi(); render();
+IDB.get('lastVideo').then(async h=>{ if(!h) return; VID.lastHandle=h; const vs=getVidState();
+  try{ if(vs&&(await h.queryPermission({mode:'read'}))==='granted'){ reopenLast(); return; } }catch(e){}
+  if(state.tab==='video') renderVideoCard(); });
+</script>
+</body>
+</html>
