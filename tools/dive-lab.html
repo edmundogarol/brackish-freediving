@@ -137,8 +137,14 @@ input[type=number]{width:64px;padding:6px 8px;border-radius:8px;border:1px solid
 .hud .hs{display:flex;align-items:baseline;justify-content:space-between;gap:3cqmin}
 .hud .hck{white-space:nowrap}.hud .hck i{font-style:normal;font-size:2.4cqmin;font-weight:800;letter-spacing:.12em;color:#a5f3fc;margin-right:.9cqmin}.hud .hck b{color:#fff;font-weight:700}
 /* portrait clips: roomier margins so Instagram's top bar, side buttons and caption don't cover the overlay */
-.vbox.ig .hud-l{top:6cqw;left:6cqw}
-.vbox.ig .gauge{right:12cqw;top:11%;height:59%}
+/* overlay pieces can be dragged into place (positions saved per portrait/landscape) */
+.hud .drag{pointer-events:auto;cursor:grab;touch-action:none}
+.hud .drag:hover,.hud .drag.moving{outline:.3cqmin dashed rgba(255,255,255,.55);outline-offset:.8cqmin}
+.hud .drag.moving{cursor:grabbing}
+.gauge.drag::before{content:'';position:absolute;inset:-1.5cqmin -3cqmin}
+.hbrand{position:absolute;display:flex;flex-direction:column;align-items:flex-end;opacity:.85}
+.hbrand img{width:min(15cqw,24cqmin);display:block}
+.hbrand span{font-size:2.2cqmin;font-weight:600;color:rgba(255,255,255,.8);margin-top:.6cqmin;white-space:nowrap;line-height:1}
 .gauge{position:absolute;right:4cqmin;top:12%;height:66%;width:1.4cqmin;border-radius:1cqmin;background:rgba(255,255,255,.2);transition:opacity .3s}
 .gfill{position:absolute;left:0;right:0;top:0;border-radius:1cqmin;background:linear-gradient(180deg,#22d3ee,#1d4ed8)}
 .gmark{position:absolute;left:50%;width:3.6cqmin;height:3.6cqmin;margin:-1.8cqmin 0 0 -1.8cqmin;border-radius:50%;background:#fff;box-shadow:0 0 2.4cqmin rgba(34,211,238,.9)}
@@ -201,7 +207,7 @@ input[type=number]{width:64px;padding:6px 8px;border-radius:8px;border:1px solid
 <header>
   <div class="logo">
     <a class="home" href="/" title="Brackish Freediving home"><img src="/assets/brand/logo-dark-notag.svg" alt="Brackish Freediving"></a>
-    <span class="bdl">DIVE LAB</span> <small>for Garmin Descent · v4.20</small>
+    <span class="bdl">DIVE LAB</span> <small>for Garmin Descent · v4.21</small>
   </div>
   <nav class="tabs"><button class="tab on" data-tab="stats">📊 Stats</button><button class="tab" data-tab="video">🎬 Video</button></nav>
   <span class="spacer"></span>
@@ -745,9 +751,10 @@ function ensureVideoDom(){
   const w=document.createElement('div'); w.className='vwrap';
   w.innerHTML=`<div class="vbox"><video playsinline controls controlslist="nofullscreen" disablepictureinpicture></video>
    <div class="hud"><div class="hud-l"><div class="hph"></div><div class="hd">–</div><div class="hs"></div><div class="ht"></div><canvas class="hmini"></canvas><div class="hdt"></div></div>
-   <div class="gauge"><div class="gfill"></div><div class="gmark"><span></span></div><span class="g0">0 m</span><span class="gmax"></span></div></div>
+   <div class="gauge"><div class="gfill"></div><div class="gmark"><span></span></div><span class="g0">0 m</span><span class="gmax"></span></div>${typeof BRAND_IMG!=='undefined'?`<div class="hbrand"><img src="${BRAND_IMG.src}" alt=""><span>brackishfreediving.com</span></div>`:''}</div>
    <button class="btn fsbtn" title="Full screen with depth overlay">⛶</button></div>`;
   VID.wrap=w; VID.video=w.querySelector('video'); VID.hud=w.querySelector('.hud');
+  makeDrag(w.querySelector('.hud-l'),'box'); makeDrag(w.querySelector('.gauge'),'gauge'); const hb=w.querySelector('.hbrand'); if(hb) makeDrag(hb,'brand');
   w.querySelector('.fsbtn').onclick=()=>{ if(document.fullscreenElement) document.exitFullscreen(); else w.requestFullscreen(); };
   const v=VID.video;
   const loop=()=>{ updateHud(); if(!v.paused&&!v.ended) VID.raf=requestAnimationFrame(loop); };
@@ -766,7 +773,7 @@ async function loadVideo(file,S,d,restore){
   await new Promise(r=>{VID.video.onloadedmetadata=r; VID.video.onerror=r;});
   if(VID.video.error){ showMsg(`Chrome can't play "${esc(file.name)}". Try an .mp4 or .mov file.`,true); VID.file=null; renderVideoCard(); return; }
   const dur=VID.video.duration||0, saved=localStorage.getItem(VID.key);
-  const vw=VID.video.videoWidth, vh=VID.video.videoHeight; if(vw&&vh){ const vb=VID.wrap.querySelector('.vbox'); vb.style.setProperty('--ar',String(vw/vh)); vb.classList.toggle('ig',isPortrait(vw,vh)); }
+  const vw=VID.video.videoWidth, vh=VID.video.videoHeight; if(vw&&vh){ const vb=VID.wrap.querySelector('.vbox'); vb.style.setProperty('--ar',String(vw/vh)); vb.classList.toggle('ig',isPortrait(vw,vh)); applyHudPos(); }
   if(restore){ VID.start=restore.start; VID.why='restored'; VID.video.currentTime=Math.min(restore.time||0,Math.max(0,dur-0.1)); }
   else { VID.start=d.tStart-DUCK_BUFFER; VID.why='duck'; VID.video.currentTime=0; }
   VID.diveKey=d.sid+':'+d.n;
@@ -792,7 +799,7 @@ function renderVideoCard(S,dives,d){
   } else {
     const how={saved:'Using your saved sync.','video timestamp':"Synced automatically from the video's timestamp. Check it, then fine-tune if needed.",'file time':"Synced roughly from the file's time. Check it, then fine-tune if needed.",guess:'',duck:`Starts ${DUCK_BUFFER} s before dive ${VID.d?VID.d.n:''}'s duck dive.`,restored:'Picked up where you left off.'}[VID.why]||'';
     C.innerHTML=`<div class="row between vhead"><div class="row"><p class="eyebrow" style="margin:0">${esc(VID.file.name)}</p>${picker}</div>
-      <div class="row"><button class="btn ${state.big?'on':''}" id="bigBtn" title="Hide the line-up timeline to make the video bigger">${state.big?'🗗 Show timeline':'⛶ Big preview'}</button><button class="btn primary expBtn" id="expAll" title="Save a new video with the depth overlay built in">⬇ Export video</button><label class="btn">Change video<input type="file" accept="video/*,.mp4,.mov,.MP4,.MOV" hidden id="vidFile"></label><button class="btn" id="vidClose">✕</button></div></div>
+      <div class="row"><button class="btn" id="posReset" style="display:none" title="Put the depth box, depth bar${typeof BRAND_IMG!=='undefined'?' and logo':''} back in their default spots">↺ Reset positions</button><button class="btn ${state.big?'on':''}" id="bigBtn" title="Hide the line-up timeline to make the video bigger">${state.big?'🗗 Show timeline':'⛶ Big preview'}</button><button class="btn primary expBtn" id="expAll" title="Save a new video with the depth overlay built in">⬇ Export video</button><label class="btn">Change video<input type="file" accept="video/*,.mp4,.mov,.MP4,.MOV" hidden id="vidFile"></label><button class="btn" id="vidClose">✕</button></div></div>
       <div id="expProg" class="exprog" style="display:none"><div class="bar2"><i></i></div><span class="ptxt muted"></span><button class="btn" id="expCancel">Cancel</button></div>
       <div id="vidSlot"></div>
       <div class="sync">
@@ -804,6 +811,7 @@ function renderVideoCard(S,dives,d){
         <div class="note" style="margin-top:2px">${how} Drag the depth line to sync. Drag the white line or click the video strip to look around.</div>
       </div>`;
     C.querySelector('#vidSlot').appendChild(VID.wrap);
+    C.querySelector('#posReset').onclick=resetHudPos; applyHudPos();
     C.querySelector('#bigBtn').onclick=()=>{ state.big=!state.big; localStorage.setItem('divelab.v1.big',state.big?'1':'0'); renderVideoCard(); };
     C.querySelector('#expAll').onclick=()=>exportVideo('all');
     C.querySelector('#expCancel').onclick=()=>{ if(EXP.cancel) EXP.cancel(); };
@@ -1049,9 +1057,46 @@ function hudInfo(t){
 function rrect(g,x,y,w,h,r){g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath();}
 function isPortrait(w,h){ return h>=w*1.4; }
 // where the overlay sits; portrait gets roomier margins for Instagram (top bar, side buttons, caption)
-function hudLayout(w,h){ const u=Math.min(w,h)/100;
+// default spots; portrait gets roomier margins for Instagram. Saved drags (fractions of the frame) win.
+function hudDefaults(w,h){ const u=Math.min(w,h)/100;
   return isPortrait(w,h)?{bx:6*u,by:6*u,gRight:12*u,gy:.11*h,gh:.59*h,bRight:12*u,bBottom:.22*h}
                         :{bx:3*u,by:3*u,gRight:4*u,gy:.12*h,gh:.66*h,bRight:4*u,bBottom:5*u}; }
+const POSC={};
+function orientOf(w,h){ return isPortrait(w,h)?'p':'l'; }
+function getPos(o){ if(!POSC[o]){ try{ POSC[o]=JSON.parse(localStorage.getItem(LS+'pos.'+o)||'{}'); }catch(e){ POSC[o]={}; } } return POSC[o]; }
+function setPos(o,P){ POSC[o]=P; if(Object.keys(P).length) localStorage.setItem(LS+'pos.'+o,JSON.stringify(P)); else localStorage.removeItem(LS+'pos.'+o); }
+function hudLayout(w,h){ const D=hudDefaults(w,h), S=getPos(orientOf(w,h));
+  // box: top-left corner; gauge: right edge + top; brand: bottom-right corner
+  const L={bx:D.bx,by:D.by,gR:w-D.gRight,gy:D.gy,gh:D.gh,brR:w-D.bRight,brB:h-D.bBottom};
+  if(S.box){ L.bx=S.box[0]*w; L.by=S.box[1]*h; } if(S.gauge){ L.gR=S.gauge[0]*w; L.gy=Math.min(S.gauge[1]*h,h-L.gh); } if(S.brand){ L.brR=S.brand[0]*w; L.brB=S.brand[1]*h; }
+  return L; }
+function applyHudPos(){
+  if(!VID.wrap||!VID.video) return; const vw=VID.video.videoWidth, vh=VID.video.videoHeight; if(!vw||!vh) return;
+  const L=hudLayout(vw,vh), H=VID.hud, pc=(a,b)=>(a/b*100)+'%';
+  const box=H.querySelector('.hud-l'); box.style.left=pc(L.bx,vw); box.style.top=pc(L.by,vh);
+  const g=H.querySelector('.gauge'); g.style.right='auto'; g.style.left=`calc(${pc(L.gR,vw)} - 1.4cqmin)`; g.style.top=pc(L.gy,vh); g.style.height=pc(L.gh,vh);
+  const b=H.querySelector('.hbrand'); if(b){ b.style.right=pc(vw-L.brR,vw); b.style.bottom=pc(vh-L.brB,vh); }
+  const r=document.getElementById('posReset'); if(r) r.style.display=Object.keys(getPos(orientOf(vw,vh))).length?'':'none';
+}
+function resetHudPos(){ const vw=VID.video&&VID.video.videoWidth, vh=VID.video&&VID.video.videoHeight; if(!vw) return; setPos(orientOf(vw,vh),{}); applyHudPos(); updateHud(); }
+function makeDrag(el,item){
+  el.classList.add('drag'); el.title='Drag to move';
+  el.addEventListener('pointerdown',e=>{
+    const vw=VID.video.videoWidth, vh=VID.video.videoHeight; if(!vw||!vh) return;
+    e.preventDefault(); e.stopPropagation();
+    const vb=VID.wrap.querySelector('.vbox').getBoundingClientRect(), o=orientOf(vw,vh), L=hudLayout(vw,vh), x0=e.clientX, y0=e.clientY;
+    const a0=item==='box'?[L.bx/vw,L.by/vh]:item==='gauge'?[L.gR/vw,L.gy/vh]:[L.brR/vw,L.brB/vh];
+    const r=el.getBoundingClientRect(), wf=r.width/vb.width, hf=r.height/vb.height, cl=(v,a,b)=>Math.min(b,Math.max(a,v));
+    el.setPointerCapture(e.pointerId); el.classList.add('moving');
+    const mv=ev=>{ let fx=a0[0]+(ev.clientX-x0)/vb.width, fy=a0[1]+(ev.clientY-y0)/vb.height;
+      if(item==='box'){ fx=cl(fx,0,1-wf); fy=cl(fy,0,1-hf); }
+      else if(item==='gauge'){ fx=cl(fx,.1,1); fy=cl(fy,0,1-L.gh/vh); }
+      else { fx=cl(fx,wf,1); fy=cl(fy,hf,1); }
+      const P={...getPos(o)}; P[item]=[fx,fy]; setPos(o,P); applyHudPos(); };
+    const up=()=>{ el.removeEventListener('pointermove',mv); el.removeEventListener('pointerup',up); el.removeEventListener('pointercancel',up); el.classList.remove('moving'); };
+    el.addEventListener('pointermove',mv); el.addEventListener('pointerup',up); el.addEventListener('pointercancel',up);
+  });
+}
 function drawHud(g,w,h,t){
   const u=Math.min(w,h)/100, I=hudInfo(t), F='-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif';
   // depth box: phase pill, big arrow + depth, speed, dive clock
@@ -1079,7 +1124,7 @@ function drawHud(g,w,h,t){
   if(I.stamp){ g.save(); g.fillStyle='rgba(203,231,255,.6)'; g.font=`400 ${2*u}px ${F}`; g.textAlign='left'; g.textBaseline='alphabetic'; if('letterSpacing' in g) g.letterSpacing=(0.08*u)+'px'; g.fillText(I.stamp,lx,by+bh-2*u-0.2*u); g.restore(); }
   // gauge
   g.save(); g.globalAlpha=I.gaugeAlpha;
-  const gx=w-LY.gRight-1.4*u, gy=LY.gy, gh=LY.gh, gw=1.4*u;
+  const gx=LY.gR-1.4*u, gy=LY.gy, gh=LY.gh, gw=1.4*u;
   rrect(g,gx,gy,gw,gh,u); g.fillStyle='rgba(255,255,255,.2)'; g.fill();
   if(I.frac>0){ const fg=g.createLinearGradient(0,gy,0,gy+gh*I.frac); fg.addColorStop(0,'#22d3ee'); fg.addColorStop(1,'#1d4ed8'); rrect(g,gx,gy,gw,Math.max(gw,gh*I.frac),u); g.fillStyle=fg; g.fill(); }
   g.save(); g.shadowColor='rgba(34,211,238,.9)'; g.shadowBlur=2.4*u; g.beginPath(); g.arc(gx+gw/2,gy+gh*I.frac,1.8*u,0,Math.PI*2); g.fillStyle='#fff'; g.fill(); g.restore();
@@ -1090,11 +1135,11 @@ function drawHud(g,w,h,t){
 /* Brackish mark on exported videos (bottom-right) */
 const BRAND_IMG=new Image(); BRAND_IMG.src='/assets/brand/logo-dark-notag.svg';
 function drawBrand(g,w,h){
-  const u=Math.min(w,h)/100, bw=Math.min(w*0.15,24*u), bh=bw*192/600, LY=hudLayout(w,h), x=w-bw-LY.bRight, y=h-bh-3*u-LY.bBottom;
+  const u=Math.min(w,h)/100, bw=Math.min(w*0.15,24*u), bh=bw*192/600, LY=hudLayout(w,h), x=LY.brR-bw, y=LY.brB-bh-0.6*u-2.2*u;
   g.save(); g.globalAlpha=.85;
   if(BRAND_IMG.complete&&BRAND_IMG.naturalWidth) g.drawImage(BRAND_IMG,x,y,bw,bh);
   g.fillStyle='rgba(255,255,255,.8)'; g.font=`600 ${2.2*u}px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif`; g.textAlign='right'; g.textBaseline='top';
-  g.fillText('brackishfreediving.com',w-LY.bRight,y+bh+0.6*u); g.restore();
+  g.fillText('brackishfreediving.com',LY.brR,y+bh+0.6*u); g.restore();
 }
 function pickRecorderType(){
   const c=['video/mp4;codecs=avc1.640033,mp4a.40.2','video/mp4;codecs=avc1.4d0033,mp4a.40.2','video/mp4;codecs=avc1,mp4a.40.2','video/mp4;codecs=avc1','video/mp4;codecs=avc3,mp4a.40.2','video/webm;codecs=vp9,opus','video/webm']; // H.264 MP4 plays everywhere (Photos, QuickTime, Instagram)
