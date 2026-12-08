@@ -136,9 +136,9 @@ input[type=number]{width:64px;padding:6px 8px;border-radius:8px;border:1px solid
 .hud .ht{font-size:2.8cqmin;color:#cbe7ff;opacity:.9;white-space:nowrap}
 .hud .hs{display:flex;align-items:baseline;justify-content:space-between;gap:3cqmin}
 .hud .hck{white-space:nowrap}.hud .hck i{font-style:normal;font-size:2.4cqmin;font-weight:800;letter-spacing:.12em;color:#a5f3fc;margin-right:.9cqmin}.hud .hck b{color:#fff;font-weight:700}
-/* portrait clips: keep the overlay inside Instagram/Reels safe zones (top bar, right-hand buttons, caption) */
-.vbox.ig .hud-l{top:14cqh;left:4cqw}
-.vbox.ig .gauge{right:13cqw;top:16%;height:56%}
+/* portrait clips: 20 px margins (on a 1080-wide frame, scales with the video); depth bar ends above the Instagram caption */
+.vbox.ig .hud-l{top:1.852cqw;left:1.852cqw}
+.vbox.ig .gauge{right:1.852cqw;top:1.852cqw;height:calc(72cqh - 1.852cqw)}
 .gauge{position:absolute;right:4cqmin;top:12%;height:66%;width:1.4cqmin;border-radius:1cqmin;background:rgba(255,255,255,.2);transition:opacity .3s}
 .gfill{position:absolute;left:0;right:0;top:0;border-radius:1cqmin;background:linear-gradient(180deg,#22d3ee,#1d4ed8)}
 .gmark{position:absolute;left:50%;width:3.6cqmin;height:3.6cqmin;margin:-1.8cqmin 0 0 -1.8cqmin;border-radius:50%;background:#fff;box-shadow:0 0 2.4cqmin rgba(34,211,238,.9)}
@@ -201,7 +201,7 @@ input[type=number]{width:64px;padding:6px 8px;border-radius:8px;border:1px solid
 <header>
   <div class="logo">
     <a class="home" href="/" title="Brackish Freediving home"><img src="/assets/brand/logo-dark-notag.svg" alt="Brackish Freediving"></a>
-    <span class="bdl">DIVE LAB</span> <small>for Garmin Descent · v4.16</small>
+    <span class="bdl">DIVE LAB</span> <small>for Garmin Descent · v4.17</small>
   </div>
   <nav class="tabs"><button class="tab on" data-tab="stats">📊 Stats</button><button class="tab" data-tab="video">🎬 Video</button></nav>
   <span class="spacer"></span>
@@ -1048,9 +1048,9 @@ function hudInfo(t){
 }
 function rrect(g,x,y,w,h,r){g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath();}
 function isPortrait(w,h){ return h>=w*1.4; }
-// where the overlay sits; portrait gets Instagram/Reels safe margins (top 14%, right 13%, bottom 22%)
-function hudLayout(w,h){ const u=Math.min(w,h)/100;
-  return isPortrait(w,h)?{bx:4*u,by:.14*h,gRight:.13*w,gy:.16*h,gh:.56*h,bRight:.13*w,bBottom:.22*h}
+// where the overlay sits; portrait: 20 px margins on a 1080-wide frame (scaled), depth bar ends at 72% height, logo above the Instagram caption
+function hudLayout(w,h){ const u=Math.min(w,h)/100, m=w*20/1080;
+  return isPortrait(w,h)?{bx:m,by:m,gRight:m,gy:m,gh:.72*h-m,bRight:.13*w,bBottom:.22*h}
                         :{bx:3*u,by:3*u,gRight:4*u,gy:.12*h,gh:.66*h,bRight:4*u,bBottom:5*u}; }
 function drawHud(g,w,h,t){
   const u=Math.min(w,h)/100, I=hudInfo(t), F='-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif';
