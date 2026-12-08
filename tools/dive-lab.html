@@ -207,7 +207,7 @@ input[type=number]{width:64px;padding:6px 8px;border-radius:8px;border:1px solid
 <header>
   <div class="logo">
     <a class="home" href="/" title="Brackish Freediving home"><img src="/assets/brand/logo-dark-notag.svg" alt="Brackish Freediving"></a>
-    <span class="bdl">DIVE LAB</span> <small>for Garmin Descent · v4.21</small>
+    <span class="bdl">DIVE LAB</span> <small>for Garmin Descent · v4.22</small>
   </div>
   <nav class="tabs"><button class="tab on" data-tab="stats">📊 Stats</button><button class="tab" data-tab="video">🎬 Video</button></nav>
   <span class="spacer"></span>
@@ -1061,14 +1061,14 @@ function isPortrait(w,h){ return h>=w*1.4; }
 function hudDefaults(w,h){ const u=Math.min(w,h)/100;
   return isPortrait(w,h)?{bx:6*u,by:6*u,gRight:12*u,gy:.11*h,gh:.59*h,bRight:12*u,bBottom:.22*h}
                         :{bx:3*u,by:3*u,gRight:4*u,gy:.12*h,gh:.66*h,bRight:4*u,bBottom:5*u}; }
-const POSC={};
+const POSC={}, BRAND_BAND=.75; // the logo watermark stays in the bottom quarter of the frame
 function orientOf(w,h){ return isPortrait(w,h)?'p':'l'; }
 function getPos(o){ if(!POSC[o]){ try{ POSC[o]=JSON.parse(localStorage.getItem(LS+'pos.'+o)||'{}'); }catch(e){ POSC[o]={}; } } return POSC[o]; }
 function setPos(o,P){ POSC[o]=P; if(Object.keys(P).length) localStorage.setItem(LS+'pos.'+o,JSON.stringify(P)); else localStorage.removeItem(LS+'pos.'+o); }
 function hudLayout(w,h){ const D=hudDefaults(w,h), S=getPos(orientOf(w,h));
   // box: top-left corner; gauge: right edge + top; brand: bottom-right corner
   const L={bx:D.bx,by:D.by,gR:w-D.gRight,gy:D.gy,gh:D.gh,brR:w-D.bRight,brB:h-D.bBottom};
-  if(S.box){ L.bx=S.box[0]*w; L.by=S.box[1]*h; } if(S.gauge){ L.gR=S.gauge[0]*w; L.gy=Math.min(S.gauge[1]*h,h-L.gh); } if(S.brand){ L.brR=S.brand[0]*w; L.brB=S.brand[1]*h; }
+  if(S.box){ L.bx=S.box[0]*w; L.by=S.box[1]*h; } if(S.gauge){ L.gR=S.gauge[0]*w; L.gy=Math.min(S.gauge[1]*h,h-L.gh); } if(S.brand){ L.brR=S.brand[0]*w; L.brB=Math.max(BRAND_BAND,S.brand[1])*h; }
   return L; }
 function applyHudPos(){
   if(!VID.wrap||!VID.video) return; const vw=VID.video.videoWidth, vh=VID.video.videoHeight; if(!vw||!vh) return;
@@ -1080,7 +1080,7 @@ function applyHudPos(){
 }
 function resetHudPos(){ const vw=VID.video&&VID.video.videoWidth, vh=VID.video&&VID.video.videoHeight; if(!vw) return; setPos(orientOf(vw,vh),{}); applyHudPos(); updateHud(); }
 function makeDrag(el,item){
-  el.classList.add('drag'); el.title='Drag to move';
+  el.classList.add('drag'); el.title=item==='brand'?'Slide along the bottom (stays in the bottom of the frame)':'Drag to move';
   el.addEventListener('pointerdown',e=>{
     const vw=VID.video.videoWidth, vh=VID.video.videoHeight; if(!vw||!vh) return;
     e.preventDefault(); e.stopPropagation();
@@ -1091,7 +1091,7 @@ function makeDrag(el,item){
     const mv=ev=>{ let fx=a0[0]+(ev.clientX-x0)/vb.width, fy=a0[1]+(ev.clientY-y0)/vb.height;
       if(item==='box'){ fx=cl(fx,0,1-wf); fy=cl(fy,0,1-hf); }
       else if(item==='gauge'){ fx=cl(fx,.1,1); fy=cl(fy,0,1-L.gh/vh); }
-      else { fx=cl(fx,wf,1); fy=cl(fy,hf,1); }
+      else { fx=cl(fx,wf,1); fy=cl(fy,Math.max(hf,BRAND_BAND),1); }
       const P={...getPos(o)}; P[item]=[fx,fy]; setPos(o,P); applyHudPos(); };
     const up=()=>{ el.removeEventListener('pointermove',mv); el.removeEventListener('pointerup',up); el.removeEventListener('pointercancel',up); el.classList.remove('moving'); };
     el.addEventListener('pointermove',mv); el.addEventListener('pointerup',up); el.addEventListener('pointercancel',up);
