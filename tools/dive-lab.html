@@ -192,6 +192,7 @@ input[type=number]{width:64px;padding:6px 8px;border-radius:8px;border:1px solid
 .howto kbd{font:12px ui-monospace,Menlo,monospace;background:rgba(120,180,230,.12);border-radius:4px;padding:1px 5px;color:var(--text-primary)}
 </style>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@700&display=swap" rel="stylesheet">
+<script src="/assets/analytics.js"></script>
 </head>
 <body>
 <header>
@@ -754,6 +755,7 @@ function ensureVideoDom(){
 }
 function saveSync(){ if(VID.key) localStorage.setItem(VID.key,String(VID.start)); saveVidState(true); }
 async function loadVideo(file,S,d,restore){
+  if(!restore) window.track&&track('video_open');
   ensureVideoDom();
   if(VID.video.src) URL.revokeObjectURL(VID.video.src);
   VID.file=file; VID.key=LS+'vid.'+file.name+'.'+file.size;
@@ -1146,6 +1148,7 @@ async function exportVideo(range){
   const name=VID.file.name.replace(/\.[^.]+$/,'')+(range==='dive'&&VID.d?`-dive${VID.d.n}`:'')+'-depth.'+ext;
   const link=document.createElement('a'); link.href=URL.createObjectURL(blob); link.download=name; document.body.appendChild(link); link.click(); link.remove();
   setTimeout(()=>URL.revokeObjectURL(link.href),120000);
+  window.track&&track('video_export',{format:ext,partial:!!failMsg,seconds:Math.round(b-a)});
   showMsg(`${failMsg?failMsg+'<br>':''}Saved <b>${esc(name)}</b> to your Downloads (${(blob.size/1e6).toFixed(1)} MB, ${vw}×${vh}).`,!!failMsg);
   VID.lastExport={name,size:blob.size,type,failMsg};
 }
@@ -1171,6 +1174,7 @@ async function handleFiles(files,bulk){
   let m=bulk?`Found ${ok.length} dive session${ok.length===1?'':'s'}${skipped?`, skipped ${skipped} non-dive activit${skipped===1?'y':'ies'}`:''}.`:'';
   if(bad.length) m+=(m?'<br>':'')+`Could not read ${bad.length} file(s):<br>${bad.join('<br>')}`;
   showMsg(m,bad.length>0);
+  if(ok.length) window.track&&track('dive_files_loaded',{count:ok.length,method:bulk?'folder':'files'});
   if(last){state.view='session';state.cur=last;state.dive=null;}
   render();
 }

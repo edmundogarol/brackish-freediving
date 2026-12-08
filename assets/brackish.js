@@ -78,6 +78,7 @@ function openForm(id, wait){
   const e = ALL_EVENTS.find(x=>x.id===id); if(!e) return;
   const [sheet,panel]=sheetEls(), left=e.slotsLeft, close=()=>sheet.classList.remove("open");
   const mine=kindOf(e)==="mine", free=/free/i.test(e.price||"");
+  window.track&&track("book_open",{event:e.name,kind:kindOf(e),waitlist:!!wait});
   panel.innerHTML=`
     <span class="eyebrow">${wait?"Waitlist":mine?"Join session":"Request a spot"}</span>
     <h2>${esc(e.name)}</h2>
@@ -113,6 +114,7 @@ function openForm(id, wait){
     if(typeof res.slotsLeft==="number"){ e.slotsLeft=Math.max(0,res.slotsLeft); sessionStorage.removeItem("bf-events"); onBooked(); }
     if(!res.ok){ err.textContent=res.error||"Something went wrong."; go.disabled=false; go.textContent=wait?"Join waitlist":mine?"Join session":"Send request"; return; }
     const n=+data.spots;
+    window.track&&track(wait?"waitlist_join":mine?"training_join":"book_spot",{event:e.name,kind:kindOf(e),spots:n});
     panel.innerHTML=`<div class="done"><img src="assets/brand/angus-head-ink.svg" alt=""><h2>${wait?"You're on the waitlist":"Spot held for you"}</h2>
       <p style="color:var(--muted)">${wait?"We'll message you if a spot opens up.":"We've held "+n+" spot"+(n>1?"s":"")+" and will message you within 24 hours to confirm"+(free?" the details.":" and arrange your deposit.")} A copy is on its way to your email.</p>
       <button class="btn dark" id="done">Done</button></div>`;
@@ -133,6 +135,7 @@ const REQUESTS = [
   ["Something else","tell us in the notes"]
 ];
 function openRequest(pick){
+  window.track&&track("request_open",{course:pick||""});
   const [sheet,panel]=sheetEls(), close=()=>sheet.classList.remove("open");
   const today=new Date(); today.setMinutes(today.getMinutes()-today.getTimezoneOffset());
   const min=today.toISOString().slice(0,10);
@@ -190,6 +193,7 @@ function openRequest(pick){
         : 'Requests aren\'t switched on yet. Please message us on <a href="https://www.instagram.com/brackishfreediving/" rel="noopener">Instagram</a> for now.';
       go.disabled=false; go.textContent="Send request"; return;
     }
+    window.track&&track("request_sent",{course:d.course});
     panel.innerHTML=`<div class="done"><img src="assets/brand/angus-head-ink.svg" alt=""><h2>Request sent</h2>
       <p style="color:var(--muted)">Thanks! We'll message you within 24 hours to lock in a date for <b>${esc(d.course)}</b>. A copy is on its way to your email.</p>
       <button class="btn dark" id="done">Done</button></div>`;
@@ -212,6 +216,7 @@ const GEAR = [
 document.addEventListener("click", ev => { const b = ev.target.closest("[data-buy]"); if(b) openBuy(b.dataset.buy); });
 function openBuy(id){
   const g = GEAR.find(x=>x.id===id); if(!g) return;
+  window.track&&track("gear_open",{item:g.name});
   const [sheet,panel]=sheetEls(), close=()=>sheet.classList.remove("open");
   const named = g.sleeve||g.back;
   panel.innerHTML=`
@@ -255,6 +260,7 @@ function openBuy(id){
         : 'Requests aren\'t switched on yet. Please message us on <a href="https://www.instagram.com/brackishfreediving/" rel="noopener">Instagram</a> for now.';
       go.disabled=false; go.textContent="Send request"; return;
     }
+    window.track&&track("gear_request",{item:g.name,qty:+d.qty||1});
     panel.innerHTML=`<div class="done"><img src="assets/brand/angus-head-ink.svg" alt=""><h2>Request sent</h2>
       <p style="color:var(--muted)">Thanks! We'll message you within 24 hours to confirm price, ${d.size?"size, ":""}and pickup or delivery for your <b>${esc(g.name)}</b>. A copy is on its way to your email.</p>
       <button class="btn dark" id="done">Done</button></div>`;

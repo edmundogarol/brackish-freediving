@@ -1,0 +1,22 @@
+/* Google Analytics 4 for brackishfreediving.com. No names, emails or file names are ever sent. */
+(function(){
+  var ID='G-XPNLB52XNL';
+  var live=/(^|\.)brackishfreediving\.com$/.test(location.hostname);
+  window.dataLayer=window.dataLayer||[];
+  window.gtag=function(){dataLayer.push(arguments);};
+  if(live){
+    var s=document.createElement('script'); s.async=true; s.src='https://www.googletagmanager.com/gtag/js?id='+ID; document.head.appendChild(s);
+    gtag('js',new Date()); gtag('config',ID);
+  }
+  window.track=function(name,params){ try{ if(live) gtag('event',name,params||{}); else console.debug('[track]',name,params||{}); }catch(_){} };
+  // Outbound contact links + anything tagged data-track="event_name"
+  document.addEventListener('click',function(e){
+    var el=e.target.closest&&e.target.closest('a,button,label'); if(!el) return;
+    var t=el.getAttribute('data-track'); if(t){ track(t,{label:(el.textContent||'').trim().slice(0,60)}); return; }
+    var h=el.getAttribute('href')||'';
+    if(/instagram\.com/.test(h)) track('contact_click',{method:'instagram'});
+    else if(/^mailto:/.test(h)) track('contact_click',{method:'email'});
+    else if(/^tel:/.test(h)) track('contact_click',{method:'phone'});
+    else if(/wa\.me|whatsapp|m\.me|messenger/.test(h)) track('contact_click',{method:'chat'});
+  },true);
+})();
