@@ -136,6 +136,9 @@ input[type=number]{width:64px;padding:6px 8px;border-radius:8px;border:1px solid
 .hud .ht{font-size:2.8cqmin;color:#cbe7ff;opacity:.9;white-space:nowrap}
 .hud .hs{display:flex;align-items:baseline;justify-content:space-between;gap:3cqmin}
 .hud .hck{white-space:nowrap}.hud .hck i{font-style:normal;font-size:2.4cqmin;font-weight:800;letter-spacing:.12em;color:#a5f3fc;margin-right:.9cqmin}.hud .hck b{color:#fff;font-weight:700}
+/* portrait clips: keep the overlay inside Instagram/Reels safe zones (top bar, right-hand buttons, caption) */
+.vbox.ig .hud-l{top:14cqh;left:4cqw}
+.vbox.ig .gauge{right:13cqw;top:16%;height:56%}
 .gauge{position:absolute;right:4cqmin;top:12%;height:66%;width:1.4cqmin;border-radius:1cqmin;background:rgba(255,255,255,.2);transition:opacity .3s}
 .gfill{position:absolute;left:0;right:0;top:0;border-radius:1cqmin;background:linear-gradient(180deg,#22d3ee,#1d4ed8)}
 .gmark{position:absolute;left:50%;width:3.6cqmin;height:3.6cqmin;margin:-1.8cqmin 0 0 -1.8cqmin;border-radius:50%;background:#fff;box-shadow:0 0 2.4cqmin rgba(34,211,238,.9)}
@@ -198,7 +201,7 @@ input[type=number]{width:64px;padding:6px 8px;border-radius:8px;border:1px solid
 <header>
   <div class="logo">
     <a class="home" href="/" title="Brackish Freediving home"><img src="/assets/brand/logo-dark-notag.svg" alt="Brackish Freediving"></a>
-    <span class="bdl">DIVE LAB</span> <small>for Garmin Descent · v4.15</small>
+    <span class="bdl">DIVE LAB</span> <small>for Garmin Descent · v4.16</small>
   </div>
   <nav class="tabs"><button class="tab on" data-tab="stats">📊 Stats</button><button class="tab" data-tab="video">🎬 Video</button></nav>
   <span class="spacer"></span>
@@ -763,7 +766,7 @@ async function loadVideo(file,S,d,restore){
   await new Promise(r=>{VID.video.onloadedmetadata=r; VID.video.onerror=r;});
   if(VID.video.error){ showMsg(`Chrome can't play "${esc(file.name)}". Try an .mp4 or .mov file.`,true); VID.file=null; renderVideoCard(); return; }
   const dur=VID.video.duration||0, saved=localStorage.getItem(VID.key);
-  const vw=VID.video.videoWidth, vh=VID.video.videoHeight; if(vw&&vh) VID.wrap.querySelector('.vbox').style.setProperty('--ar',String(vw/vh));
+  const vw=VID.video.videoWidth, vh=VID.video.videoHeight; if(vw&&vh){ const vb=VID.wrap.querySelector('.vbox'); vb.style.setProperty('--ar',String(vw/vh)); vb.classList.toggle('ig',isPortrait(vw,vh)); }
   if(restore){ VID.start=restore.start; VID.why='restored'; VID.video.currentTime=Math.min(restore.time||0,Math.max(0,dur-0.1)); }
   else { VID.start=d.tStart-DUCK_BUFFER; VID.why='duck'; VID.video.currentTime=0; }
   VID.diveKey=d.sid+':'+d.n;
@@ -1044,6 +1047,11 @@ function hudInfo(t){
     maxTxt:f1(maxD)+' m',frac:show?Math.min(1,x.d/maxD):0,gaugeAlpha:dive||show?1:.35};
 }
 function rrect(g,x,y,w,h,r){g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath();}
+function isPortrait(w,h){ return h>=w*1.4; }
+// where the overlay sits; portrait gets Instagram/Reels safe margins (top 14%, right 13%, bottom 22%)
+function hudLayout(w,h){ const u=Math.min(w,h)/100;
+  return isPortrait(w,h)?{bx:4*u,by:.14*h,gRight:.13*w,gy:.16*h,gh:.56*h,bRight:.13*w,bBottom:.22*h}
+                        :{bx:3*u,by:3*u,gRight:4*u,gy:.12*h,gh:.66*h,bRight:4*u,bBottom:5*u}; }
 function drawHud(g,w,h,t){
   const u=Math.min(w,h)/100, I=hudInfo(t), F='-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif';
   // depth box: phase pill, big arrow + depth, speed, dive clock
@@ -1053,7 +1061,7 @@ function drawHud(g,w,h,t){
   g.font=`400 ${4*u}px ${F}`; const mw=I.show?g.measureText('m').width+0.6*u:0;
   g.font=`400 ${3.6*u}px ${F}`; let sw=g.measureText(I.hs).width; let cTw=0,cLw=0; if(I.clk){ g.font=`700 ${3.6*u}px ${F}`; cTw=g.measureText(I.clk.txt).width; g.font=`800 ${2.4*u}px ${F}`; cLw=g.measureText(I.clk.lbl).width+I.clk.lbl.length*0.29*u+0.9*u; sw+=3*u+cTw+cLw; } g.font=`400 ${2.8*u}px ${F}`; const tw=g.measureText(I.ht).width;
   g.font=`800 ${2.8*u}px ${F}`; const pw=P?g.measureText(I.label).width+3*u:0;
-  const dtH=I.stamp?2.2*u:0, miniW=34*u, miniH=15*u, bx=3*u, by=3*u, bw=Math.max(aw+dw+mw,sw,tw,pw,miniW)+5.2*u, bh=1.6*u+pillH+gap+10*u+0.8*u+4.4*u+3.6*u+2*u+1.2*u+miniH+dtH;
+  const dtH=I.stamp?2.2*u:0, miniW=34*u, miniH=15*u, LY=hudLayout(w,h), bx=LY.bx, by=LY.by, bw=Math.max(aw+dw+mw,sw,tw,pw,miniW)+5.2*u, bh=1.6*u+pillH+gap+10*u+0.8*u+4.4*u+3.6*u+2*u+1.2*u+miniH+dtH;
   const gr=g.createLinearGradient(bx,by,bx+bw,by+bh); gr.addColorStop(0,'rgba(4,16,29,.72)'); gr.addColorStop(1,'rgba(4,16,29,.35)');
   rrect(g,bx,by,bw,bh,2.4*u); g.fillStyle=gr; g.fill(); g.lineWidth=(P?.5:.25)*u; g.strokeStyle=P?P.edge:'rgba(34,211,238,.3)'; g.stroke();
   const lx=bx+2.6*u; let y=by+1.6*u;
@@ -1071,7 +1079,7 @@ function drawHud(g,w,h,t){
   if(I.stamp){ g.save(); g.fillStyle='rgba(203,231,255,.6)'; g.font=`400 ${2*u}px ${F}`; g.textAlign='left'; g.textBaseline='alphabetic'; if('letterSpacing' in g) g.letterSpacing=(0.08*u)+'px'; g.fillText(I.stamp,lx,by+bh-2*u-0.2*u); g.restore(); }
   // gauge
   g.save(); g.globalAlpha=I.gaugeAlpha;
-  const gx=w-4*u-1.4*u, gy=h*.12, gh=h*.66, gw=1.4*u;
+  const gx=w-LY.gRight-1.4*u, gy=LY.gy, gh=LY.gh, gw=1.4*u;
   rrect(g,gx,gy,gw,gh,u); g.fillStyle='rgba(255,255,255,.2)'; g.fill();
   if(I.frac>0){ const fg=g.createLinearGradient(0,gy,0,gy+gh*I.frac); fg.addColorStop(0,'#22d3ee'); fg.addColorStop(1,'#1d4ed8'); rrect(g,gx,gy,gw,Math.max(gw,gh*I.frac),u); g.fillStyle=fg; g.fill(); }
   g.save(); g.shadowColor='rgba(34,211,238,.9)'; g.shadowBlur=2.4*u; g.beginPath(); g.arc(gx+gw/2,gy+gh*I.frac,1.8*u,0,Math.PI*2); g.fillStyle='#fff'; g.fill(); g.restore();
@@ -1082,11 +1090,11 @@ function drawHud(g,w,h,t){
 /* Brackish mark on exported videos (bottom-right) */
 const BRAND_IMG=new Image(); BRAND_IMG.src='/assets/brand/logo-dark-notag.svg';
 function drawBrand(g,w,h){
-  const u=Math.min(w,h)/100, bw=Math.min(w*0.15,24*u), bh=bw*192/600, x=w-bw-4*u, y=h-bh-5*u;
+  const u=Math.min(w,h)/100, bw=Math.min(w*0.15,24*u), bh=bw*192/600, LY=hudLayout(w,h), x=w-bw-LY.bRight, y=h-bh-3*u-LY.bBottom;
   g.save(); g.globalAlpha=.85;
   if(BRAND_IMG.complete&&BRAND_IMG.naturalWidth) g.drawImage(BRAND_IMG,x,y,bw,bh);
   g.fillStyle='rgba(255,255,255,.8)'; g.font=`600 ${2.2*u}px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif`; g.textAlign='right'; g.textBaseline='top';
-  g.fillText('brackishfreediving.com',w-4*u,y+bh+0.6*u); g.restore();
+  g.fillText('brackishfreediving.com',w-LY.bRight,y+bh+0.6*u); g.restore();
 }
 function pickRecorderType(){
   const c=['video/mp4;codecs=avc1.640033,mp4a.40.2','video/mp4;codecs=avc1.4d0033,mp4a.40.2','video/mp4;codecs=avc1,mp4a.40.2','video/mp4;codecs=avc1','video/mp4;codecs=avc3,mp4a.40.2','video/webm;codecs=vp9,opus','video/webm']; // H.264 MP4 plays everywhere (Photos, QuickTime, Instagram)
