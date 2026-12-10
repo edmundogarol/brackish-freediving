@@ -289,9 +289,9 @@ async function loadReviews(onData){
 /* One-line summary for a gear card */
 function reviewSummary(id){
   const rs = reviewsFor(id);
-  if(!rs.length) return `<button class="rvlink" data-review-write="${esc(id)}">Write a review</button>`;
+  if(!rs.length) return `<button class="rvlink" data-review-write="${esc(id)}"><span class="rvtxt">Write a review</span></button>`;
   const avg = rs.reduce((a,r)=>a+r.stars,0)/rs.length;
-  return `<button class="rvlink" data-reviews="${esc(id)}">${starsHtml(Math.round(avg))} <span>${avg.toFixed(1)} · ${rs.length} review${rs.length>1?"s":""}</span></button>`;
+  return `<button class="rvlink" data-reviews="${esc(id)}">${starsHtml(Math.round(avg))} <span class="rvtxt">${avg.toFixed(1)} · ${rs.length} review${rs.length>1?"s":""}</span></button>`;
 }
 document.addEventListener("click", ev => {
   const a = ev.target.closest("[data-reviews]"); if(a){ ev.preventDefault(); openReviews(a.dataset.reviews); return; }

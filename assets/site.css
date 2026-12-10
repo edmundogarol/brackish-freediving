@@ -122,7 +122,8 @@ i.c-course.s-depth{background:linear-gradient(90deg,var(--course) 50%,var(--dept
 /* gear reviews */
 .stars{color:#d99a06;letter-spacing:1px}.stars .off{color:#d9d2c3}
 .rvlink{background:none;border:0;padding:0;font:500 13px var(--body);color:var(--muted);cursor:pointer;display:inline-flex;gap:6px;align-items:center;text-align:left}
-.rvlink:hover{color:var(--navy);text-decoration:underline}
+.rvlink .rvtxt{text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}
+.rvlink:hover{color:var(--navy)}
 .rvlist{display:flex;flex-direction:column;gap:12px;margin-top:16px}
 .rv{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px}
 .rv p{margin:6px 0 4px;font-size:15px}.rv .by{font-size:13px;color:var(--muted)}
