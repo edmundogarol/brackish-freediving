@@ -213,20 +213,20 @@ function openRequest(pick){
 /* Gear: request to purchase (no checkout; lands in the Bookings sheet as a Request) */
 const TEE_SIZES = ["XS","S","M","L","XL","XXL"];
 const GEAR = [
-  {id:"signature", price:"₱450", cat:"T-shirt", name:"Signature Tee", img:"signature-tee", desc:"Brackish chest logo, Angus emblem and motto on the back. Quick-dry training fabric.", sizes:TEE_SIZES, sleeve:true},
-  {id:"signature-big", price:"₱450", cat:"T-shirt", name:"Signature Tee · Big Logo", img:"signature-tee-big-logo", desc:"Large Brackish logo on the front, your name and the motto on the back.", sizes:TEE_SIZES, back:true},
-  {id:"angus-emblem", price:"₱450", cat:"T-shirt", name:"B. Angus Emblem Tee", img:"angus-emblem-tee", desc:"Small Angus on the chest, Angus on the line on the back. Quick-dry training fabric.", sizes:TEE_SIZES, sleeve:true},
-  {id:"line-diving", price:"₱450", cat:"T-shirt", name:"Line Diving Tee", img:"line-diving-tee", desc:"Brackish logo on the chest, Angus line diving on the back. Quick-dry training fabric.", sizes:TEE_SIZES, sleeve:true},
-  {id:"angus-classic", price:"₱650", cat:"T-shirt", name:"B. Angus Premium Cotton Tee", img:"angus-classic-tee", desc:"Coach B. Angus front and centre. Premium cotton, classic fit.", sizes:TEE_SIZES, sleeve:true},
-  {id:"keychain", price:"₱300", cat:"Accessory", name:"B. Angus Keychain", img:"angus-keychain", desc:"3D-printed Angus figure with hand-painted details. Light enough for your dive bag."},
-  {id:"eq-trainer", price:"₱200", cat:"Training tool", name:"Equalisation Trainer", img:"equalisation-trainer", desc:"3D-printed trainer for practising equalisation on land. Textured grip, pocket size."},
-  {id:"stickers", price:"₱50 · pack of 4", cat:"Accessory", name:"Sticker Collection", img:"sticker-collection", desc:"Pack of 4 waterproof, UV-resistant vinyl stickers: Angus, two Brackish fish and the emblem."}
+  {id:"signature", price:"₱450", cat:"T-shirt", name:"Signature Tee", img:"signature-tee", slug:"signature-tee", desc:"Brackish chest logo, Angus emblem and motto on the back. Quick-dry training fabric.", sizes:TEE_SIZES, sleeve:true},
+  {id:"signature-big", price:"₱450", cat:"T-shirt", name:"Signature Tee · Big Logo", img:"signature-tee-big-logo", slug:"signature-tee-big-logo", desc:"Large Brackish logo on the front, your name and the motto on the back.", sizes:TEE_SIZES, back:true},
+  {id:"angus-emblem", price:"₱450", cat:"T-shirt", name:"B. Angus Emblem Tee", img:"angus-emblem-tee", slug:"angus-emblem-tee", desc:"Small Angus on the chest, Angus on the line on the back. Quick-dry training fabric.", sizes:TEE_SIZES, sleeve:true},
+  {id:"line-diving", price:"₱450", cat:"T-shirt", name:"Line Diving Tee", img:"line-diving-tee", slug:"line-diving-tee", desc:"Brackish logo on the chest, Angus line diving on the back. Quick-dry training fabric.", sizes:TEE_SIZES, sleeve:true},
+  {id:"angus-classic", price:"₱650", cat:"T-shirt", name:"B. Angus Premium Cotton Tee", img:"angus-classic-tee", slug:"angus-classic-tee", desc:"Coach B. Angus front and centre. Premium cotton, classic fit.", sizes:TEE_SIZES, sleeve:true},
+  {id:"keychain", price:"₱300", cat:"Accessory", name:"B. Angus Keychain", img:"angus-keychain", slug:"angus-keychain", desc:"3D-printed Angus figure with hand-painted details. Light enough for your dive bag."},
+  {id:"eq-trainer", price:"₱200", cat:"Training tool", name:"Equalisation Trainer", img:"equalisation-trainer", slug:"equalisation-trainer", desc:"3D-printed trainer for practising equalisation on land. Textured grip, pocket size."},
+  {id:"stickers", price:"₱50 · pack of 4", cat:"Accessory", name:"Sticker Collection", img:"sticker-collection", slug:"sticker-collection", desc:"Pack of 4 waterproof, UV-resistant vinyl stickers: Angus, two Brackish fish and the emblem."}
 ];
 document.addEventListener("click", ev => { const b = ev.target.closest("[data-buy]"); if(b) openBuy(b.dataset.buy); });
 function openBuy(id){
   const g = GEAR.find(x=>x.id===id); if(!g) return;
   window.track&&track("gear_open",{item:g.name});
-  const [sheet,panel]=sheetEls(), close=()=>sheet.classList.remove("open");
+  const [sheet,panel]=sheetEls(), close=()=>sheet.classList.remove("open"), back=backTo(g,close);
   const named = g.sleeve||g.back;
   panel.innerHTML=`
     <span class="eyebrow">Request to buy</span>
@@ -248,10 +248,10 @@ function openBuy(id){
       <label for="f-notes">Anything else? (optional)</label><textarea id="f-notes" name="notes" rows="2" maxlength="500" placeholder="Other items, colours, delivery city…"></textarea>
       <input name="website" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px" aria-hidden="true">
       <div class="err" id="err" role="alert"></div>
-      <div class="actions"><button type="button" class="btn ghost" id="cancel">Cancel</button><button class="btn" id="go">Send request</button></div>
+      <div class="actions"><button type="button" class="btn ghost" id="cancel">${back===close?"Cancel":"Back"}</button><button class="btn" id="go">Send request</button></div>
     </form>`;
-  sheet.classList.add("open");
-  document.getElementById("cancel").onclick=close;
+  sheet.classList.add("open"); panel.scrollTop=0;
+  document.getElementById("cancel").onclick=back;
   const f=document.getElementById("f");
   f.onsubmit=async ev=>{
     ev.preventDefault();
@@ -290,12 +290,12 @@ async function loadReviews(onData){
     REVIEWS = j.reviews; sessionStorage.setItem("bf-reviews", JSON.stringify(REVIEWS)); onData(REVIEWS);
   }catch(_){}
 }
-/* One-line summary for a gear card */
-function reviewSummary(id){
+/* One-line summary for a gear card (href: link to the item panel instead of the reviews-only panel) */
+function reviewSummary(id, href){
   const rs = reviewsFor(id);
   if(!rs.length) return `<button class="rvlink" data-review-write="${esc(id)}"><span class="rvtxt">Write a review</span></button>`;
-  const avg = rs.reduce((a,r)=>a+r.stars,0)/rs.length;
-  return `<button class="rvlink" data-reviews="${esc(id)}">${starsHtml(Math.round(avg))} <span class="rvtxt">${avg.toFixed(1)} · ${rs.length} review${rs.length>1?"s":""}</span></button>`;
+  const avg = rs.reduce((a,r)=>a+r.stars,0)/rs.length, inner = `${starsHtml(Math.round(avg))} <span class="rvtxt">${avg.toFixed(1)} · ${rs.length} review${rs.length>1?"s":""}</span>`;
+  return href ? `<a class="rvlink" href="${esc(href)}">${inner}</a>` : `<button class="rvlink" data-reviews="${esc(id)}">${inner}</button>`;
 }
 document.addEventListener("click", ev => {
   const a = ev.target.closest("[data-reviews]"); if(a){ ev.preventDefault(); openReviews(a.dataset.reviews); return; }
@@ -316,7 +316,7 @@ function openReviews(id){
 function openReviewForm(id){
   const g = GEAR.find(x=>x.id===id); if(!g) return;
   window.track&&track("review_open",{item:g.name});
-  const [sheet,panel]=sheetEls(), close=()=>sheet.classList.remove("open");
+  const [sheet,panel]=sheetEls(), close=()=>sheet.classList.remove("open"), back=backTo(g,close);
   panel.innerHTML=`
     <span class="eyebrow">Write a review</span>
     <h2>${esc(g.name)}</h2>
@@ -331,10 +331,10 @@ function openReviewForm(id){
       <input name="website" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px" aria-hidden="true">
       <p class="rvnote">Reviews appear once approved. Your email is never shown.</p>
       <div class="err" id="err" role="alert"></div>
-      <div class="actions"><button type="button" class="btn ghost" id="cancel">Cancel</button><button class="btn" id="go">Submit review</button></div>
+      <div class="actions"><button type="button" class="btn ghost" id="cancel">${back===close?"Cancel":"Back"}</button><button class="btn" id="go">Submit review</button></div>
     </form>`;
-  sheet.classList.add("open");
-  document.getElementById("cancel").onclick=close;
+  sheet.classList.add("open"); panel.scrollTop=0;
+  document.getElementById("cancel").onclick=back;
   const f=document.getElementById("f");
   f.onsubmit=async ev=>{
     ev.preventDefault();
@@ -359,3 +359,59 @@ function openReviewForm(id){
     document.getElementById("cancel").onclick=close;
   };
 }
+
+/* Gear item panel (gear.html#<slug>): big photo, details, sizes, full review list, share link */
+let ITEM_OPEN = null;
+const backTo = (g, close) => ITEM_OPEN===g.id ? ()=>openItem(g.id) : close;
+const fmtMonth = d => d ? toDate(String(d).slice(0,10)).toLocaleDateString("en",{month:"short",year:"numeric"}) : "";
+function itemReviewsHtml(g){
+  const rs = reviewsFor(g.id);
+  if(!rs.length) return `<p class="rvnone">No reviews yet. Bought one? Tell other divers what you think.</p>
+    <button type="button" class="btn ghost wr" data-review-write="${esc(g.id)}">Write a review</button>`;
+  const avg = rs.reduce((a,r)=>a+r.stars,0)/rs.length;
+  return `<div class="rvhead">${starsHtml(Math.round(avg))} <b>${avg.toFixed(1)}</b> <span>from ${rs.length} review${rs.length>1?"s":""}</span></div>
+    <div class="rvlist">${rs.map(r=>`<div class="rv">${starsHtml(r.stars)}<p>${esc(r.text)}</p><div class="by">${esc(r.name)}${r.date?" · "+fmtMonth(r.date):""}</div></div>`).join("")}</div>
+    <button type="button" class="btn ghost wr" data-review-write="${esc(g.id)}">Write a review</button>`;
+}
+function openItem(id){
+  const g = GEAR.find(x=>x.id===id||x.slug===id); if(!g) return null;
+  const [sheet,panel]=sheetEls(), named=g.sleeve||g.back;
+  if(ITEM_OPEN!==g.id) window.track&&track("gear_view",{item:g.name});
+  ITEM_OPEN = g.id;
+  panel.innerHTML=`
+    <div class="xbar"><button type="button" class="x" id="x" aria-label="Close">×</button></div>
+    <div class="iph" data-zoom="assets/gear/${g.img}.jpg"><img src="assets/gear/${g.img}.jpg" alt="${esc(g.name)}"><span class="zhint">Tap to zoom</span></div>
+    <span class="eyebrow">${esc(g.cat)}</span>
+    <h2>${esc(g.name)}</h2>
+    <div class="ipr">${esc(g.price||"Price on request")}</div>
+    <p class="idesc">${esc(g.desc)}</p>
+    ${g.sizes?`<div class="isz"><span>Sizes</span>${g.sizes.map(s=>`<i>${s}</i>`).join("")}</div>`:""}
+    ${named?`<p class="inote">Your name on the ${g.back?"back":"sleeve"} is included in the price.</p>`:""}
+    <div class="actions"><button type="button" class="btn ghost" id="share">Share</button><button type="button" class="btn dark" data-buy="${esc(g.id)}">Request to buy</button></div>
+    <p class="inote" style="text-align:center">We'll confirm price, size and pickup or delivery before you pay.</p>
+    <h3 class="irvt">Reviews</h3>
+    <div id="irv">${itemReviewsHtml(g)}</div>`;
+  panel.dataset.item = g.id;
+  sheet.classList.add("open"); panel.scrollTop=0;
+  document.getElementById("x").onclick=()=>sheet.classList.remove("open");
+  document.getElementById("share").onclick=ev=>shareItem(g, ev.currentTarget);
+  return g;
+}
+function refreshItemReviews(){
+  const el=document.getElementById("irv"), g=GEAR.find(x=>x.id===ITEM_OPEN);
+  if(el && g) el.innerHTML=itemReviewsHtml(g);
+}
+async function shareItem(g, btn){
+  const url = location.origin + "/gear.html#" + g.slug;
+  window.track&&track("gear_share",{item:g.name});
+  if(navigator.share){ try{ await navigator.share({title:g.name+" · Brackish Freediving", url}); }catch(_){} return; }
+  try{ await navigator.clipboard.writeText(url); btn.textContent="Link copied"; }
+  catch(_){ btn.textContent="Copy failed"; window.prompt && prompt("Copy this link", url); }
+  setTimeout(()=>{ btn.textContent="Share"; }, 2200);
+}
+/* Escape closes the zoom first, then the panel */
+document.addEventListener("keydown", ev => {
+  if(ev.key!=="Escape") return;
+  const z=document.getElementById("zoom"); if(z && z.classList.contains("open")){ z.classList.remove("open"); return; }
+  const s=document.getElementById("sheet"); if(s && s.classList.contains("open")) s.classList.remove("open");
+});
