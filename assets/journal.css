@@ -44,3 +44,4 @@
 .endcta div{flex:1;min-width:200px}
 .endcta h3{font-size:26px;text-transform:uppercase}
 .endcta p{margin:4px 0 0;opacity:.8;font-size:15px}
+.post .cat time{color:var(--muted);letter-spacing:.08em}
