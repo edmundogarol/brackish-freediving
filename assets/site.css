@@ -119,3 +119,16 @@ i.c-pool{background:var(--pool)}i.c-depth{background:var(--depth)}i.c-trip{backg
 i.c-course.s-pool{background:linear-gradient(90deg,var(--course) 50%,var(--pool) 50%)}
 i.c-course.s-depth{background:linear-gradient(90deg,var(--course) 50%,var(--depth) 50%)}
 .ev.c-course.s-pool.flash{box-shadow:inset 3px 0 0 var(--pool),0 0 0 3px rgba(43,179,168,.25)}.ev.c-course.s-depth.flash{box-shadow:inset 3px 0 0 var(--depth),0 0 0 3px rgba(43,179,168,.25)}
+/* gear reviews */
+.stars{color:#d99a06;letter-spacing:1px}.stars .off{color:#d9d2c3}
+.rvlink{background:none;border:0;padding:0;font:500 13px var(--body);color:var(--muted);cursor:pointer;display:inline-flex;gap:6px;align-items:center;text-align:left}
+.rvlink:hover{color:var(--navy);text-decoration:underline}
+.rvlist{display:flex;flex-direction:column;gap:12px;margin-top:16px}
+.rv{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.rv p{margin:6px 0 4px;font-size:15px}.rv .by{font-size:13px;color:var(--muted)}
+.rvnote{font-size:13px;color:var(--muted);margin:12px 0 0}
+.starpick{display:inline-flex;flex-direction:row-reverse;gap:2px}
+.starpick input{position:absolute;opacity:0;width:1px;height:1px}
+.panel .starpick label{margin:0;font-size:34px;line-height:1;color:#d9d2c3;cursor:pointer}
+.starpick input:checked~label,.starpick label:hover,.starpick label:hover~label{color:#d99a06}
+.starpick input:focus-visible+label{outline:2px solid var(--aqua);border-radius:4px}

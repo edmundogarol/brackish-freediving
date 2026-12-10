@@ -28,6 +28,7 @@
 .item .cat{font:600 11px var(--head);letter-spacing:.16em;text-transform:uppercase;color:var(--aqua-dk)}
 .item h3{font-size:24px;text-transform:uppercase}
 .item p{margin:0;color:var(--muted);font-size:14px}
+.item .rvs{min-height:20px;margin-top:2px}
 .item .pr{font-weight:700;color:var(--navy);margin-top:auto;padding-top:8px}
 .item .btn{margin-top:8px;background:var(--navy);color:var(--cream);align-self:flex-start}
 .zoom{position:fixed;inset:0;background:rgba(10,46,59,.85);display:none;place-items:center;z-index:60;padding:20px;cursor:zoom-out}
@@ -35,7 +36,6 @@
 </style>
 <script src="/assets/analytics.js"></script>
 </head>
-<body>
 <body>
 <header class="top">
   <div class="wrap">
@@ -84,8 +84,11 @@ document.getElementById("yr").textContent = new Date().getFullYear();
 document.getElementById("gear").innerHTML = GEAR.map(g=>`<article class="item">
   <div class="ph" data-zoom="assets/gear/${g.img}.jpg"><img src="assets/gear/${g.img}.jpg" alt="${esc(g.name)}" loading="lazy"></div>
   <div class="bd"><span class="cat">${esc(g.cat)}</span><h3>${esc(g.name)}</h3><p>${esc(g.desc)}</p>
+    <div class="rvs" data-rv="${esc(g.id)}"></div>
     <div class="pr">${esc(g.price||"Price on request")}</div>
     <button class="btn" data-buy="${esc(g.id)}">Request to buy</button></div></article>`).join("");
+const showReviews=()=>document.querySelectorAll("[data-rv]").forEach(el=>el.innerHTML=reviewSummary(el.dataset.rv));
+showReviews(); loadReviews(showReviews);
 const zoom=document.getElementById("zoom");
 document.addEventListener("click",e=>{ const z=e.target.closest("[data-zoom]"); if(z){ zoom.querySelector("img").src=z.dataset.zoom; zoom.classList.add("open"); } else if(e.target.closest("#zoom")) zoom.classList.remove("open"); });
 const want=new URLSearchParams(location.search).get("item"); if(want) openBuy(want);
