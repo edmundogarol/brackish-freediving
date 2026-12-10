@@ -109,3 +109,13 @@ i.c-pool{background:var(--pool)}i.c-depth{background:var(--depth)}i.c-trip{backg
 .panel label.check{display:flex;gap:10px;align-items:flex-start;font-size:14px;color:var(--ink);font-weight:500;margin-top:16px}
 .panel label.check input{width:20px;height:20px;flex:none;margin:1px 0 0;padding:0}
 .top nav small.free{font-size:10px;letter-spacing:.1em;text-transform:uppercase;margin-left:4px;color:var(--aqua)}
+
+/* courses keep the Course colour + a small pool/depth accent */
+.tag.accent{margin-left:6px;background:#fff;border:1.5px solid currentColor;padding:2px 8px 2px 6px}
+.tag.accent i{display:inline-block;width:7px;height:7px;border-radius:50%;background:currentColor;margin-right:5px;vertical-align:1px}
+.tag.a-pool{color:#13867d}.tag.a-depth{color:var(--depth)}
+.ev.c-course.s-pool{box-shadow:inset 3px 0 0 var(--pool)}.ev.c-course.s-depth{box-shadow:inset 3px 0 0 var(--depth)}
+.day .dots i.s-pool,.day .dots i.s-depth{width:8px;height:8px;margin-top:-1px}
+i.c-course.s-pool{background:linear-gradient(90deg,var(--course) 50%,var(--pool) 50%)}
+i.c-course.s-depth{background:linear-gradient(90deg,var(--course) 50%,var(--depth) 50%)}
+.ev.c-course.s-pool.flash{box-shadow:inset 3px 0 0 var(--pool),0 0 0 3px rgba(43,179,168,.25)}.ev.c-course.s-depth.flash{box-shadow:inset 3px 0 0 var(--depth),0 0 0 3px rgba(43,179,168,.25)}
