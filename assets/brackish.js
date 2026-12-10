@@ -8,8 +8,13 @@ const toDate = d => new Date(d + "T00:00:00");
 const kindOf = e => KIND[e.type] || "trip";
 /* Colour key: pool vs depth stand out; trips and other courses get their own colours */
 const ENV_LABEL = {pool:"Pool", depth:"Depth", trip:"Trip", course:"Course"};
-const envOf = e => { const t=(e.name||"")+" "+(e.place||"");
-  return kindOf(e)==="trip" ? "trip" : /depth|mabini|anilao|open water|batangas/i.test(t) ? "depth" : /pool/i.test(t) ? "pool" : "course"; };
+/* Setting: depth venues/keywords win, then pool venues/keywords. Courses keep the Course colour and get a small pool/depth accent. */
+const settingOf = e => { const t=(e.name||"")+" "+(e.place||"");
+  return /depth|mabini|anilao|open water|batangas/i.test(t) ? "depth" : /pool|sheridan|scuba studio|\blap\b/i.test(t) ? "pool" : ""; };
+const isCourse = e => kindOf(e)==="training" && /molchanovs|aida|padi|wave|\blap\b|intro|course|discover/i.test(e.name||"");
+const envOf = e => kindOf(e)==="trip" ? "trip" : isCourse(e) ? "course" : settingOf(e) || "course";
+/* Calendar dot classes, e.g. "c-course s-pool" for a pool course */
+const dotOf = e => { const c=envOf(e), s=settingOf(e); return "c-"+c+(c==="course"&&s?" s-"+s:""); };
 function dateRange(e){
   const o={weekday:"short",month:"short",day:"numeric"};
   return e.end && e.end!==e.start ? `${toDate(e.start).toLocaleDateString("en",o)} to ${toDate(e.end).toLocaleDateString("en",o)}` : toDate(e.start).toLocaleDateString("en",o);
@@ -38,11 +43,11 @@ function eventCard(e){
   const cls = left===0?"full":left<=2?"low":"";
   const label = left===0?"Fully booked":`${left} of ${e.slots} slots left`;
   const d=toDate(e.start);
-  const c=envOf(e);
-  return `<article class="ev c-${c}" id="ev-${esc(e.id)}">
+  const c=envOf(e), s=c==="course"?settingOf(e):"";
+  return `<article class="ev c-${c}${s?" s-"+s:""}" id="ev-${esc(e.id)}">
     <div class="d"><small>${d.toLocaleString("en",{month:"short"})}</small><b>${d.getDate()}</b></div>
     <div>
-      <span class="tag c-${c}">${ENV_LABEL[c]}</span>${k==="mine"?`<span class="notclass">Brackish students only</span>`:""}
+      <span class="tag c-${c}">${ENV_LABEL[c]}</span>${s?`<span class="tag accent a-${s}"><i></i>${ENV_LABEL[s]}</span>`:""}${k==="mine"?`<span class="notclass">Brackish students only</span>`:""}
       <h3>${esc(e.name)}</h3>
       <div class="meta">${dateRange(e)}${e.place?" · "+esc(e.place):""}${e.details?"<br>"+esc(e.details):""}${e.price?"<br><b>"+esc(e.price)+"</b>":""}</div>
       <div class="row">
