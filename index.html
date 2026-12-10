@@ -360,7 +360,7 @@ document.getElementById("yr").textContent = new Date().getFullYear();
 const up = document.getElementById("up");
 function showUpcoming(list){
   setEvents(list, () => showUpcoming(ALL_EVENTS));
-  const next = list.slice(0,3);
+  const next = list.filter(e=>!isClosed(e)).slice(0,3); /* home shows only bookable dates; the calendar still lists today's */
   up.innerHTML = next.length ? next.map(eventCard).join("") : emptyBox("New dates coming soon","Courses and training can be set up around you. Request a date and we'll make it happen.");
 }
 loadEvents(showUpcoming).catch(()=>{ if(!ALL_EVENTS.length) up.innerHTML='<div class="msg">Couldn\'t load dates right now. <a href="events.html">Try the calendar</a>.</div>'; });

@@ -6,6 +6,10 @@ const TAG = {trip:"Trip", training:"Training", mine:"Train with Edmundo"};
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const toDate = d => new Date(d + "T00:00:00");
 const kindOf = e => KIND[e.type] || "trip";
+/* Today in Manila (the school's time), whatever the visitor's device is set to */
+const manilaToday = () => new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Manila",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
+/* Bookings close once an event's first day has arrived (multi-day events included) */
+const isClosed = e => !!e.start && e.start <= manilaToday();
 /* Colour key: pool vs depth stand out; trips and other courses get their own colours */
 const ENV_LABEL = {pool:"Pool", depth:"Depth", trip:"Trip", course:"Course"};
 /* Setting: depth venues/keywords win, then pool venues/keywords. Courses keep the Course colour and get a small pool/depth accent. */
@@ -43,18 +47,18 @@ function eventCard(e){
   const cls = left===0?"full":left<=2?"low":"";
   const label = left===0?"Fully booked":`${left} of ${e.slots} slots left`;
   const d=toDate(e.start);
-  const c=envOf(e), s=c==="course"?settingOf(e):"";
-  return `<article class="ev c-${c}${s?" s-"+s:""}" id="ev-${esc(e.id)}">
+  const c=envOf(e), s=c==="course"?settingOf(e):"", closed=isClosed(e);
+  return `<article class="ev c-${c}${s?" s-"+s:""}${closed?" closed":""}" id="ev-${esc(e.id)}">
     <div class="d"><small>${d.toLocaleString("en",{month:"short"})}</small><b>${d.getDate()}</b></div>
     <div>
       <span class="tag c-${c}">${ENV_LABEL[c]}</span>${s?`<span class="tag accent a-${s}"><i></i>${ENV_LABEL[s]}</span>`:""}${k==="mine"?`<span class="notclass">Brackish students only</span>`:""}
       <h3>${esc(e.name)}</h3>
       <div class="meta">${dateRange(e)}${e.place?" · "+esc(e.place):""}${e.details?"<br>"+esc(e.details):""}${e.price?"<br><b>"+esc(e.price)+"</b>":""}</div>
-      <div class="row">
+      ${closed?`<div class="row"><div class="slots closed">${e.start===manilaToday()?"Happening today":"Underway now"} · bookings closed</div></div>`:`<div class="row">
         <div><div class="slots ${cls}">${label}</div><div class="bar"><i style="width:${pct}%"></i></div></div>
         ${left===0?`<button class="btn ghost" data-book="${esc(e.id)}" data-wait="1">Join waitlist</button>`:`<button class="btn" data-book="${esc(e.id)}">${k==="mine"?"Join session":"Request a spot"}</button>`}
-      </div>
-      ${k==="mine"?`<p class="nonstudent">Not a Brackish student? <button type="button" data-request="${c==="depth"?"Depth training, Mabini":"Pool training"}">Request a training day</button> · ${c==="depth"?"₱3,000":"₱2,000 (₱7,500 for 4)"}</p>`:""}
+      </div>`}
+      ${k==="mine"&&!closed?`<p class="nonstudent">Not a Brackish student? <button type="button" data-request="${c==="depth"?"Depth training, Mabini":"Pool training"}">Request a training day</button> · ${c==="depth"?"₱3,000":"₱2,000 (₱7,500 for 4)"}</p>`:""}
     </div>
   </article>`;
 }
@@ -80,7 +84,7 @@ function sheetEls(){
   return [s, document.getElementById("panel")];
 }
 function openForm(id, wait){
-  const e = ALL_EVENTS.find(x=>x.id===id); if(!e) return;
+  const e = ALL_EVENTS.find(x=>x.id===id); if(!e || isClosed(e)) return;
   const [sheet,panel]=sheetEls(), left=e.slotsLeft, close=()=>sheet.classList.remove("open");
   const mine=kindOf(e)==="mine", free=/free/i.test(e.price||"");
   window.track&&track("book_open",{event:e.name,kind:kindOf(e),waitlist:!!wait});

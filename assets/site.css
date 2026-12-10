@@ -133,3 +133,9 @@ i.c-course.s-depth{background:linear-gradient(90deg,var(--course) 50%,var(--dept
 .panel .starpick label{margin:0;font-size:34px;line-height:1;color:#d9d2c3;cursor:pointer}
 .starpick input:checked~label,.starpick label:hover,.starpick label:hover~label{color:#d99a06}
 .starpick input:focus-visible+label{outline:2px solid var(--aqua);border-radius:4px}
+/* Started or happening today (Manila): still shown, greyed out, no booking */
+.ev.closed{background:#f4f5f6;border-color:var(--line);border-left-color:#c3c8cd}.ev.ev.ev.closed{box-shadow:none}
+.ev.closed .d{background:#aab1b8;color:#fff}.ev.closed .d small{color:#fff;opacity:.85}
+.ev.closed h3,.ev.closed .meta{opacity:.65}.ev.closed .tag,.ev.closed .notclass{filter:grayscale(1);opacity:.6}
+.slots.closed{display:inline-flex;align-items:center;gap:7px;color:#5b646d;background:#e4e7ea;border-radius:999px;padding:6px 12px;font-size:13px}
+.slots.closed::before{content:"";width:7px;height:7px;border-radius:50%;background:#8a939b}

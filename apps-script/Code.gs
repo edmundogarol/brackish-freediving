@@ -122,6 +122,8 @@ function doPost(e) {
     lock.waitLock(20000);
     var ev = listEvents_().filter(function (x) { return x.id === b.eventId; })[0];
     if (!ev) return json_({ ok: false, error: 'That event is no longer available.' });
+    // No same-day or late bookings: closed once the first day has arrived (Manila time)
+    if (ev.start <= Utilities.formatDate(new Date(), TZ, 'yyyy-MM-dd')) return json_({ ok: false, error: 'Bookings for this date have closed. Message us directly and we\'ll see what we can do.' });
 
     var status = b.waitlist ? 'Waitlist' : (ev.slotsLeft >= spots ? 'Held' : null);
     if (!status) return json_({ ok: false, error: ev.slotsLeft ? 'Only ' + ev.slotsLeft + ' spot(s) left.' : 'Sorry, this just filled up. Try the waitlist.', slotsLeft: ev.slotsLeft });
