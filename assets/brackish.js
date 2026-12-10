@@ -214,7 +214,7 @@ const GEAR = [
   {id:"angus-emblem", price:"₱450", cat:"T-shirt", name:"B. Angus Emblem Tee", img:"angus-emblem-tee", desc:"Small Angus on the chest, Angus on the line on the back. Quick-dry training fabric.", sizes:TEE_SIZES, sleeve:true},
   {id:"line-diving", price:"₱450", cat:"T-shirt", name:"Line Diving Tee", img:"line-diving-tee", desc:"Brackish logo on the chest, Angus line diving on the back. Quick-dry training fabric.", sizes:TEE_SIZES, sleeve:true},
   {id:"angus-classic", price:"₱650", cat:"T-shirt", name:"B. Angus Premium Cotton Tee", img:"angus-classic-tee", desc:"Coach B. Angus front and centre. Premium cotton, classic fit.", sizes:TEE_SIZES, sleeve:true},
-  {id:"keychain", price:"₱500", cat:"Accessory", name:"B. Angus Keychain", img:"angus-keychain", desc:"3D-printed Angus figure with hand-painted details. Light enough for your dive bag."},
+  {id:"keychain", price:"₱300", cat:"Accessory", name:"B. Angus Keychain", img:"angus-keychain", desc:"3D-printed Angus figure with hand-painted details. Light enough for your dive bag."},
   {id:"eq-trainer", price:"₱200", cat:"Training tool", name:"Equalisation Trainer", img:"equalisation-trainer", desc:"3D-printed trainer for practising equalisation on land. Textured grip, pocket size."},
   {id:"stickers", price:"₱50 · pack of 4", cat:"Accessory", name:"Sticker Collection", img:"sticker-collection", desc:"Pack of 4 waterproof, UV-resistant vinyl stickers: Angus, two Brackish fish and the emblem."}
 ];
