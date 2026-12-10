@@ -272,3 +272,84 @@ function openBuy(id){
     document.getElementById("done").onclick=close;
   };
 }
+
+/* Gear reviews: customers submit, they land on the sheet's Reviews tab as Pending, only Approved ones show here */
+let REVIEWS = null;
+const starsHtml = n => `<span class="stars" aria-label="${n} out of 5 stars">${"★".repeat(n)}<span class="off">${"★".repeat(5-n)}</span></span>`;
+const reviewsFor = id => (REVIEWS||[]).filter(r=>r.item===id);
+async function loadReviews(onData){
+  const cached = sessionStorage.getItem("bf-reviews");
+  if(cached){ try{ REVIEWS=JSON.parse(cached); onData(REVIEWS); }catch(_){} }
+  try{
+    const j = await (await fetch(API_URL+"?reviews=1")).json();
+    if(!j.ok || !Array.isArray(j.reviews)) return;
+    REVIEWS = j.reviews; sessionStorage.setItem("bf-reviews", JSON.stringify(REVIEWS)); onData(REVIEWS);
+  }catch(_){}
+}
+/* One-line summary for a gear card */
+function reviewSummary(id){
+  const rs = reviewsFor(id);
+  if(!rs.length) return `<button class="rvlink" data-review-write="${esc(id)}">Write a review</button>`;
+  const avg = rs.reduce((a,r)=>a+r.stars,0)/rs.length;
+  return `<button class="rvlink" data-reviews="${esc(id)}">${starsHtml(Math.round(avg))} <span>${avg.toFixed(1)} · ${rs.length} review${rs.length>1?"s":""}</span></button>`;
+}
+document.addEventListener("click", ev => {
+  const a = ev.target.closest("[data-reviews]"); if(a){ ev.preventDefault(); openReviews(a.dataset.reviews); return; }
+  const w = ev.target.closest("[data-review-write]"); if(w){ ev.preventDefault(); openReviewForm(w.dataset.reviewWrite); }
+});
+function openReviews(id){
+  const g = GEAR.find(x=>x.id===id); if(!g) return;
+  const [sheet,panel]=sheetEls(), close=()=>sheet.classList.remove("open"), rs=reviewsFor(id);
+  const fmt = d => d ? toDate(d).toLocaleDateString("en",{month:"short",year:"numeric"}) : "";
+  panel.innerHTML=`
+    <span class="eyebrow">Reviews</span>
+    <h2>${esc(g.name)}</h2>
+    <div class="rvlist">${rs.map(r=>`<div class="rv">${starsHtml(r.stars)}<p>${esc(r.text)}</p><div class="by">${esc(r.name)}${r.date?" · "+fmt(r.date):""}</div></div>`).join("")}</div>
+    <div class="actions"><button type="button" class="btn ghost" id="cancel">Close</button><button type="button" class="btn" data-review-write="${esc(id)}">Write a review</button></div>`;
+  sheet.classList.add("open");
+  document.getElementById("cancel").onclick=close;
+}
+function openReviewForm(id){
+  const g = GEAR.find(x=>x.id===id); if(!g) return;
+  window.track&&track("review_open",{item:g.name});
+  const [sheet,panel]=sheetEls(), close=()=>sheet.classList.remove("open");
+  panel.innerHTML=`
+    <span class="eyebrow">Write a review</span>
+    <h2>${esc(g.name)}</h2>
+    <form id="f">
+      <label>Your rating</label>
+      <div class="starpick" role="radiogroup" aria-label="Rating">${[5,4,3,2,1].map(n=>`<input type="radio" name="stars" value="${n}" id="s${n}" required><label for="s${n}" title="${n} star${n>1?"s":""}">★</label>`).join("")}</div>
+      <label for="f-text">Your review</label><textarea id="f-text" name="text" rows="4" maxlength="600" required placeholder="Fit, quality, how you use it…"></textarea>
+      <div class="two">
+        <div><label for="f-name">Name shown</label><input id="f-name" required name="name" autocomplete="given-name" maxlength="60" placeholder="e.g. Ayie R."></div>
+        <div><label for="f-email">Email (private)</label><input id="f-email" required type="email" name="email" autocomplete="email"></div>
+      </div>
+      <input name="website" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px" aria-hidden="true">
+      <p class="rvnote">Reviews appear once approved. Your email is never shown.</p>
+      <div class="err" id="err" role="alert"></div>
+      <div class="actions"><button type="button" class="btn ghost" id="cancel">Cancel</button><button class="btn" id="go">Submit review</button></div>
+    </form>`;
+  sheet.classList.add("open");
+  document.getElementById("cancel").onclick=close;
+  const f=document.getElementById("f");
+  f.onsubmit=async ev=>{
+    ev.preventDefault();
+    const d=Object.fromEntries(new FormData(f)), err=document.getElementById("err"), go=document.getElementById("go");
+    const data={review:true, itemId:g.id, item:g.name, stars:+d.stars, text:d.text, name:d.name, email:d.email, website:d.website};
+    go.disabled=true; go.textContent="Sending…"; err.textContent="";
+    let res;
+    try{ res=await (await fetch(API_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(data)})).json(); }
+    catch(_){ res={ok:false,error:"Couldn't send. Check your connection and try again."}; }
+    if(res.ok && res.status!=="review") res={ok:false};
+    if(!res.ok || (res.error && /mobile/.test(res.error))){
+      err.innerHTML=res.error && !/mobile/.test(res.error) ? esc(res.error)
+        : 'Reviews aren\'t switched on yet. Please message us on <a href="https://www.instagram.com/brackishfreediving/" rel="noopener">Instagram</a> for now.';
+      go.disabled=false; go.textContent="Submit review"; return;
+    }
+    window.track&&track("review_sent",{item:g.name,stars:+d.stars});
+    panel.innerHTML=`<div class="done"><img src="assets/brand/angus-head-ink.svg" alt=""><h2>Thanks for the review</h2>
+      <p style="color:var(--muted)">It will appear on the <b>${esc(g.name)}</b> once approved.</p>
+      <button class="btn dark" id="done">Done</button></div>`;
+    document.getElementById("done").onclick=close;
+  };
+}

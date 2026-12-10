@@ -9,6 +9,10 @@
  *    on dates of their choice. Set a date with them, then add it to Events.
  *
  * Slots left = Total slots − spots on bookings with Status "Held" or "Confirmed".
+ *
+ *  - "Reviews" tab: gear reviews from the website land here as "Pending".
+ *    Change Status to "Approved" to show one on the gear page ("Hidden" to take it down).
+ *    The tab is created automatically with the first review.
  */
 
 var TZ = 'Asia/Manila';
@@ -17,6 +21,9 @@ var BOOKINGS = 'Bookings';
 var TYPES = ['Trip', 'Training', 'My training'];
 var STATUSES = ['Request', 'Held', 'Confirmed', 'Waitlist', 'Cancelled'];
 var EV_HEAD = ['ID (auto)', 'Type', 'Name', 'Location', 'Start date', 'End date', 'Price', 'Total slots', 'Details', 'Show on site', 'Slots left'];
+var REVIEWS = 'Reviews';
+var RV_STATUSES = ['Pending', 'Approved', 'Hidden'];
+var RV_HEAD = ['Received', 'Item ID', 'Item', 'Stars', 'Name', 'Review', 'Email (private)', 'Status'];
 var BK_HEAD = ['Received', 'Event ID', 'Event', 'Event date', 'Name', 'Email', 'Mobile', 'Spots', 'Level', 'Notes', 'Status'];
 
 /* ---------- Sheet menu & setup ---------- */
@@ -24,6 +31,7 @@ var BK_HEAD = ['Received', 'Event ID', 'Event', 'Event date', 'Name', 'Email', '
 function onOpen() {
   SpreadsheetApp.getUi().createMenu('Brackish')
     .addItem('Set up sheet (first time only)', 'setup')
+    .addItem('Set up Reviews tab', 'reviewsSheet_')
     .addItem('Send me a test email', 'testEmail')
     .addToUi();
 }
@@ -94,7 +102,8 @@ function onEdit(e) {
 
 /* ---------- Website API ---------- */
 
-function doGet() {
+function doGet(e) {
+  if (e && e.parameter && e.parameter.reviews) return json_({ ok: true, reviews: listReviews_() });
   return json_({ ok: true, events: listEvents_() });
 }
 
@@ -102,6 +111,7 @@ function doPost(e) {
   var lock = LockService.getScriptLock();
   try {
     var b = JSON.parse(e.postData.contents);
+    if (b.review) return b.website ? json_({ ok: true, status: 'review' }) : review_(b, lock); // spam trap
     if (b.website) return json_({ ok: true, status: 'held' });            // spam trap
     var name = clean_(b.name, 80), email = clean_(b.email, 120), phone = clean_(b.phone, 40);
     var spots = Math.max(1, Math.min(10, parseInt(b.spots, 10) || 1));
@@ -171,6 +181,65 @@ function request_(b, lock, p) {
     ].join('\n')
   });
   return json_({ ok: true, status: 'request' });
+}
+
+/** A gear review. Saved as Pending; only rows set to Approved appear on the website. */
+function review_(b, lock) {
+  var r = {
+    itemId: clean_(b.itemId, 40), item: clean_(b.item, 80), name: clean_(b.name, 60),
+    email: clean_(b.email, 120), text: clean_(b.text, 600), stars: parseInt(b.stars, 10)
+  };
+  if (!(r.stars >= 1 && r.stars <= 5)) return json_({ ok: false, error: 'Please pick a star rating.' });
+  if (!r.name || !r.text) return json_({ ok: false, error: 'Please add your name and a short review.' });
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(r.email)) return json_({ ok: false, error: 'Please add a valid email (it stays private).' });
+  if (!r.itemId || !r.item) return json_({ ok: false, error: 'Something went wrong. Please refresh and try again.' });
+  lock.waitLock(20000);
+  var sh = reviewsSheet_();
+  sh.appendRow([new Date(), r.itemId, r.item, r.stars, safe_(r.name), safe_(r.text), safe_(r.email), 'Pending']);
+  SpreadsheetApp.flush();
+  lock.releaseLock();
+  MailApp.sendEmail({
+    to: ownerEmail_(), replyTo: r.email,
+    subject: 'New review (' + r.stars + '★): ' + r.item + ' – ' + r.name,
+    body: [
+      r.name + ' reviewed ' + r.item + ': ' + r.stars + ' out of 5.', '', r.text, '',
+      'To show it on the gear page, set Status to Approved on the Reviews tab:',
+      SpreadsheetApp.getActive().getUrl() + '#gid=' + sh.getSheetId()
+    ].join('\n')
+  });
+  return json_({ ok: true, status: 'review' });
+}
+
+/** Approved reviews only, newest first. Email is never sent to the website. */
+function listReviews_() {
+  var sh = SpreadsheetApp.getActive().getSheetByName(REVIEWS);
+  if (!sh || sh.getLastRow() < 2) return [];
+  return sh.getRange(2, 1, sh.getLastRow() - 1, RV_HEAD.length).getValues()
+    .filter(function (r) { return String(r[7]).trim().toLowerCase() === 'approved' && r[1] && Number(r[3]) >= 1; })
+    .map(function (r) {
+      return {
+        item: String(r[1]), stars: Math.max(1, Math.min(5, Math.round(Number(r[3])))),
+        name: String(r[4]).replace(/^'/, ''), text: String(r[5]).replace(/^'/, ''), date: ymd_(r[0])
+      };
+    }).sort(function (a, b) { return a.date < b.date ? 1 : -1; });
+}
+
+/** Creates the Reviews tab (headers, Status dropdown, colours) if it isn't there yet. */
+function reviewsSheet_() {
+  var ss = SpreadsheetApp.getActive();
+  var sh = ss.getSheetByName(REVIEWS);
+  if (sh) return sh;
+  sh = ss.insertSheet(REVIEWS);
+  sh.getRange(1, 1, 1, RV_HEAD.length).setValues([RV_HEAD]);
+  style_(sh, RV_HEAD.length, [140, 90, 200, 60, 150, 380, 200, 100]);
+  sh.getRange('A2:A').setNumberFormat('d mmm yyyy h:mm am/pm');
+  sh.getRange('F2:F').setWrap(true);
+  sh.getRange('H2:H').setDataValidation(SpreadsheetApp.newDataValidation().requireValueInList(RV_STATUSES, true).build());
+  sh.setConditionalFormatRules([['Pending', '#fef3c7'], ['Approved', '#dcfce7'], ['Hidden', '#f3f4f6']].map(function (r) {
+    return SpreadsheetApp.newConditionalFormatRule().whenTextEqualTo(r[0]).setBackground(r[1])
+      .setRanges([sh.getRange('H2:H')]).build();
+  }));
+  return sh;
 }
 
 /* ---------- Helpers ---------- */
