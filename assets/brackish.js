@@ -334,22 +334,24 @@ function openReviewForm(id){
   const f=document.getElementById("f");
   f.onsubmit=async ev=>{
     ev.preventDefault();
-    const d=Object.fromEntries(new FormData(f)), err=document.getElementById("err"), go=document.getElementById("go");
+    const d=Object.fromEntries(new FormData(f));
     const data={review:true, itemId:g.id, item:g.name, stars:+d.stars, text:d.text, name:d.name, email:d.email, website:d.website};
-    go.disabled=true; go.textContent="Sending…"; err.textContent="";
-    let res;
-    try{ res=await (await fetch(API_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(data)})).json(); }
-    catch(_){ res={ok:false,error:"Couldn't send. Check your connection and try again."}; }
-    if(res.ok && res.status!=="review") res={ok:false};
-    if(!res.ok || (res.error && /mobile/.test(res.error))){
-      err.innerHTML=res.error && !/mobile/.test(res.error) ? esc(res.error)
-        : 'Reviews aren\'t switched on yet. Please message us on <a href="https://www.instagram.com/brackishfreediving/" rel="noopener">Instagram</a> for now.';
-      go.disabled=false; go.textContent="Submit review"; return;
-    }
+    /* Show thanks straight away; the sheet can take a few seconds to answer, so it saves in the background */
     window.track&&track("review_sent",{item:g.name,stars:+d.stars});
-    panel.innerHTML=`<div class="done"><img src="assets/brand/angus-head-ink.svg" alt=""><h2>Thanks for the review</h2>
+    panel.innerHTML=`<div class="done" id="rvdone"><img src="assets/brand/angus-head-ink.svg" alt=""><h2>Thanks for the review</h2>
       <p style="color:var(--muted)">It will appear on the <b>${esc(g.name)}</b> once approved.</p>
       <button class="btn dark" id="done">Done</button></div>`;
     document.getElementById("done").onclick=close;
+    let res;
+    try{ res=await (await fetch(API_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(data)})).json(); }
+    catch(_){ res={ok:false,error:"Couldn't send. Check your connection and try again."}; }
+    if(res.ok && res.status==="review") return;
+    /* Rare: it failed. Tell them, even if they already closed the panel. */
+    const msg = res.error && !/mobile/.test(res.error) ? esc(res.error)
+      : 'Reviews aren\'t switched on yet. Please message us on <a href="https://www.instagram.com/brackishfreediving/" rel="noopener">Instagram</a> for now.';
+    panel.innerHTML=`<span class="eyebrow">Review not sent</span><h2>${esc(g.name)}</h2><p class="err">${msg}</p>
+      <div class="actions"><button type="button" class="btn ghost" id="cancel">Close</button><button type="button" class="btn" data-review-write="${esc(g.id)}">Try again</button></div>`;
+    sheet.classList.add("open");
+    document.getElementById("cancel").onclick=close;
   };
 }
