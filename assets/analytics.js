@@ -19,4 +19,12 @@
     else if(/^tel:/.test(h)) track('contact_click',{method:'phone'});
     else if(/wa\.me|whatsapp|m\.me|messenger/.test(h)) track('contact_click',{method:'chat'});
   },true);
+  // Journal: count readers who reach the end of a post (page views are counted automatically by GA)
+  document.addEventListener('DOMContentLoaded',function(){
+    var a=document.querySelector('article.article'); if(!a||!/^\/journal\//.test(location.pathname)||!('IntersectionObserver' in window)) return;
+    var post=location.pathname.replace(/^\/journal\//,'').replace(/\.html$/,'');
+    var end=document.createElement('div'); a.appendChild(end);
+    var io=new IntersectionObserver(function(es){ if(es[0].isIntersecting){ io.disconnect(); track('journal_read',{post:post}); } });
+    io.observe(end);
+  });
 })();
