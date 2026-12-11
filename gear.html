@@ -23,7 +23,7 @@
 .how li{display:flex;gap:8px;align-items:center}.how b{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--aqua);color:var(--navy);font-size:13px}
 .gear{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:20px;padding:40px 0 80px}
 .item{background:#fff;border:1px solid var(--line);border-radius:18px;overflow:hidden;display:flex;flex-direction:column}
-.item .ph{aspect-ratio:1;background:#eceae6;cursor:zoom-in}.item .ph img{width:100%;height:100%;object-fit:cover;display:block}
+.item .ph{aspect-ratio:1;background:#eceae6;display:block}.item .ph img{width:100%;height:100%;object-fit:cover;display:block}
 .item .bd{padding:16px 18px 18px;display:flex;flex-direction:column;gap:6px;flex:1}
 .item .cat{font:600 11px var(--head);letter-spacing:.16em;text-transform:uppercase;color:var(--aqua-dk)}
 .item h3{font-size:24px;text-transform:uppercase}
@@ -82,15 +82,36 @@
 <script>
 document.getElementById("yr").textContent = new Date().getFullYear();
 document.getElementById("gear").innerHTML = GEAR.map(g=>`<article class="item">
-  <div class="ph" data-zoom="assets/gear/${g.img}.jpg"><img src="assets/gear/${g.img}.jpg" alt="${esc(g.name)}" loading="lazy"></div>
-  <div class="bd"><span class="cat">${esc(g.cat)}</span><h3>${esc(g.name)}</h3><p>${esc(g.desc)}</p>
+  <a class="ph" href="#${g.slug}" aria-label="${esc(g.name)}: details and reviews"><img src="assets/gear/${g.img}.jpg" alt="${esc(g.name)}" loading="lazy"></a>
+  <div class="bd"><span class="cat">${esc(g.cat)}</span><h3><a href="#${g.slug}">${esc(g.name)}</a></h3><p>${esc(g.desc)}</p>
     <div class="rvs" data-rv="${esc(g.id)}"></div>
     <div class="pr">${esc(g.price||"Price on request")}</div>
     <button class="btn" data-buy="${esc(g.id)}">Request to buy</button></div></article>`).join("");
-const showReviews=()=>document.querySelectorAll("[data-rv]").forEach(el=>el.innerHTML=reviewSummary(el.dataset.rv));
+const showReviews=()=>{ document.querySelectorAll("[data-rv]").forEach(el=>{ const g=GEAR.find(x=>x.id===el.dataset.rv); el.innerHTML=reviewSummary(g.id, "#"+g.slug); }); refreshItemReviews(); };
 showReviews(); loadReviews(showReviews);
 const zoom=document.getElementById("zoom");
 document.addEventListener("click",e=>{ const z=e.target.closest("[data-zoom]"); if(z){ zoom.querySelector("img").src=z.dataset.zoom; zoom.classList.add("open"); } else if(e.target.closest("#zoom")) zoom.classList.remove("open"); });
+
+/* Shareable item links: gear.html#angus-classic-tee opens that item. Back button / Esc / tapping outside closes. */
+const slugNow=()=>decodeURIComponent(location.hash.slice(1));
+let pushed=false;
+function syncHash(){
+  const g=slugNow() && openItem(slugNow());
+  if(!g){ ITEM_OPEN=null; document.getElementById("sheet")?.classList.remove("open"); }
+  return g;
+}
+window.addEventListener("hashchange",()=>{ pushed=!!syncHash(); });
+if(slugNow()) syncHash();
+const sheetEl=sheetEls()[0];
+new MutationObserver(()=>{
+  if(sheetEl.classList.contains("open")) return;
+  zoom.classList.remove("open");
+  if(!ITEM_OPEN) return;
+  ITEM_OPEN=null;
+  if(!slugNow()) return;
+  if(pushed){ pushed=false; history.back(); }
+  else history.replaceState(null,"",location.pathname+location.search);
+}).observe(sheetEl,{attributes:true,attributeFilter:["class"]});
 const want=new URLSearchParams(location.search).get("item"); if(want) openBuy(want);
 </script>
 </body>
