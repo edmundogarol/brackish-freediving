@@ -45,3 +45,4 @@
 .endcta h3{font-size:26px;text-transform:uppercase}
 .endcta p{margin:4px 0 0;opacity:.8;font-size:15px}
 .post .cat time{color:var(--muted);letter-spacing:.08em}
+.body .pair{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:1.8em 0}.body .pair figure{margin:0}
