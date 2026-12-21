@@ -72,6 +72,14 @@ section.block.tools{padding-top:0}
 .tool .priv{font-size:14px;color:var(--mint);margin:0 0 18px}
 .tool-art{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:16px;padding:14px}
 @media(max-width:860px){.tool{grid-template-columns:1fr}.tool-art{order:-1}}
+.tlist{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px}
+.tmini{background:var(--navy);color:var(--cream);border-radius:20px;padding:24px;text-decoration:none;display:flex;flex-direction:column;gap:8px;transition:transform .15s}
+.tmini:hover{transform:translateY(-2px)}
+.tmini .cat{font:600 13px var(--head);letter-spacing:.18em;text-transform:uppercase;color:var(--aqua)}
+.tmini .new{background:var(--coral);color:#fff;border-radius:5px;padding:2px 7px;margin-left:8px;font-size:11px;letter-spacing:.12em}
+.tmini h3{font-size:30px;text-transform:uppercase}
+.tmini p{margin:0;opacity:.85;font-size:15px;flex:1}
+.tmini .go{font-weight:600;color:var(--aqua);margin-top:6px}
 section.block{padding:clamp(64px,9vw,110px) 0}
 .head{display:flex;align-items:end;justify-content:space-between;gap:20px;margin-bottom:36px;flex-wrap:wrap}
 .head h2{font-size:clamp(38px,5vw,60px);text-transform:uppercase}
@@ -157,7 +165,7 @@ section.block{padding:clamp(64px,9vw,110px) 0}
       <a href="events.html">Events &amp; trips</a>
       <a href="#coach">Coach</a>
       <a href="#angus">Meet Angus</a>
-      <a href="#tools">Tools<small class="free">free</small></a>
+      <a href="tools/">Tools<small class="free">free</small></a>
       <a href="gear.html">Gear</a>
       <a href="journal/">Journal</a>
       <a class="btn" href="events.html" data-track="cta_book">Book a spot</a>
@@ -297,30 +305,25 @@ section.block{padding:clamp(64px,9vw,110px) 0}
 
 <section class="block tools" id="tools">
   <div class="wrap">
-    <div class="tool">
-      <div class="tool-txt">
-        <div class="eyebrow">Free tool</div>
-        <h2 style="margin-top:8px">Brackish Dive Lab</h2>
-        <p class="sub">Depth profiles, dive stats and video overlay for Garmin freedives.</p>
-        <ul>
-          <li>Load your Garmin Descent dives (.fit or Garmin Connect export)</li>
-          <li>Descent and ascent speeds, 10 m splits, freefall point, surface intervals</li>
-          <li>Compare dives, track personal bests and trends</li>
-          <li>Add a live depth overlay to your GoPro or phone video and export it</li>
-        </ul>
-        <p class="priv">🔒 Runs in your browser. Your files never leave your device.</p>
-        <a class="btn" href="tools/dive-lab.html" data-track="cta_dive_lab">Open Dive Lab</a>
-      </div>
-      <div class="tool-art" aria-hidden="true">
-        <svg viewBox="0 0 320 200" width="100%"><defs><linearGradient id="dl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2BB3A8" stop-opacity=".55"/><stop offset="1" stop-color="#2BB3A8" stop-opacity="0"/></linearGradient></defs>
-          <g stroke="rgba(255,255,255,.08)"><line x1="20" y1="40" x2="300" y2="40"/><line x1="20" y1="90" x2="300" y2="90"/><line x1="20" y1="140" x2="300" y2="140"/></g>
-          <path d="M20 30 C60 30 70 170 130 172 C170 174 175 172 190 170 C230 165 250 30 300 30 L300 30 L20 30Z" fill="url(#dl)"/>
-          <path d="M20 30 C60 30 70 170 130 172 C170 174 175 172 190 170 C230 165 250 30 300 30" fill="none" stroke="#2BB3A8" stroke-width="3"/>
-          <circle cx="160" cy="173" r="5" fill="#fff"/><text x="168" y="192" fill="#FFF7EA" font-size="13" font-family="Barlow Semi Condensed, sans-serif" font-weight="700">MAX 42.3 m</text>
-          <text x="24" y="58" fill="#bfefe3" font-size="11" font-family="DM Sans, sans-serif">↓ 1.05 m/s</text><text x="236" y="58" fill="#bfefe3" font-size="11" font-family="DM Sans, sans-serif">↑ 0.98 m/s</text>
-        </svg>
-      </div>
+    <div class="head">
+      <div><div class="eyebrow">Free tools</div><h2 style="margin-top:8px">Train smarter, for free</h2></div>
+      <p>The tools we use with our own students. No account, and your data stays on your device.</p>
     </div>
+    <div class="tlist">
+      <a class="tmini" href="tools/static.html" data-track="cta_sta_lab">
+        <span class="cat">Breath-hold training<b class="new">New</b></span>
+        <h3>Training Lab STA</h3>
+        <p>CO₂ and O₂ tables with voice cues, a static stopwatch, first-contraction tracking and a share-to-story summary. Dry training only.</p>
+        <span class="go">Open Training Lab STA →</span>
+      </a>
+      <a class="tmini" href="tools/dive-lab.html" data-track="cta_dive_lab">
+        <span class="cat">Dive analysis</span>
+        <h3>Dive Lab</h3>
+        <p>Depth profiles, dive stats and a live depth overlay for your videos, from your Garmin Descent dives.</p>
+        <span class="go">Open Dive Lab →</span>
+      </a>
+    </div>
+    <p style="margin:22px 0 0"><a class="btn dark" href="tools/" data-track="cta_all_tools">See all free tools</a></p>
   </div>
 </section>
 
@@ -347,7 +350,7 @@ section.block{padding:clamp(64px,9vw,110px) 0}
 <footer>
   <div class="wrap">
     <div><img class="flogo" src="assets/brand/logo-dark.svg" alt="Brackish Freediving"><p style="opacity:.75;margin-top:14px">Freediving courses and training.<br>Manila · Mabini, Batangas</p></div>
-    <div><h4>Explore</h4><a href="#courses">Courses</a><a href="events.html">Events &amp; trips</a><a href="#angus">Meet Angus</a><a href="gear.html">Gear</a><a href="tools/dive-lab.html">Dive Lab (free)</a><a href="journal/">Journal</a></div>
+    <div><h4>Explore</h4><a href="#courses">Courses</a><a href="events.html">Events &amp; trips</a><a href="#angus">Meet Angus</a><a href="gear.html">Gear</a><a href="tools/">Free tools</a><a href="journal/">Journal</a></div>
     <div><h4>Courses by</h4><a href="https://www.aidainternational.org" rel="noopener">AIDA</a><a href="https://molchanovs.com" rel="noopener">Molchanovs</a><a href="https://www.padi.com/freediving" rel="noopener">PADI</a></div>
     <div><h4>Follow</h4><a href="https://www.instagram.com/brackishfreediving/" rel="noopener">Instagram @brackishfreediving</a></div>
     <div class="fine">© <span id="yr"></span> Brackish Freediving</div>

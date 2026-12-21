@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Free freediving tools · Brackish Freediving</title>
+<meta name="description" content="Free freediving tools from Brackish Freediving: Training Lab STA for dry static apnea tables and holds, and Dive Lab for Garmin Descent dive profiles and video overlays.">
+<meta property="og:title" content="Free freediving tools · Brackish Freediving">
+<meta property="og:description" content="Static apnea trainer and Garmin dive analysis, free in your browser.">
+<meta property="og:image" content="/assets/img/pb-sta.jpg">
+<meta name="theme-color" content="#0A2E3B">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/brand/favicon-32.png">
+<link rel="apple-touch-icon" href="/assets/brand/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<meta name="apple-mobile-web-app-title" content="Brackish">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600;700&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/site.css">
+<style>
+.tintro{background:var(--navy);color:var(--cream);padding:clamp(48px,7vw,84px) 0 clamp(40px,6vw,64px)}
+.tintro h1{font-size:clamp(42px,6vw,72px);text-transform:uppercase;margin-top:10px}
+.tintro p{max-width:560px;opacity:.88;font-size:18px;margin:16px 0 0}
+.tcat{padding:clamp(40px,6vw,64px) 0 0}
+.tcat:last-of-type{padding-bottom:clamp(56px,8vw,96px)}
+.tcat .ch{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin-bottom:18px}
+.tcat .ch h2{font-size:clamp(28px,3.6vw,38px);text-transform:uppercase}
+.tcat .ch p{margin:0;color:var(--muted)}
+.tgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:18px}
+.tcard{background:var(--navy);color:var(--cream);border-radius:20px;overflow:hidden;display:flex;flex-direction:column;text-decoration:none;transition:transform .15s,box-shadow .15s}
+.tcard:hover{transform:translateY(-2px);box-shadow:0 14px 34px rgba(10,46,59,.22)}
+.tcard .art{background:#07121d;padding:18px 18px 10px}
+.tcard .bd{padding:20px 22px 22px;display:flex;flex-direction:column;gap:8px;flex:1}
+.tcard h3{font-size:28px;text-transform:uppercase}
+.tcard p{margin:0;opacity:.85;font-size:15px}
+.tcard ul{margin:4px 0 0;padding-left:18px;opacity:.85;font-size:14px}.tcard li{margin:3px 0}
+.tcard .priv{color:var(--mint);font-size:13px;margin-top:auto;padding-top:10px}
+.tcard .go{align-self:flex-start;margin-top:10px}
+.tag.t-new{background:var(--coral);color:#fff;margin:0 0 0 8px;vertical-align:middle}
+.safe{margin-top:6px;font-size:13px;color:#f6dfa8}
+</style>
+<script src="/assets/analytics.js"></script>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="logo" href="/" aria-label="Brackish Freediving home"><img src="/assets/brand/logo-dark-notag.svg" alt="Brackish Freediving"></a>
+    <button class="menu-btn" aria-label="Menu" aria-expanded="false"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
+    <nav>
+      <a href="/#courses">Courses</a>
+      <a href="/events.html">Events &amp; trips</a>
+      <a href="/#coach">Coach</a>
+      <a href="/#angus">Meet Angus</a>
+      <a href="/tools/" class="on">Tools<small class="free">free</small></a>
+      <a href="/gear.html">Gear</a>
+      <a href="/journal/">Journal</a>
+      <a class="btn" href="/events.html" data-track="cta_book">Book a spot</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+<section class="tintro">
+  <div class="wrap">
+    <div class="eyebrow">Free tools</div>
+    <h1>Train smarter, for free</h1>
+    <p>The tools we use with our own students. They run in your browser, need no account, and your data stays on your device.</p>
+  </div>
+</section>
+
+<section class="tcat" id="breath-hold">
+  <div class="wrap">
+    <div class="ch"><h2>Breath-hold training</h2><p>Dry static apnea, on land.</p></div>
+    <div class="tgrid">
+      <a class="tcard" href="/tools/static.html" data-track="tools_open_sta">
+        <div class="art" aria-hidden="true">
+          <svg viewBox="0 0 320 150" width="100%">
+            <g font-family="DM Sans, sans-serif" font-size="11" fill="#8ea6ba"><text x="4" y="26">R1</text><text x="4" y="62">R2</text><text x="4" y="98">R3</text><text x="4" y="134">R4</text></g>
+            <g><rect x="28" y="12" width="200" height="18" rx="5" fill="#ff7a59"/><rect x="28" y="33" width="120" height="6" rx="3" fill="#3fd6c6" opacity=".75"/>
+            <rect x="28" y="48" width="200" height="18" rx="5" fill="#ff7a59"/><rect x="28" y="69" width="95" height="6" rx="3" fill="#3fd6c6" opacity=".75"/>
+            <rect x="28" y="84" width="200" height="18" rx="5" fill="#ff7a59"/><rect x="28" y="105" width="70" height="6" rx="3" fill="#3fd6c6" opacity=".75"/>
+            <rect x="28" y="120" width="200" height="18" rx="5" fill="#ff7a59"/><rect x="28" y="141" width="45" height="6" rx="3" fill="#3fd6c6" opacity=".75"/></g>
+            <g fill="#fff" stroke="#2a0a00" stroke-width="2"><circle cx="150" cy="21" r="5"/><circle cx="138" cy="57" r="5"/><circle cx="122" cy="93" r="5"/><circle cx="110" cy="129" r="5"/></g>
+            <g font-family="Barlow Semi Condensed, sans-serif" font-weight="700" font-size="16" fill="#e8f1f7" text-anchor="end"><text x="316" y="27">1:00</text><text x="316" y="63">1:00</text><text x="316" y="99">1:00</text><text x="316" y="135">1:00</text></g>
+          </svg>
+        </div>
+        <div class="bd">
+          <h3>Training Lab STA<span class="tag t-new">New</span></h3>
+          <p>A static apnea trainer for your phone.</p>
+          <ul>
+            <li>CO₂ and O₂ tables with voice cues, sized to your own best</li>
+            <li>Static hold stopwatch</li>
+            <li>Double-tap to mark your first contraction</li>
+            <li>History, hold summaries and a share-to-story image</li>
+          </ul>
+          <p class="safe">⚠️ Dry training only. Never do breath-holds in or near water alone.</p>
+          <p class="priv">🔒 No sign-up. Saved on your phone.</p>
+          <span class="btn go">Open Training Lab STA</span>
+        </div>
+      </a>
+    </div>
+  </div>
+</section>
+
+<section class="tcat" id="dive-analysis">
+  <div class="wrap">
+    <div class="ch"><h2>Dive analysis</h2><p>For your dive computer and videos.</p></div>
+    <div class="tgrid">
+      <a class="tcard" href="/tools/dive-lab.html" data-track="tools_open_dive_lab">
+        <div class="art" aria-hidden="true">
+          <svg viewBox="0 0 320 150" width="100%"><defs><linearGradient id="dl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2BB3A8" stop-opacity=".55"/><stop offset="1" stop-color="#2BB3A8" stop-opacity="0"/></linearGradient></defs>
+            <g stroke="rgba(255,255,255,.08)"><line x1="20" y1="40" x2="300" y2="40"/><line x1="20" y1="80" x2="300" y2="80"/><line x1="20" y1="120" x2="300" y2="120"/></g>
+            <path d="M20 22 C60 22 70 128 130 130 C170 132 175 130 190 128 C230 123 250 22 300 22 L20 22Z" fill="url(#dl)"/>
+            <path d="M20 22 C60 22 70 128 130 130 C170 132 175 130 190 128 C230 123 250 22 300 22" fill="none" stroke="#2BB3A8" stroke-width="3"/>
+            <circle cx="160" cy="131" r="5" fill="#fff"/><text x="168" y="148" fill="#FFF7EA" font-size="13" font-family="Barlow Semi Condensed, sans-serif" font-weight="700">MAX 42.3 m</text>
+          </svg>
+        </div>
+        <div class="bd">
+          <h3>Dive Lab</h3>
+          <p>Depth profiles, dive stats and video overlay for Garmin freedives.</p>
+          <ul>
+            <li>Load your Garmin Descent dives (.fit or Garmin Connect export)</li>
+            <li>Descent and ascent speeds, splits, freefall point</li>
+            <li>Personal bests and trends</li>
+            <li>Live depth overlay on your GoPro or phone video</li>
+          </ul>
+          <p class="priv">🔒 Runs in your browser. Your files never leave your device.</p>
+          <span class="btn go">Open Dive Lab</span>
+        </div>
+      </a>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div><img class="flogo" src="/assets/brand/logo-dark.svg" alt="Brackish Freediving"><p style="opacity:.75;margin-top:14px">Freediving courses and training.<br>Manila · Mabini, Batangas</p></div>
+    <div><h4>Explore</h4><a href="/#courses">Courses</a><a href="/events.html">Events &amp; trips</a><a href="/#angus">Meet Angus</a><a href="/gear.html">Gear</a><a href="/tools/">Free tools</a><a href="/journal/">Journal</a></div>
+    <div><h4>Courses by</h4><a href="https://www.aidainternational.org" rel="noopener">AIDA</a><a href="https://molchanovs.com" rel="noopener">Molchanovs</a><a href="https://www.padi.com/freediving" rel="noopener">PADI</a></div>
+    <div><h4>Follow</h4><a href="https://www.instagram.com/brackishfreediving/" rel="noopener">Instagram @brackishfreediving</a></div>
+    <div class="fine">© <span id="yr"></span> Brackish Freediving</div>
+  </div>
+</footer>
+<script src="/assets/brackish.js"></script>
+<script>document.getElementById("yr").textContent = new Date().getFullYear();</script>
+</body>
+</html>

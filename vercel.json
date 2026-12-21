@@ -1,0 +1,6 @@
+{
+  "redirects": [
+    { "source": "/static", "destination": "/tools/static.html", "permanent": false },
+    { "source": "/sta", "destination": "/tools/static.html", "permanent": false }
+  ]
+}
