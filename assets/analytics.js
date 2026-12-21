@@ -8,7 +8,16 @@
     var s=document.createElement('script'); s.async=true; s.src='https://www.googletagmanager.com/gtag/js?id='+ID; document.head.appendChild(s);
     gtag('js',new Date()); gtag('config',ID);
   }
-  window.track=function(name,params){ try{ if(live) gtag('event',name,params||{}); else console.debug('[track]',name,params||{}); }catch(_){} };
+  // Free tools: every event from a tool page carries tool=sta|dive_lab so tools can be compared in GA
+  var tool=/\/tools\/static/.test(location.pathname)?'sta':/\/tools\/dive-lab/.test(location.pathname)?'dive_lab':'';
+  window.track=function(name,params){ try{ params=params||{}; if(tool&&!params.tool) params.tool=tool; if(live) gtag('event',name,params); else console.debug('[track]',name,params); }catch(_){} };
+  // tool_open: one per visit, anonymous. mode = home_screen (installed app) or browser; returning = opened this tool before on this device
+  if(tool){
+    var standalone=navigator.standalone===true||(window.matchMedia&&matchMedia('(display-mode: standalone)').matches);
+    var k='brackish-seen-'+tool, seen=false; try{ seen=!!localStorage.getItem(k); localStorage.setItem(k,'1'); }catch(_){}
+    window.track('tool_open',{mode:standalone?'home_screen':'browser',returning:seen?'yes':'no'});
+    if(standalone){ var ki='brackish-installed-'+tool; try{ if(!localStorage.getItem(ki)){ localStorage.setItem(ki,'1'); window.track('tool_installed'); } }catch(_){} }
+  }
   // Outbound contact links + anything tagged data-track="event_name"
   document.addEventListener('click',function(e){
     var el=e.target.closest&&e.target.closest('a,button,label'); if(!el) return;

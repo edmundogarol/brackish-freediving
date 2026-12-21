@@ -498,19 +498,19 @@ document.addEventListener('click',e=>{
     case 'te-save':{draft.name=draft.name.trim()||'My table';const k=S.tables.findIndex(t=>t.id===draft.id);if(k>=0)S.tables[k]=draft;else S.tables.push(draft);save();view=null;draft=null;render();break}
     case 'te-remove':S.tables=S.tables.filter(t=>t.id!==draft.id);save();view=null;draft=null;render();break;
     case 't-start':{const t=S.tables.find(t=>t.id===id);if(!t)break;track('sta_table_start',{type:t.type});startRun({title:t.name,segs:tableSegs(t),endSay:'Table complete. Breathe. Recover.',
-      onEnd:({complete,done,r})=>{const entry={id:uid(),t:'table',tid:t.id,name:t.name,at:r.startedAt,dur:done,done,complete,rounds:tableRounds(r,complete,done)};window.__tbl=entry;
+      onEnd:({complete,done,r})=>{track('sta_table_finish',{type:t.type,complete:complete?'yes':'no',rounds:r.segs.filter(x=>x.kind==='hold').length});const entry={id:uid(),t:'table',tid:t.id,name:t.name,at:r.startedAt,dur:done,done,complete,rounds:tableRounds(r,complete,done)};window.__tbl=entry;
         if(!entry.rounds.length){render();return}
         modal(`<h2>${complete?'Table complete':'Stopped at '+fmt(done)}</h2><p class="sub">${esc(t.name)}</p><label class="f">How did it feel? <span id="feel-v">6</span>/10<input type="range" id="feel" min="1" max="10" value="6" data-act="feel"></label><label class="f">Notes<input id="tbl-note" placeholder="How the holds felt, contractions…"></label><div class="row"><button class="ghost" data-act="m-close">Don’t save</button><span class="sp"></span><button class="go" data-act="tbl-save">Save</button></div>`)}});break}
-    case 'tbl-save':{const en=window.__tbl;en.feel=+$('#feel').value;const nt=$('#tbl-note').value.trim();if(nt)en.note=nt;S.log.unshift(en);save();render();showSummary(en);break}
+    case 'tbl-save':{const en=window.__tbl;track('sta_session_saved',{kind:'table'});en.feel=+$('#feel').value;const nt=$('#tbl-note').value.trim();if(nt)en.note=nt;S.log.unshift(en);save();render();showSummary(en);break}
     case 'sta-start':staStart();break;
     case 'sta-voice':S.set.staCalls=S.set.staCalls===false;save();b.textContent=S.set.staCalls===false?'Minute ticks off':'Minute ticks on';break;
     case 'sta-stop':staStop();break;
-    case 'sta-save':{const en=window.__sta;S.log.unshift(en);const pb=$('#sta-pb');if(pb&&pb.checked)S.pb=en.dur;save();render();showSummary(en);break}
+    case 'sta-save':{const en=window.__sta;track('sta_session_saved',{kind:'hold'});S.log.unshift(en);const pb=$('#sta-pb');if(pb&&pb.checked)S.pb=en.dur;save();render();showSummary(en);break}
     case 'sum-share':shareStory(id);break;
     case 'sum-open':{const en=S.log.find(x=>x.id===id);if(en)showSummary(en);break}
     case 'run-del':{const en=S.log.find(x=>x.id===id);if(!en)break;modal(`<h3>Delete this session?</h3><p class="sub">${esc(en.t==='sta'?'Static hold '+fmt(en.dur):en.name)} · ${niceDate(en.at)} ${niceTime(en.at)}</p><div class="row"><button class="ghost sp" data-act="m-close">Keep</button><button class="hot sp" data-act="run-del2" data-id="${esc(id)}">Delete</button></div>`);break}
     case 'run-del2':S.log=S.log.filter(x=>x.id!==id);save();closeModal();render();break;
-    case 'hs-hide':S.hsHide=true;save();render();break;
+    case 'hs-hide':track('sta_home_tip_hidden');S.hsHide=true;save();render();break;
     case 'hist-more':histN+=30;render();break;
     case 'voice-test':unlockAudio();beep();speak('Breathe up. 1 minute 25 seconds');break;
     case 'r-pause':togglePause();break;
@@ -520,7 +520,7 @@ document.addEventListener('click',e=>{
     case 'bk-file':download('training-lab-sta-backup-'+dateStr(new Date())+'.json',JSON.stringify(S));track('sta_backup',{method:'file'});break;
     case 'bk-copy':{const txt=JSON.stringify(S);(navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject()).then(()=>{b.textContent='Copied'},()=>modal(`<h3>Copy this text</h3><textarea readonly>${esc(txt)}</textarea><button data-act="m-close" style="width:100%;margin-top:10px">Done</button>`));track('sta_backup',{method:'copy'});break}
     case 'bk-import':modal(`<h3>Restore from backup</h3><p class="sub">Choose a backup file, or paste backup text. It replaces what is on this phone.</p><label class="f">Backup file<input type="file" id="bk-file" accept=".json,application/json,text/plain"></label><label class="f">Or paste backup text<textarea id="bk-in"></textarea></label><p class="sub hide" id="bk-err" style="color:var(--red)">That doesn't look like a Training Lab STA backup.</p><div class="row" style="margin-top:10px"><button class="ghost" data-act="m-close">Cancel</button><span class="sp"></span><button class="go" data-act="bk-do">Restore</button></div>`);break;
-    case 'bk-do':{const f=$('#bk-file').files[0];const fail=()=>$('#bk-err').classList.remove('hide');if(f){f.text().then(t=>{try{restore(t)}catch(err){fail()}},fail)}else{try{restore($('#bk-in').value)}catch(err){fail()}}break}
+    case 'bk-do':{track('sta_restore');const f=$('#bk-file').files[0];const fail=()=>$('#bk-err').classList.remove('hide');if(f){f.text().then(t=>{try{restore(t)}catch(err){fail()}},fail)}else{try{restore($('#bk-in').value)}catch(err){fail()}}break}
     case 'reset-tpl':modal(`<h3>Restore the starting tables?</h3><p class="sub">Puts back the original CO₂ and O₂ tables. Your history and best stay.</p><div class="row"><button class="ghost sp" data-act="m-close">Cancel</button><button class="hot sp" data-act="reset2">Restore</button></div>`);break;
     case 'reset2':S.tables=TABLES();save();closeModal();render();break;
   }
