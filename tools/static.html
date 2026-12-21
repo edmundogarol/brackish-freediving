@@ -148,16 +148,19 @@ const SITE='brackishfreediving.com/static';
 
 /* ---------- default data ---------- */
 const TABLES=()=>[
-  {id:'co2',name:'CO₂ table',type:'CO2',prep:85,rows:[[165,70],[165,55],[165,40],[165,25],[165,10],[165,0]]},
-  {id:'o2',name:'O₂ table',type:'O2',prep:120,rows:[[105,120],[120,120],[135,120],[150,120],[165,120],[180,120],[195,120],[210,120]]}
+  {id:'co2',name:'CO₂ table',type:'CO2',prep:120,rows:[[60,105],[60,90],[60,75],[60,60],[60,45],[60,30],[60,15],[60,0]]},
+  {id:'o2',name:'O₂ table',type:'O2',prep:120,rows:[[60,120],[75,120],[90,120],[105,120],[120,120],[135,120],[150,120],[165,120]]}
 ];
-const DEF=()=>({v:1,pb:0,tables:TABLES(),set:{voice:true,voiceName:'',rate:1,beep:true,staCalls:true},log:[],ok:false});
+const DEF=()=>({v:1,tv:2,pb:0,tables:TABLES(),set:{voice:true,voiceName:'',rate:1,beep:true,staCalls:true},log:[],ok:false});
 
 /* ---------- storage: this device only ---------- */
 const KEY='brackish-sta-v1';
 let S;
 try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(!S||!S.v)S=DEF();
+if(!S.tv){/* starter tables were advanced before tv 2: swap them for the beginner ones if never edited */
+  const old={co2:'[[165,70],[165,55],[165,40],[165,25],[165,10],[165,0]]',o2:'[[105,120],[120,120],[135,120],[150,120],[165,120],[180,120],[195,120],[210,120]]'};
+  (S.tables||[]).forEach((t,k)=>{if(old[t.id]&&JSON.stringify(t.rows)===old[t.id])S.tables[k]=TABLES().find(x=>x.id===t.id)});S.tv=2}
 {const d=DEF();for(const k in d)if(S[k]===undefined)S[k]=d[k];for(const k in d.set)if(S.set[k]===undefined)S.set[k]=d.set[k]}
 let saveFail=false;
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S));saveFail=false}catch(e){saveFail=true}}
@@ -390,7 +393,7 @@ function trainHome(){
   <button class="ghost sm" data-act="t-edit" data-id="${t.id}">Edit</button><button class="go" data-act="t-start" data-id="${t.id}">Start</button></div>
   <div class="tl" aria-hidden="true">${(t.prep?[[0,t.prep]]:[]).concat(t.rows.flatMap((r,k)=>k<t.rows.length-1?[[1,r[0]],[0,r[1]]]:[[1,r[0]]])).map(([h,d])=>`<i style="flex:${d};background:${h?'var(--coral)':'#1d4a63'}"></i>`).join('')}</div></div>`}).join('')}
   <button data-act="t-new" style="width:100%">+ New table</button>
-  <div class="note"><b>CO₂ table:</b> same hold every round, the breathing gap gets shorter. Builds tolerance to the urge to breathe. <b>O₂ table:</b> same breathing gap, the hold gets longer. Builds tolerance to low oxygen. The starting tables are a fairly strong level: tap <b>Edit → Fit to my best</b> to size them to your own static. Do one table a day at most, and stop any time you feel unwell.</div>
+  <div class="note"><b>CO₂ table:</b> same hold every round, the breathing gap gets shorter. Builds tolerance to the urge to breathe. <b>O₂ table:</b> same breathing gap, the hold gets longer. Builds tolerance to low oxygen. The starting tables are gentle (1:00 holds). Once they feel easy, tap <b>Edit → Fit to my best</b> to size them to your own static. Do one table a day at most, and stop any time you feel unwell.</div>
   <div class="promo"><h3>Want to go further?</h3><p class="sub" style="margin:6px 0 0">Brackish Freediving runs freediving courses and pool training in Manila and depth trips to Mabini, Batangas. Every course includes safety and rescue.</p><a class="cta" href="/events.html" data-track="sta_cta_book">See courses &amp; dates</a></div>`;
 }
 VIEWS.tableEdit=()=>{const t=draft;return `<header class="top"><div><div class="sub">Edit table</div><h1>${esc(t.name)}</h1></div><button class="go" data-act="te-save">Save</button></header>
