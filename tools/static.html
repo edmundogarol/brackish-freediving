@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="STA Lab">
+<meta name="theme-color" content="#07121d">
+<title>Training Lab STA · Free static apnea trainer · Brackish Freediving</title>
+<meta name="description" content="Free dry static apnea trainer from Brackish Freediving: CO₂ and O₂ tables with voice cues, a static hold stopwatch, first-contraction tracking, hold history and a share-to-story summary. No sign-up, saved on your phone.">
+<meta property="og:title" content="Training Lab STA · Free static apnea trainer">
+<meta property="og:description" content="CO₂ and O₂ tables, static stopwatch, contraction tracking and story summaries. Free from Brackish Freediving.">
+<meta property="og:image" content="/assets/img/pb-sta.jpg">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/brand/favicon-32.png">
+<link rel="apple-touch-icon" href="/assets/brand/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600;700&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#07121d;--card:#0f2132;--card2:#14293e;--line:#1f3a55;--ink:#e8f1f7;--dim:#8ea6ba;--aqua:#3fd6c6;--coral:#ff7a59;--sand:#f2c879;--red:#ff5b6b}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 'DM Sans',system-ui,sans-serif;overflow-x:clip}
+body{padding:0 0 calc(78px + env(safe-area-inset-bottom))}
+h1,h2,h3,.num{font-family:'Barlow Semi Condensed',system-ui,sans-serif;margin:0;line-height:1.05}
+h1{font-size:34px;font-weight:700}h2{font-size:22px;font-weight:600}h3{font-size:19px;font-weight:600}
+a{color:var(--aqua)}
+/* brand bar */
+.brand{position:sticky;top:0;z-index:25;background:#061019ee;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line);padding:env(safe-area-inset-top) 0 0}
+.brand .in{max-width:760px;margin:0 auto;display:flex;align-items:center;gap:12px;padding:10px 16px}
+.brand img{height:34px;width:auto;display:block}
+.brand .name{font:700 17px 'Barlow Semi Condensed',sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--aqua);white-space:nowrap}
+.brand .sp{flex:1}
+.brand a.more{font-size:14px;color:var(--dim);text-decoration:none;white-space:nowrap}
+.brand a.more:hover{color:var(--aqua)}
+.safety{max-width:760px;margin:0 auto;padding:8px 16px 0;font-size:13px;color:var(--sand);display:flex;gap:8px;align-items:flex-start}
+main{max-width:760px;margin:0 auto;padding:12px 16px 16px}
+header.top{display:flex;align-items:end;justify-content:space-between;gap:12px;margin:8px 0 16px}
+.sub{color:var(--dim);font-size:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:12px}
+.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.sp{flex:1}
+label.row{flex-wrap:nowrap}
+button{font:600 16px 'DM Sans',sans-serif;border-radius:12px;padding:0 16px;min-height:44px;background:var(--card2);color:var(--ink);cursor:pointer;border:1px solid var(--line)}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:2px solid var(--aqua);outline-offset:2px}
+button.go{background:var(--aqua);color:#04201d;border-color:var(--aqua)}
+button.hot{background:var(--coral);color:#2a0a00;border-color:var(--coral)}
+button.ghost{background:transparent}
+button.sm{min-height:36px;padding:0 12px;font-size:14px;border-radius:10px}
+button.icon{width:44px;padding:0}
+button.danger{color:var(--red)}
+input,select,textarea{font:16px 'DM Sans',sans-serif;background:#0a1826;color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:8px 10px;min-height:40px;width:100%}
+textarea{min-height:120px}
+label.f{display:block;font-size:13px;color:var(--dim);margin-bottom:10px}
+label.f input,label.f select{margin-top:4px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:12px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+.stat b{display:block;font:700 26px 'Barlow Semi Condensed',sans-serif}
+.stat span{font-size:13px;color:var(--dim)}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;background:#061019ee;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(3,1fr);padding:6px 8px calc(6px + env(safe-area-inset-bottom))}
+nav.tabs button{background:none;border:0;color:var(--dim);font-size:13px;display:flex;flex-direction:column;align-items:center;gap:2px;min-height:52px}
+nav.tabs button.on{color:var(--aqua)}
+nav.tabs svg{width:24px;height:24px}
+.item{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.item:first-child{border-top:0}
+.pill{display:inline-block;font-size:12px;padding:2px 8px;border-radius:99px;background:#183650;color:var(--dim)}
+.pill.a{background:#0f3a39;color:var(--aqua)}.pill.c{background:#3d1d15;color:var(--coral)}.pill.s{background:#3a2f17;color:var(--sand)}
+/* runner */
+.runner{position:fixed;inset:0;z-index:40;background:var(--bg);display:flex;flex-direction:column;padding:calc(12px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom))}
+.runner.hold{background:#1a0f14}
+.runner .meta{display:flex;justify-content:space-between;color:var(--dim);font-size:14px;gap:8px}
+.runner .meta b{color:var(--ink);font:600 22px 'Barlow Semi Condensed',sans-serif;display:block}
+.runner .big{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:6px}
+.runner .lab{font:700 clamp(34px,10vw,64px)/1.05 'Barlow Semi Condensed',sans-serif;max-width:100%;overflow-wrap:anywhere}
+.runner .clock{font:700 clamp(84px,30vw,170px)/1 'Barlow Semi Condensed',sans-serif;font-variant-numeric:tabular-nums;color:var(--aqua)}
+.runner.hold .clock{color:var(--coral)}
+.runner .next{color:var(--dim);font-size:17px}
+.runner .bar{height:8px;background:var(--card2);border-radius:9px;overflow:hidden;margin:10px 0}
+.runner .bar i{display:block;height:100%;background:var(--aqua);width:0}
+.runner .ctl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.runner .ctl button{min-height:58px}
+.runner .chips{display:flex;gap:6px;overflow-x:auto;padding:4px 0 8px;scrollbar-width:none}
+.runner .chips span{flex:none;font-size:13px;padding:4px 10px;border-radius:99px;background:var(--card);color:var(--dim);border:1px solid var(--line)}
+.runner .chips span.on{background:var(--aqua);color:#04201d;border-color:var(--aqua)}
+.runner.hold .chips span.on{background:var(--coral);border-color:var(--coral)}
+.runner .chips span.past{opacity:.4}
+.awake{font-size:12px;text-align:center;color:var(--dim);margin-top:8px}
+.awake.bad{color:var(--sand)}
+.tap{position:fixed;inset:0;z-index:50;background:#000c;display:flex;align-items:center;justify-content:center;padding:24px}
+.tap .card{max-width:420px;width:100%;max-height:100%;overflow:auto}
+.runner,.tap{touch-action:manipulation;-webkit-user-select:none;user-select:none}
+.tap textarea,.tap input{-webkit-user-select:text;user-select:text}
+.sumv .card{justify-content:flex-start!important;overflow:auto}
+.sg{display:flex;flex-direction:column;gap:8px;margin:6px 0 10px}
+.sg-row{display:flex;align-items:center;gap:8px}.sg-k{width:24px;font:600 13px 'DM Sans';color:var(--dim)}.sg-v{width:44px;text-align:right;font:700 15px 'Barlow Semi Condensed'}
+.sg-hl{display:flex;height:100%;border-radius:6px;overflow:hidden}.sg-bar.two{height:34px;background:none}.sg-bar.two .sg-hl{height:22px;background:#0a1826}.sg-rl{display:flex;height:8px;margin-top:3px}.sg-rl i{border-radius:4px}
+.sg-bar{flex:1;height:22px;position:relative;background:#0a1826;border-radius:6px;overflow:hidden}
+.sg-bar i,.sg-leg i{display:block;height:100%}.sg-r{background:rgba(63,214,198,.75)}.sg-h{background:var(--coral);position:relative}.sg-m{background:repeating-linear-gradient(45deg,transparent 0 4px,rgba(255,255,255,.08) 4px 8px)}
+.sg-h b{position:absolute;top:50%;width:8px;height:8px;margin:-4px 0 0 -4px;border-radius:50%;background:#fff;box-shadow:0 0 0 2px #2a0a00}
+.sg-bar em{position:absolute;top:0;bottom:0;border-left:1px dashed rgba(255,255,255,.25);z-index:1;pointer-events:none}.sg-ax{position:relative;height:14px;font:600 11px 'DM Sans';color:var(--dim)}.sg-ax span{position:absolute;transform:translateX(-50%)}
+.sg-leg{display:flex;gap:14px;margin-bottom:10px;flex-wrap:wrap}.sg-leg span{display:flex;align-items:center;gap:6px}.sg-leg i{width:14px;height:10px;border-radius:3px}.sg-leg .sg-dot{width:8px;height:8px;border-radius:50%;background:#fff;box-shadow:0 0 0 2px #2a0a00}
+table.st{width:100%;border-collapse:collapse;font-size:15px}table.st th{font:600 12px 'DM Sans';color:var(--dim);text-align:left;padding:6px 4px;border-bottom:1px solid var(--line)}table.st td{padding:7px 4px;border-bottom:1px solid var(--line)}
+.tap.full{padding:0}.tap.full .card{max-width:none;height:100%;max-height:none;border-radius:0;display:flex;flex-direction:column;justify-content:center;padding:calc(20px + env(safe-area-inset-top)) 20px calc(20px + env(safe-area-inset-bottom))}
+@keyframes fl{from{background:#5a2330}}.flash{animation:fl .35s ease-out}
+.trow{display:grid;grid-template-columns:40px minmax(0,1fr) minmax(0,1fr) 44px;gap:8px;align-items:center;margin-top:6px}
+.head{font-size:12px;color:var(--dim)}
+.tl{display:flex;height:16px;border-radius:6px;overflow:hidden;gap:1px;margin-top:10px}
+.tl i{display:block;height:100%}
+.note{font-size:13px;color:var(--dim);margin-top:8px}
+.warn{background:#2a2210;border:1px solid #5a4719;color:#f6dfa8;border-radius:14px;padding:12px 14px;font-size:14px}
+.promo{background:linear-gradient(135deg,#0f3a39,#0f2132);border:1px solid #1d5654;border-radius:18px;padding:16px;margin:18px 0 12px}
+.promo a.cta{display:inline-flex;align-items:center;min-height:42px;padding:0 16px;border-radius:999px;background:var(--aqua);color:#04201d;font-weight:700;text-decoration:none;margin-top:10px}
+.hide{display:none!important}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+<script src="/assets/analytics.js"></script>
+</head>
+<body>
+<div class="brand"><div class="in">
+  <a href="/" aria-label="Brackish Freediving home"><img src="/assets/brand/logo-dark-notag.svg" alt="Brackish Freediving"></a>
+  <span class="name">Training Lab STA</span><span class="sp"></span>
+  <a class="more" href="/tools/">More tools</a>
+</div></div>
+<div class="safety" role="note"><span aria-hidden="true">⚠️</span><span><b>Dry training only.</b> Never do breath-holds in or near water alone.</span></div>
+<main id="app"><p class="sub">Loading…</p></main>
+<nav class="tabs" id="tabs" aria-label="Sections">
+  <button data-tab="train"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg>Train</button>
+  <button data-tab="history"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>History</button>
+  <button data-tab="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-2.9 1.2V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-2.9-1.2l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1A1.7 1.7 0 0 0 3 15.4H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.2-2.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 2.9-1.2V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 2.9 1.2l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0 1.2 2.9H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Settings</button>
+</nav>
+<div id="runner" class="runner hide"></div>
+<div id="modal" class="tap hide"></div>
+<script>
+{
+/* ---------- helpers ---------- */
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const clone=o=>JSON.parse(JSON.stringify(o));
+const fmt=s=>{s=Math.max(0,Math.round(s));const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return (h?h+':'+String(m).padStart(2,'0'):m)+':'+String(x).padStart(2,'0')};
+const fmtCeil=s=>fmt(Math.ceil(s-1e-6));
+const parseT=v=>{v=String(v).trim();if(!v)return 0;if(v.includes(':')){const p=v.split(':').map(Number);return p.reduce((a,b)=>a*60+(b||0),0)}return Number(v)||0};
+const sum=a=>a.reduce((x,y)=>x+y,0);
+const pad=n=>String(n).padStart(2,'0');
+const dateStr=d=>{d=new Date(d);return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
+const niceDate=d=>new Date(d).toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short'});
+const niceTime=d=>new Date(d).toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'});
+const track=(n,p)=>{try{window.track&&window.track(n,p)}catch(_){}};
+const SITE='brackishfreediving.com/static';
+
+/* ---------- default data ---------- */
+const TABLES=()=>[
+  {id:'co2',name:'CO₂ table',type:'CO2',prep:85,rows:[[165,70],[165,55],[165,40],[165,25],[165,10],[165,0]]},
+  {id:'o2',name:'O₂ table',type:'O2',prep:120,rows:[[105,120],[120,120],[135,120],[150,120],[165,120],[180,120],[195,120],[210,120]]}
+];
+const DEF=()=>({v:1,pb:0,tables:TABLES(),set:{voice:true,voiceName:'',rate:1,beep:true,staCalls:true},log:[],ok:false});
+
+/* ---------- storage: this device only ---------- */
+const KEY='brackish-sta-v1';
+let S;
+try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!S||!S.v)S=DEF();
+{const d=DEF();for(const k in d)if(S[k]===undefined)S[k]=d[k];for(const k in d.set)if(S.set[k]===undefined)S.set[k]=d.set[k]}
+let saveFail=false;
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));saveFail=false}catch(e){saveFail=true}}
+
+/* ---------- audio + voice ---------- */
+let ac=null;
+function unlockAudio(){
+  try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
+  try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}
+}
+function beep(f=880,d=.12,v=.25){
+  if(!S.set.beep||!ac)return;
+  try{const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;o.connect(g);g.connect(ac.destination);const t=ac.currentTime;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.start(t);o.stop(t+d+.02)}catch(e){}
+}
+function tone(f,d,v,type,at=0){if(!ac)return;try{const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=f;o.connect(g);g.connect(ac.destination);const t=ac.currentTime+at;g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.004);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.start(t);o.stop(t+d+.02)}catch(e){}}
+function sfx(k){
+  if(k==='con'){tone(330,.09,.4,'sine');tone(495,.12,.3,'sine',.07)}
+  else if(k==='min'){tone(1046,.06,.22,'sine')}
+  else if(k==='ten'){tone(1568,.07,.3,'triangle',0);tone(1568,.07,.3,'triangle',.12)}
+}
+let voices=[];
+function loadVoices(){try{voices=speechSynthesis.getVoices().filter(v=>/^en/i.test(v.lang))}catch(e){}}
+if('speechSynthesis' in window){loadVoices();speechSynthesis.onvoiceschanged=()=>{loadVoices();if(tab==='settings'&&!view)render()}}
+function speak(text){
+  if(!text||!S.set.voice||!('speechSynthesis' in window))return;
+  const u=new SpeechSynthesisUtterance(String(text));
+  u.rate=S.set.rate||1;u.lang='en-US';
+  const v=voices.find(v=>v.name===S.set.voiceName);if(v){u.voice=v;u.lang=v.lang}
+  window.__utt=u;
+  if(speechSynthesis.speaking||speechSynthesis.pending){speechSynthesis.cancel();setTimeout(()=>speechSynthesis.speak(u),40)}else speechSynthesis.speak(u);
+}
+/* keep screen on */
+let wake=null,wakeOk=null;
+async function keepAwake(){
+  try{if(!navigator.wakeLock)throw 0;wake=await navigator.wakeLock.request('screen');wakeOk=true;wake.addEventListener('release',()=>{wake=null})}catch(e){wakeOk=false}
+  paintAwake();
+}
+function releaseAwake(){try{wake&&wake.release()}catch(e){}wake=null}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&(run||sta)&&!wake)keepAwake()});
+function paintAwake(){const el=$('#awake');if(!el)return;el.className='awake'+(wakeOk===false?' bad':'');el.textContent=wakeOk?'Screen is staying on':wakeOk===false?'This browser would not keep the screen on. Set Auto-Lock to Never while you train.':''}
+
+/* ---------- interval runner (tables) ---------- */
+let run=null,tickT=null;
+function startRun(cfg){
+  unlockAudio();
+  run=Object.assign({i:0,segStart:performance.now(),paused:false,pauseAt:0,fired:{},startedAt:new Date().toISOString(),contractions:[]},cfg);
+  run.total=sum(run.segs.map(s=>s.dur));
+  $('#runner').classList.remove('hide');document.body.style.overflow='hidden';
+  enterSeg();keepAwake();
+  clearInterval(tickT);tickT=setInterval(tick,100);paintRun();
+}
+function enterSeg(){
+  const s=run.segs[run.i];if(!s)return;
+  speak(s.say||s.label);
+  beep(s.kind==='hold'?660:990);
+}
+function tick(){
+  if(!run||run.paused)return;
+  const now=performance.now();let el=(now-run.segStart)/1000;let moved=false;
+  while(run.segs[run.i]&&el>=run.segs[run.i].dur){run.segStart+=run.segs[run.i].dur*1000;el-=run.segs[run.i].dur;run.i++;moved=true;if(run.i>=run.segs.length)return finishRun(true)}
+  if(moved)enterSeg();
+  const s=run.segs[run.i];
+  (s.calls||[]).forEach((c,k)=>{const key=run.i+':'+k;if(!run.fired[key]&&el>=c.t){run.fired[key]=1;if(el-c.t<1.5){c.say&&speak(c.say);c.beep&&beep(c.beep,.08,.2);c.sfx&&sfx(c.sfx)}}});
+  paintRun();
+}
+function segElapsed(){return ((run.paused?run.pauseAt:performance.now())-run.segStart)/1000}
+function jump(d){
+  if(!run)return;const n=Math.min(run.segs.length-1,Math.max(0,run.i+d));
+  if(d===-1&&segElapsed()>2){run.segStart=run.paused?run.pauseAt:performance.now();Object.keys(run.fired).forEach(k=>{if(k.startsWith(run.i+':'))delete run.fired[k]});enterSeg();return paintRun()}
+  run.i=n;run.segStart=run.paused?run.pauseAt:performance.now();Object.keys(run.fired).forEach(k=>{if(+k.split(':')[0]>=n)delete run.fired[k]});enterSeg();paintRun();
+}
+function togglePause(){
+  if(!run)return;
+  if(run.paused){run.segStart+=performance.now()-run.pauseAt;run.paused=false;speak('Go')}
+  else{run.paused=true;run.pauseAt=performance.now();try{speechSynthesis.cancel()}catch(e){}}
+  paintRun();
+}
+function finishRun(complete){
+  if(!run)return;clearInterval(tickT);
+  const r=run;run=null;
+  const done=sum(r.segs.slice(0,r.i).map(s=>s.dur))+(complete?0:Math.min(r.segs[r.i]?.dur||0,((r.paused?r.pauseAt:performance.now())-r.segStart)/1000));
+  if(complete){speak(r.endSay||'Done');beep(1200,.25)}else{try{speechSynthesis.cancel()}catch(e){}}
+  releaseAwake();
+  $('#runner').className='runner hide';$('#runner').dataset.built='';document.body.style.overflow='';
+  r.onEnd&&r.onEnd({complete,done:Math.round(done),r});
+}
+function paintRun(){
+  if(!run)return;const R=$('#runner');const s=run.segs[run.i];if(!s)return;
+  const el=segElapsed(),left=s.dur-el;
+  const doneT=sum(run.segs.slice(0,run.i).map(x=>x.dur))+el;
+  R.className='runner'+(s.kind==='hold'?' hold':'');
+  const next=run.segs[run.i+1];
+  if(R.dataset.built!==run.startedAt){
+    R.dataset.built=run.startedAt;
+    R.innerHTML=`<div class="meta"><div><span>${esc(run.title)}</span><b id="r-el"></b></div><div id="r-info" style="text-align:center"></div><div style="text-align:right"><span>Left</span><b id="r-left"></b></div></div>
+    <div class="bar"><i id="r-bar"></i></div>
+    <div class="chips" id="r-chips">${run.segs.map((x,k)=>`<span data-k="${k}">${esc(x.chip||x.label)}</span>`).join('')}</div>
+    <div class="big"><div class="sub" id="r-step"></div><div class="lab" id="r-lab"></div><div class="clock num" id="r-clock"></div><div class="next" id="r-next"></div>
+    <div id="r-con" class="pill c" style="font-size:16px;padding:8px 16px;margin-top:12px"></div></div>
+    <div class="ctl"><button data-act="r-back">Back</button><button class="go" data-act="r-pause" id="r-pause">Pause</button><button data-act="r-skip">Skip</button><button class="danger" data-act="r-stop">Stop</button></div>
+    <div class="awake" id="awake"></div>`;
+    paintAwake();
+  }
+  const nH=run.segs.filter(x=>x.kind==='hold').length,dH=run.segs.slice(0,run.i+1).filter(x=>x.kind==='hold').length;
+  $('#r-el').textContent=fmt(doneT);$('#r-left').textContent=fmt(run.total-doneT);
+  $('#r-info').innerHTML=`<span>Round</span><b>${Math.max(1,dH)} / ${nH}</b>`;
+  $('#r-bar').style.width=(100*doneT/run.total).toFixed(2)+'%';
+  $('#r-step').textContent=s.step;
+  $('#r-lab').textContent=s.label;
+  $('#r-clock').textContent=run.paused?'Paused':fmtCeil(left);
+  $('#r-next').textContent=next?`Next: ${next.label} · ${fmt(next.dur)}`:'Last one';
+  $('#r-pause').textContent=run.paused?'Resume':'Pause';
+  const con=$('#r-con');con.classList.toggle('hide',s.kind!=='hold');const c=run.contractions.filter(c=>c.seg===run.i);con.textContent=c.length?`First contraction at ${fmt(c[0].t)} ✓`:'Double-tap anywhere at your first contraction';
+  if(run.lastChip!==run.i){run.lastChip=run.i;document.querySelectorAll('#r-chips span').forEach((c,k)=>{c.className=k===run.i?'on':k<run.i?'past':''});const on=document.querySelector('#r-chips .on');on&&on.scrollIntoView({inline:'center',block:'nearest',behavior:'smooth'})}
+}
+
+/* ---------- views ---------- */
+let tab=(location.hash||'#train').slice(1);if(!['train','history','settings'].includes(tab))tab='train';
+let view=null,draft=null;
+const VIEWS={};
+function go(t){tab=t;view=null;draft=null;try{history.replaceState(null,'','#'+t)}catch(e){}render();scrollTo(0,0)}
+function render(){
+  document.querySelectorAll('#tabs button').forEach(b=>{b.classList.toggle('on',b.dataset.tab===tab);b.setAttribute('aria-current',b.dataset.tab===tab?'page':'false')});
+  $('#app').innerHTML=view?VIEWS[view.name]():({train:trainHome,history:historyHome,settings:settingsHome})[tab]();
+}
+
+/* ===== tables + summaries ===== */
+function tableRounds(r,complete,done){
+  const segs=r.segs,cur=complete?segs.length:r.i,part=complete?0:Math.max(0,done-sum(segs.slice(0,r.i).map(s=>s.dur)));
+  const act=i=>i<cur?segs[i].dur:i===cur?Math.round(part):0;const out=[];
+  segs.forEach((g,i)=>{if(g.kind!=='hold'||i>cur)return;const pv=segs[i-1];const held=act(i);if(i===cur&&held<1)return;
+    out.push({rest:pv&&pv.kind==='rest'?act(i-1):0,hold:held,plan:g.dur,cons:r.contractions.filter(c=>c.seg===i).slice(0,1).map(c=>c.t)})});
+  return out}
+function sumRounds(e){
+  if(e.t==='sta')return [{rest:0,hold:e.dur,plan:e.dur,cons:e.firstCon!=null?[e.firstCon]:[]}];
+  return e.rounds||[]}
+function summaryHTML(e){
+  const R=sumRounds(e);const sta=e.t==='sta';
+  const totH=sum(R.map(x=>x.hold));
+  const hm=Math.max(1,...R.map(x=>Math.max(x.hold,x.plan,x.rest||0)));const grid=[];for(let g=60;g<hm;g+=60)grid.push(`<em style="left:${g/hm*100}%"></em>`);
+  const bars=R.map((x,k)=>`<div class="sg-row"><span class="sg-k">${sta?'':'R'+(k+1)}</span><div class="sg-bar${sta?'':' two'}">${grid.join('')}<div class="sg-hl"><i class="sg-h" style="width:${x.hold/hm*100}%">${x.cons.map(c=>`<b style="left:${Math.min(100,c/Math.max(1,x.hold)*100)}%"></b>`).join('')}</i>${x.plan>x.hold?`<i class="sg-m" style="width:${(x.plan-x.hold)/hm*100}%"></i>`:''}</div>${sta?'':`<div class="sg-rl">${x.rest?`<i class="sg-r" style="width:${x.rest/hm*100}%"></i>`:''}</div>`}</div><span class="sg-v">${fmt(x.hold)}</span></div>`).join('');
+  const rows=R.map((x,k)=>`<tr><td>${sta?'Hold':k+1}</td>${sta?'':`<td>${x.rest?fmt(x.rest):'–'}</td>`}<td><b>${fmt(x.hold)}</b>${x.plan>x.hold?` <span class="sub">/ ${fmt(x.plan)}</span>`:''}</td><td>${x.cons.length?fmt(x.cons[0]):'–'}</td><td>${x.cons.length?fmt(x.hold-x.cons[0]):'–'}</td></tr>`).join('');
+  const none=R.length&&R.every(x=>!x.cons.length);const withC=R.filter(x=>x.cons.length);
+  return `<div class="sum"><div class="row" style="align-items:start"><div class="sp"><div class="sub">${niceDate(e.at)}</div><h2 style="margin:2px 0">${sta?'Static hold · dry':esc(e.name)}</h2>
+  <div class="sub">${sta?'':(e.complete?'Complete':'Stopped at '+fmt(e.done))+' · total '+fmt(e.dur)}${e.feel?(sta?'':' · ')+'felt '+e.feel+'/10':''}</div></div><button class="sm go" data-act="sum-share" data-id="${e.id}">Share to story</button><button class="sm icon ghost" aria-label="Close" data-act="m-close">✕</button></div>
+  <div class="stats" style="margin:12px 0"><div class="stat"><span class="sub">${sta?'Hold':'Total hold'}</span><b>${fmt(totH)}</b></div><div class="stat"><span class="sub">${sta?'First contraction':'Longest hold'}</span><b>${sta?(withC.length?fmt(R[0].cons[0]):'–'):fmt(Math.max(0,...R.map(x=>x.hold)))}</b></div><div class="stat"><span class="sub">${sta?'After 1st con.':'Earliest 1st con.'}</span><b>${sta?(withC.length?fmt(R[0].hold-R[0].cons[0]):'–'):(withC.length?fmt(Math.min(...withC.map(x=>x.cons[0]))):'–')}</b></div></div>
+  <div class="sg">${bars||'<div class="sub">No holds recorded.</div>'}${grid.length?`<div class="sg-row"><span class="sg-k"></span><div class="sg-ax" style="flex:1">${grid.map((_,i)=>`<span style="left:${(i+1)*60/hm*100}%">${i+1}:00</span>`).join('')}</div><span class="sg-v"></span></div>`:''}</div>
+  <div class="sg-leg sub"><span><i class="sg-h"></i>Hold</span>${sta?'':'<span><i class="sg-r"></i>Breathe before it</span>'}<span><i class="sg-dot"></i>First contraction</span></div>
+  <table class="st"><thead><tr><th>${sta?'':'Round'}</th>${sta?'':'<th>Breathe</th>'}<th>Hold</th><th>1st con.</th><th>After it</th></tr></thead><tbody>${rows}</tbody></table>
+  ${none?'<p class="sub">No first contractions were tapped in this session.</p>':''}${e.note?`<p class="note">${esc(e.note)}</p>`:''}</div>`}
+
+/* story image: 1080x1920 with Brackish branding + site address */
+let logoImg=null;
+function loadLogo(){if(logoImg)return logoImg;logoImg=new Promise(res=>{const i=new Image();i.onload=()=>res(i);i.onerror=()=>res(null);i.src='/assets/brand/logo-dark-notag.svg'});return logoImg}
+function storyCanvas(e,logo){
+  const R=sumRounds(e);const sta=e.t==='sta';
+  const W=1080,H=1920,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');
+  const bg=g.createLinearGradient(0,0,0,H);bg.addColorStop(0,'#0b2236');bg.addColorStop(1,'#050d16');g.fillStyle=bg;g.fillRect(0,0,W,H);
+  const B="'Barlow Semi Condensed',sans-serif",D="'DM Sans',sans-serif";const T=(t,x,y,f,col,al)=>{g.font=f;g.fillStyle=col;g.textAlign=al||'left';g.fillText(t,x,y)};
+  const rr=(x,y,w,h,r,col)=>{g.fillStyle=col;g.beginPath();if(g.roundRect)g.roundRect(x,y,w,h,r);else g.rect(x,y,w,h);g.fill()};
+  const M=90;let y=190;
+  T('TRAINING LAB STA',M,y,`700 34px ${B}`,'#3fd6c6');T(niceDate(e.at).toUpperCase(),W-M,y,`600 32px ${D}`,'#8ea6ba','right');y+=110;
+  T(sta?'Static hold · dry':e.name,M,y,`700 92px ${B}`,'#e8f1f7');y+=62;
+  T(sta?'Dry static':(e.complete?'Complete':'Stopped at '+fmt(e.done))+' · total '+fmt(e.dur),M,y,`500 36px ${D}`,'#8ea6ba');y+=70;
+  const withC=R.filter(x=>x.cons.length);
+  const tiles=sta?[['Hold',fmt(e.dur)],['1st contraction',withC.length?fmt(R[0].cons[0]):'–'],['After it',withC.length?fmt(R[0].hold-R[0].cons[0]):'–']]
+    :[['Total hold',fmt(sum(R.map(x=>x.hold)))],['Longest hold',fmt(Math.max(0,...R.map(x=>x.hold)))],['Earliest 1st con.',withC.length?fmt(Math.min(...withC.map(x=>x.cons[0]))):'–']];
+  const tw=(W-2*M-2*24)/3;tiles.forEach(([l,v],i)=>{const x=M+i*(tw+24);rr(x,y,tw,190,28,'#0f2132');T(l,x+30,y+60,`500 30px ${D}`,'#8ea6ba');T(v,x+30,y+150,`700 76px ${B}`,'#e8f1f7')});y+=260;
+  const hm=Math.max(1,...R.map(x=>Math.max(x.hold,x.plan,x.rest||0)));const bx=M+80,bw=W-2*M-80-130,bh=sta?90:Math.min(66,Math.floor(400/Math.max(1,R.length))-16),gap=sta?0:16;
+  const gy0=y;R.forEach((x,k)=>{const yy=y+k*(bh+gap);if(!sta)T('R'+(k+1),M,yy+bh/2+12,`700 34px ${B}`,'#8ea6ba');
+    const hh=sta?bh:Math.round(bh*.68);rr(bx,yy,bw,hh,14,'#0a1826');if(x.hold>0)rr(bx,yy,Math.max(hh*.3,bw*x.hold/hm),hh,14,'#ff7a59');if(!sta&&x.rest>0)rr(bx,yy+hh+5,Math.max(12,bw*x.rest/hm),bh-hh-5,7,'rgba(63,214,198,.75)');
+    x.cons.forEach(t=>{const cx=bx+bw*Math.min(x.hold,t)/hm;g.beginPath();g.arc(cx,yy+hh/2,13,0,7);g.fillStyle='#fff';g.fill();g.lineWidth=5;g.strokeStyle='#2a0a00';g.stroke()});
+    T(fmt(x.hold),W-M,yy+hh/2+14,`700 40px ${B}`,'#e8f1f7','right')});
+  const gy1=y+R.length*(bh+gap)-gap;if(g.setLineDash)g.setLineDash([8,8]);g.strokeStyle='rgba(255,255,255,.28)';g.lineWidth=2;
+  for(let m=60;m<hm;m+=60){const gx=bx+bw*m/hm;g.beginPath();g.moveTo(gx,gy0-6);g.lineTo(gx,gy1+6);g.stroke();T(m/60+':00',gx,gy1+50,`600 26px ${D}`,'#8ea6ba','center')}
+  if(g.setLineDash)g.setLineDash([]);y=gy1+100;
+  g.beginPath();g.arc(M+12,y-10,11,0,7);g.fillStyle='#fff';g.fill();g.lineWidth=4;g.strokeStyle='#2a0a00';g.stroke();T('First contraction',M+36,y,`500 30px ${D}`,'#8ea6ba');if(!sta){rr(M+330,y-20,40,14,7,'rgba(63,214,198,.75)');T('Breathe before it',M+384,y,`500 30px ${D}`,'#8ea6ba')}y+=80;
+  const cols=sta?[['Hold',M],['1st con.',M+360],['After it',M+640]]:[['Round',M],['Breathe',M+170],['Hold',M+400],['1st con.',M+600],['After it',M+800]];
+  cols.forEach(([l,x])=>T(l,x,y,`600 28px ${D}`,'#8ea6ba'));y+=24;g.fillStyle='#1f3a55';g.fillRect(M,y,W-2*M,2);
+  const FOOT=H-300;const rh=Math.max(44,Math.min(70,Math.floor((FOOT-40-y)/Math.max(1,R.length))));
+  R.forEach((x,k)=>{y+=rh;const c1=x.cons.length?fmt(x.cons[0]):'–',c2=x.cons.length?fmt(x.hold-x.cons[0]):'–';
+    const v=sta?[fmt(x.hold),c1,c2]:[String(k+1),x.rest?fmt(x.rest):'–',fmt(x.hold),c1,c2];
+    v.forEach((t,i)=>T(t,cols[i][1],y-(rh-34)/2-4,`${(sta?i===0:i===2)?700:500} ${rh<56?32:38}px ${D}`,'#e8f1f7'));g.fillStyle='#1f3a55';g.fillRect(M,y,W-2*M,2)});
+  /* footer: brand + where to get the app */
+  rr(M,FOOT,W-2*M,220,32,'rgba(63,214,198,.10)');g.strokeStyle='rgba(63,214,198,.35)';g.lineWidth=2;g.beginPath();if(g.roundRect)g.roundRect(M,FOOT,W-2*M,220,32);else g.rect(M,FOOT,W-2*M,220);g.stroke();
+  const lh=92,lw=lh*600/192;if(logo)g.drawImage(logo,M+32,FOOT+(220-lh)/2,lw,lh);
+  const tx=logo?M+32+lw+30:M+40,room=W-M-28-tx;
+  T('Train with this app free',tx,FOOT+92,`500 30px ${D}`,'#8ea6ba');
+  let fs=46;g.font=`700 ${fs}px ${B}`;while(fs>26&&g.measureText(SITE).width>room){fs-=2;g.font=`700 ${fs}px ${B}`}
+  T(SITE,tx,FOOT+146,`700 ${fs}px ${B}`,'#3fd6c6');
+  T('Dry training only. Never hold your breath in water alone.',W/2,H-36,`500 24px ${D}`,'rgba(232,241,247,.45)','center');
+  return c}
+async function shareStory(id){const e=S.log.find(x=>x.id===id);if(!e)return;try{await document.fonts.ready}catch(_){}
+  const logo=await loadLogo();
+  const c=storyCanvas(e,logo);const blob=await new Promise(r=>c.toBlob(r,'image/png'));const name='brackish-'+(e.t==='sta'?'static':'table')+'-'+dateStr(e.at)+'.png';
+  track('sta_story_share',{kind:e.t});
+  try{const f=new File([blob],name,{type:'image/png'});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f]});return}}catch(err){if(err&&err.name==='AbortError')return}
+  const url=URL.createObjectURL(blob);modal(`<div class="row"><h3 class="sp" style="margin:0">Story image</h3><button class="sm icon ghost" aria-label="Close" data-act="m-close">✕</button></div><p class="sub">On a phone: press and hold the image, then tap <b>Share</b> → Instagram, or <b>Save to Photos</b> and add it as a story. On a computer: <a href="${url}" download="${esc(name)}">download it</a>.</p><img src="${url}" alt="Hold summary for your story" style="width:100%;max-height:70vh;object-fit:contain;border-radius:14px;margin-top:8px">`,false,true);$('#modal').classList.add('sumv')}
+function showSummary(e){modal(summaryHTML(e),false,true);$('#modal').classList.add('sumv')}
+function fmtWords(s){const m=Math.floor(s/60),x=s%60;return (m?m+(m>1?' minutes':' minute'):'')+(m&&x?' ':'')+(x?x+' seconds':'')}
+function tableSegs(t){
+  const segs=[];const n=t.rows.length;
+  const restCalls=d=>[d>=75?{t:d-60,say:'1 minute'}:null,d>=40?{t:d-30,say:'30 seconds'}:null,d>=15?{t:d-10,say:'10 seconds'}:null,{t:d-3,beep:700},{t:d-2,beep:700},{t:d-1,beep:700}].filter(c=>c&&c.t>0);
+  const holdCalls=d=>{const c=[];for(let x=60;x<d-2;x+=60)c.push({t:x,sfx:'min'});if(d>12)c.push({t:d-10,sfx:'ten'});return c};
+  if(t.prep)segs.push({label:'Breathe up',kind:'rest',dur:t.prep,say:'Breathe up. '+fmtWords(t.prep),calls:restCalls(t.prep),step:'Get ready',chip:'Prep'});
+  t.rows.forEach(([h,r],k)=>{
+    segs.push({label:'Hold',kind:'hold',dur:h,say:'Hold',calls:holdCalls(h),step:`Round ${k+1} of ${n}`,chip:`H${k+1} ${fmt(h)}`});
+    if(k<n-1&&r>0)segs.push({label:'Breathe',kind:'rest',dur:r,say:'Breathe. '+fmtWords(r),calls:restCalls(r),step:`Rest before round ${k+2}`,chip:`R ${fmt(r)}`});
+  });
+  return segs;
+}
+const tableTotal=t=>t.prep+sum(t.rows.map(r=>r[0]))+sum(t.rows.slice(0,-1).map(r=>r[1]));
+/* build tables from a personal best (common starting points, adjust to feel) */
+function fromPB(type,pb){
+  const r5=s=>Math.max(15,Math.round(s/5)*5);
+  if(type==='CO2'){const h=r5(pb*.5);return {prep:120,rows:[[h,105],[h,90],[h,75],[h,60],[h,45],[h,30],[h,15],[h,0]]}}
+  const top=r5(pb*.8),start=r5(pb*.45),n=8,step=Math.max(5,r5((top-start)/(n-1)));
+  return {prep:120,rows:Array.from({length:n},(_,k)=>[Math.min(top,start+k*step),120])};
+}
+
+function trainHome(){
+  const pb=S.pb||0;const staLog=S.log.filter(e=>e.t==='sta');const best=Math.max(0,...staLog.map(e=>e.dur));
+  return `<header class="top"><div><h1>Static apnea</h1><div class="sub">Dry, lying down, somewhere safe and comfortable.</div></div></header>
+  <div class="card"><div class="row"><div class="sp"><h2>Static hold</h2><div class="sub">Stopwatch with first-contraction tap and minute ticks.</div></div></div>
+  <div class="stats" style="margin:12px 0 0;grid-template-columns:repeat(2,minmax(0,1fr))"><div class="stat"><b>${pb?fmt(pb):'–'}</b><span>Your STA best <button class="sm ghost" data-act="pb-edit" style="min-height:28px;padding:0 8px;margin-left:4px">Edit</button></span></div><div class="stat"><b>${best?fmt(best):'–'}</b><span>Longest dry hold here</span></div></div>
+  <button class="go" data-act="sta-start" style="width:100%;margin-top:12px">Time a static hold</button></div>
+  ${S.tables.map(t=>{const maxH=Math.max(...t.rows.map(r=>r[0]));const last=S.log.find(e=>e.t==='table'&&e.tid===t.id);
+  return `<div class="card"><div class="row"><div class="sp"><h2>${esc(t.name)} <span class="pill ${t.type==='CO2'?'s':'c'}">${t.type==='CO2'?'fixed hold, shrinking rest':'fixed rest, growing hold'}</span></h2>
+  <div class="sub">${t.rows.length} rounds · ${fmt(tableTotal(t))} total · top hold ${fmt(maxH)}${pb?` (${Math.round(100*maxH/pb)}% of your best)`:''}</div>${last?`<div class="sub">Last done ${niceDate(last.at)}${last.feel?` · felt ${last.feel}/10`:''}</div>`:''}</div>
+  <button class="ghost sm" data-act="t-edit" data-id="${t.id}">Edit</button><button class="go" data-act="t-start" data-id="${t.id}">Start</button></div>
+  <div class="tl" aria-hidden="true">${(t.prep?[[0,t.prep]]:[]).concat(t.rows.flatMap((r,k)=>k<t.rows.length-1?[[1,r[0]],[0,r[1]]]:[[1,r[0]]])).map(([h,d])=>`<i style="flex:${d};background:${h?'var(--coral)':'#1d4a63'}"></i>`).join('')}</div></div>`}).join('')}
+  <button data-act="t-new" style="width:100%">+ New table</button>
+  <div class="note"><b>CO₂ table:</b> same hold every round, the breathing gap gets shorter. Builds tolerance to the urge to breathe. <b>O₂ table:</b> same breathing gap, the hold gets longer. Builds tolerance to low oxygen. The starting tables are a fairly strong level: tap <b>Edit → Fit to my best</b> to size them to your own static. Do one table a day at most, and stop any time you feel unwell.</div>
+  <div class="promo"><h3>Want to go further?</h3><p class="sub" style="margin:6px 0 0">Brackish Freediving runs freediving courses and pool training in Manila and depth trips to Mabini, Batangas. Every course includes safety and rescue.</p><a class="cta" href="/events.html" data-track="sta_cta_book">See courses &amp; dates</a></div>`;
+}
+VIEWS.tableEdit=()=>{const t=draft;return `<header class="top"><div><div class="sub">Edit table</div><h1>${esc(t.name)}</h1></div><button class="go" data-act="te-save">Save</button></header>
+<div class="card"><div class="row"><label class="f sp">Name<input id="te-name" value="${esc(t.name)}" data-act="te-f" data-f="name"></label><label class="f" style="width:100px">Type<select id="te-type" data-act="te-f" data-f="type"><option ${t.type==='CO2'?'selected':''}>CO2</option><option ${t.type==='O2'?'selected':''}>O2</option></select></label><label class="f" style="width:100px">Breathe-up<input id="te-prep" inputmode="numeric" value="${fmt(t.prep)}" data-act="te-f" data-f="prep"></label></div>
+<div class="row"><button class="sm" data-act="te-fit">Fit to my best${S.pb?' ('+fmt(S.pb)+')':''}</button><span class="sub sp">${t.type==='CO2'?'Holds at 50% of your best, breathing gaps 1:45 down to 0:15.':'Holds from 45% up to 80% of your best, 2:00 breathing between.'}</span></div></div>
+<div class="card"><div class="trow head"><span>#</span><span>Hold</span><span>Breathe after</span><span></span></div>
+${t.rows.map((r,i)=>`<div class="trow"><span class="sub">${i+1}</span><input id="te-h${i}" inputmode="numeric" aria-label="Hold ${i+1}" value="${fmt(r[0])}" data-act="te-r" data-i="${i}" data-k="0"><input id="te-r${i}" inputmode="numeric" aria-label="Breathe after hold ${i+1}" value="${i<t.rows.length-1?fmt(r[1]):'—'}" ${i<t.rows.length-1?'':'disabled'} data-act="te-r" data-i="${i}" data-k="1"><button class="sm icon ghost danger" aria-label="Remove round ${i+1}" data-act="te-del" data-i="${i}">✕</button></div>`).join('')}
+<div class="row" style="margin-top:12px"><button class="sm" data-act="te-add">+ Round</button><span class="sp"></span><button class="sm" data-act="te-all" data-d="-15">Holds −15s</button><button class="sm" data-act="te-all" data-d="15">Holds +15s</button></div>
+<div class="row" style="margin-top:8px"><span class="sp"></span><button class="sm" data-act="te-rest" data-d="-15">Breathing −15s</button><button class="sm" data-act="te-rest" data-d="15">Breathing +15s</button></div></div>
+<div class="note">Times as m:ss (for example 2:45). The breathe-up is the relaxed breathing before the first hold.</div>
+<div class="row" style="margin:16px 0 40px"><button class="ghost" data-act="back">Cancel</button><span class="sp"></span>${S.tables.some(x=>x.id===t.id)?'<button class="ghost danger" data-act="te-remove">Delete table</button>':''}</div>`};
+
+/* static stopwatch */
+let sta=null;
+function staStart(){
+  unlockAudio();keepAwake();track('sta_hold_start');
+  sta={start:performance.now(),at:new Date().toISOString(),con:null,calls:{}};
+  modal(`<div style="text-align:center;display:flex;flex-direction:column;height:100%"><div style="flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center"><div class="sub">Static hold · dry</div><div class="num" id="sta-clock" style="font-size:clamp(96px,32vw,170px);font-weight:700;color:var(--coral);line-height:1">0:00</div><div class="pill c" id="sta-con" style="font-size:16px;padding:8px 16px;margin-top:10px">Double-tap anywhere at your first contraction</div></div>
+  <div class="row"><button class="go sp" data-act="sta-stop" style="min-height:64px">Breathe / stop</button></div>
+  <div class="row" style="margin-top:8px"><button class="ghost sm sp" data-act="sta-voice">${S.set.staCalls===false?'Minute ticks off':'Minute ticks on'}</button></div><div class="awake" id="awake"></div></div>`,true,true);
+  paintAwake();speak('Hold');
+  sta.t=setInterval(()=>{if(!sta)return;const s=(performance.now()-sta.start)/1000;$('#sta-clock').textContent=fmt(Math.floor(s));const m=Math.floor(s/60);if(m>0&&!sta.calls[m]&&S.set.staCalls!==false){sta.calls[m]=1;sfx('min')}},200);
+}
+function staStop(){
+  if(!sta)return;clearInterval(sta.t);const dur=Math.floor((performance.now()-sta.start)/1000);const x=sta;sta=null;releaseAwake();speak('Breathe');
+  const pb=S.pb||0;const isPB=dur>pb;
+  const entry={id:uid(),t:'sta',at:x.at,dur,firstCon:x.con};
+  modal(`<h2>${fmt(dur)}</h2><p class="sub">${x.con!=null?'First contraction at '+fmt(x.con)+'. ':''}${pb?(isPB?'That beats your best of '+fmt(pb)+'.':'Your best stays '+fmt(pb)+'.'):''}</p>
+  ${isPB&&dur>=10?`<label class="row" style="margin-bottom:12px"><input type="checkbox" id="sta-pb" checked style="width:24px;min-height:24px"> ${pb?'Update my STA best':'Save as my STA best'}</label>`:''}
+  <div class="row"><button class="ghost" data-act="m-close">Don’t save</button><span class="sp"></span><button class="go" data-act="sta-save">Save</button></div>`);
+  window.__sta=entry;
+}
+
+function historyHome(){
+  const L=S.log;const wk=Date.now()-7*864e5;const w=L.filter(e=>new Date(e.at).getTime()>wk);
+  return `<header class="top"><div><h1>History</h1><div class="sub">Saved on this phone only. Back it up in Settings.</div></div></header>
+  <div class="stats"><div class="stat"><b>${w.length}</b><span>sessions this week</span></div><div class="stat"><b>${fmt(sum(w.map(e=>e.t==='sta'?e.dur:sum((e.rounds||[]).map(r=>r.hold)))))}</b><span>held this week</span></div><div class="stat"><b>${L.length}</b><span>sessions in total</span></div></div>
+  <div class="card">${L.length?L.slice(0,histN).map(e=>`<div class="item"><span class="pill ${e.t==='sta'?'c':'s'}">${e.t==='sta'?'Hold':'Table'}</span><div class="sp"><b>${e.t==='sta'?'Static hold '+fmt(e.dur):esc(e.name)}</b><div class="sub">${niceDate(e.at)} ${niceTime(e.at)}${e.t==='table'?` · ${e.complete?'complete':'stopped at '+fmt(e.done)}${e.feel?` · felt ${e.feel}/10`:''}`:''}${e.t==='sta'&&e.firstCon!=null?` · first contraction ${fmt(e.firstCon)}`:''}</div>${e.note?`<div class="note" style="margin-top:2px">${esc(e.note)}</div>`:''}</div><button class="sm ghost" data-act="sum-open" data-id="${e.id}">Summary</button><button class="sm icon ghost danger" aria-label="Delete" data-act="run-del" data-id="${e.id}">✕</button></div>`).join('')+(L.length>histN?`<button class="ghost" data-act="hist-more" style="width:100%;margin-top:8px">Show more</button>`:''):'<div class="sub">Nothing yet. Time a static hold or run a table and it shows up here, with a summary you can share to your story.</div>'}</div>`;
+}
+let histN=30;
+function settingsHome(){
+  return `<header class="top"><div><h1>Settings</h1></div></header>
+  <div class="card"><h3>Sound and voice</h3>
+  <label class="row" style="margin:10px 0"><input type="checkbox" ${S.set.voice?'checked':''} data-act="set-f" data-f="voice" style="width:24px;min-height:24px"> Speak prompts (Hold, Breathe, time left)</label>
+  <label class="row" style="margin:10px 0"><input type="checkbox" ${S.set.beep?'checked':''} data-act="set-f" data-f="beep" style="width:24px;min-height:24px"> Beep on each change</label>
+  <label class="f">Voice<select data-act="set-f" data-f="voiceName"><option value="">Default</option>${voices.map(v=>`<option ${v.name===S.set.voiceName?'selected':''} value="${esc(v.name)}">${esc(v.name)} (${esc(v.lang)})</option>`).join('')}</select></label>
+  <label class="f">Speed <span id="rate-v">${S.set.rate}</span>×<input type="range" min="0.7" max="1.4" step="0.05" value="${S.set.rate}" data-act="set-f" data-f="rate"></label>
+  <button data-act="voice-test" style="width:100%">Test voice</button>
+  <div class="note">On iPhone, turn off silent mode (the switch on the side) to hear the beeps.</div></div>
+  <div class="card"><h3>Your data</h3><div class="sub">${saveFail?'This browser is not letting the app save. Private browsing can do this.':'Everything is saved on this phone, in this browser. Nothing is sent anywhere, and there is no account.'}</div>
+  <div class="row" style="margin-top:10px"><button class="sp" data-act="bk-file">Save backup file</button><button class="sp" data-act="bk-copy">Copy backup</button></div>
+  <button data-act="bk-import" style="width:100%;margin-top:8px">Restore from backup</button>
+  <div class="note">Clearing Safari's website data, or switching phones, removes your history. Save a backup file (to Files or iCloud Drive) now and then, and restore it on your new phone.</div></div>
+  <div class="card"><h3>Safety</h3><p class="sub" style="margin:6px 0 0">This app is for <b>dry</b> static training only: lying down on a bed, mat or sofa. Never practise breath-holds in or near water without a trained buddy watching you. Holding your breath can make you black out without warning. Stop if you feel unwell, and ask a doctor first if you have any heart, lung or blood pressure condition.</p></div>
+  <div class="card"><h3>Add it to your home screen</h3><p class="sub" style="margin:6px 0 0">In Safari, tap <b>Share</b> → <b>Add to Home Screen</b>. It opens like an app.</p></div>
+  <p class="sub" style="text-align:center;margin:18px 0 8px">Made by <a href="/">Brackish Freediving</a> · <a href="https://www.instagram.com/brackishfreediving/" rel="noopener">@brackishfreediving</a></p>
+  <button class="ghost danger" data-act="reset-tpl" style="width:100%;margin-bottom:24px">Restore the starting tables</button>`;
+}
+
+/* ---------- modal ---------- */
+function modal(html,locked,full){const m=$('#modal');m.innerHTML=`<div class="card" role="dialog" aria-modal="true">${html}</div>`;m.classList.remove('hide');m.classList.toggle('full',!!full);m.dataset.locked=locked?'1':''}
+function closeModal(){const m=$('#modal');m.className='tap hide';m.innerHTML='';if(!S.ok)safetyGate()}
+function safetyGate(){modal(`<h2>Before you start</h2><div class="warn" style="margin:12px 0">Training Lab STA is for <b>dry static training only</b>: lying down, on land.<br><br><b>Never do breath-holds in or near water alone.</b> A breath-hold can end in a blackout with no warning.</div><p class="sub">Your sessions are saved on this phone. No sign-up, nothing leaves your device.</p><button class="go" data-act="safety-ok" style="width:100%;margin-top:8px">I understand, dry training only</button>`,true)}
+
+/* ---------- events ---------- */
+function flash(el){el.classList.remove('flash');void el.offsetWidth;el.classList.add('flash')}
+function download(name,text){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'application/json'}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500)}
+function restore(txt){const x=JSON.parse(txt);if(!x||!Array.isArray(x.log)||!Array.isArray(x.tables))throw 0;const d=DEF();S=Object.assign(d,x,{set:Object.assign(d.set,x.set||{}),ok:true});save();closeModal();render()}
+document.addEventListener('click',e=>{
+  const dbl=()=>{const n=performance.now(),ok=n-(window.__lt||0)<450;window.__lt=ok?0:n;return ok};
+  if(run&&e.target.closest('#runner')&&!e.target.closest('.ctl')){const s=run.segs[run.i];if(s&&s.kind==='hold'){if(!dbl())return;if(run.contractions.some(c=>c.seg===run.i))return;run.contractions.push({seg:run.i,t:Math.round(segElapsed())});sfx('con');flash($('#runner'));paintRun()}return}
+  if(sta&&e.target.closest('#modal')&&!e.target.closest('[data-act=sta-stop],[data-act=sta-voice]')){if(!dbl())return;if(sta.con!=null)return;const t=Math.floor((performance.now()-sta.start)/1000);sta.con=t;$('#sta-con').textContent=`First contraction at ${fmt(t)} ✓`;sfx('con');flash($('#modal .card'));return}
+  const tb=e.target.closest('[data-tab]');if(tb){go(tb.dataset.tab);return}
+  const b=e.target.closest('[data-act]');if(!b)return;const A=b.dataset.act,id=b.dataset.id,i=+b.dataset.i;
+  if(b.tagName==='INPUT'||b.tagName==='SELECT')return;
+  switch(A){
+    case 'back':view=null;draft=null;render();scrollTo(0,0);break;
+    case 'm-close':closeModal();break;
+    case 'safety-ok':S.ok=true;save();closeModal();break;
+    case 'pb-edit':modal(`<h3>Your STA best</h3><p class="sub">Your longest static breath-hold, as m:ss. Used to size the tables and show each hold as a % of your best.</p><input id="pb-in" inputmode="numeric" placeholder="e.g. 3:30" value="${S.pb?fmt(S.pb):''}"><div class="row" style="margin-top:12px"><button class="ghost" data-act="m-close">Cancel</button><span class="sp"></span><button class="go" data-act="pb-ok">Save</button></div>`);setTimeout(()=>{const x=$('#pb-in');x&&x.focus()},50);break;
+    case 'pb-ok':S.pb=parseT($('#pb-in').value);save();closeModal();render();break;
+    case 't-edit':draft=clone(S.tables.find(t=>t.id===id));view={name:'tableEdit'};render();scrollTo(0,0);break;
+    case 't-new':draft={id:uid(),name:'My table',type:'CO2',prep:120,rows:[[90,90],[90,75],[90,60],[90,45]]};view={name:'tableEdit'};render();scrollTo(0,0);break;
+    case 'te-add':{const l=draft.rows[draft.rows.length-1]||[90,90];if(draft.rows.length&&!draft.rows[draft.rows.length-1][1])draft.rows[draft.rows.length-1][1]=draft.type==='O2'?120:15;draft.rows.push(draft.type==='O2'?[l[0]+15,l[1]||120]:[l[0],0]);render();break}
+    case 'te-del':if(draft.rows.length>1){draft.rows.splice(i,1)}render();break;
+    case 'te-all':draft.rows.forEach(r=>r[0]=Math.max(15,r[0]+(+b.dataset.d)));render();break;
+    case 'te-rest':draft.rows.forEach((r,k)=>{if(k<draft.rows.length-1)r[1]=Math.max(0,r[1]+(+b.dataset.d))});draft.prep=Math.max(0,draft.prep+(+b.dataset.d));render();break;
+    case 'te-fit':if(!S.pb){modal(`<h3>Add your STA best first</h3><p class="sub">Time a static hold, or type your best on the Train page, then come back to fit the table.</p><button class="go" data-act="m-close" style="width:100%">OK</button>`);break}Object.assign(draft,fromPB(draft.type,S.pb));render();break;
+    case 'te-save':{draft.name=draft.name.trim()||'My table';const k=S.tables.findIndex(t=>t.id===draft.id);if(k>=0)S.tables[k]=draft;else S.tables.push(draft);save();view=null;draft=null;render();break}
+    case 'te-remove':S.tables=S.tables.filter(t=>t.id!==draft.id);save();view=null;draft=null;render();break;
+    case 't-start':{const t=S.tables.find(t=>t.id===id);if(!t)break;track('sta_table_start',{type:t.type});startRun({title:t.name,segs:tableSegs(t),endSay:'Table complete. Breathe. Recover.',
+      onEnd:({complete,done,r})=>{const entry={id:uid(),t:'table',tid:t.id,name:t.name,at:r.startedAt,dur:done,done,complete,rounds:tableRounds(r,complete,done)};window.__tbl=entry;
+        if(!entry.rounds.length){render();return}
+        modal(`<h2>${complete?'Table complete':'Stopped at '+fmt(done)}</h2><p class="sub">${esc(t.name)}</p><label class="f">How did it feel? <span id="feel-v">6</span>/10<input type="range" id="feel" min="1" max="10" value="6" data-act="feel"></label><label class="f">Notes<input id="tbl-note" placeholder="How the holds felt, contractions…"></label><div class="row"><button class="ghost" data-act="m-close">Don’t save</button><span class="sp"></span><button class="go" data-act="tbl-save">Save</button></div>`)}});break}
+    case 'tbl-save':{const en=window.__tbl;en.feel=+$('#feel').value;const nt=$('#tbl-note').value.trim();if(nt)en.note=nt;S.log.unshift(en);save();render();showSummary(en);break}
+    case 'sta-start':staStart();break;
+    case 'sta-voice':S.set.staCalls=S.set.staCalls===false;save();b.textContent=S.set.staCalls===false?'Minute ticks off':'Minute ticks on';break;
+    case 'sta-stop':staStop();break;
+    case 'sta-save':{const en=window.__sta;S.log.unshift(en);const pb=$('#sta-pb');if(pb&&pb.checked)S.pb=en.dur;save();render();showSummary(en);break}
+    case 'sum-share':shareStory(id);break;
+    case 'sum-open':{const en=S.log.find(x=>x.id===id);if(en)showSummary(en);break}
+    case 'run-del':{const en=S.log.find(x=>x.id===id);if(!en)break;modal(`<h3>Delete this session?</h3><p class="sub">${esc(en.t==='sta'?'Static hold '+fmt(en.dur):en.name)} · ${niceDate(en.at)} ${niceTime(en.at)}</p><div class="row"><button class="ghost sp" data-act="m-close">Keep</button><button class="hot sp" data-act="run-del2" data-id="${esc(id)}">Delete</button></div>`);break}
+    case 'run-del2':S.log=S.log.filter(x=>x.id!==id);save();closeModal();render();break;
+    case 'hist-more':histN+=30;render();break;
+    case 'voice-test':unlockAudio();beep();speak('Breathe up. 1 minute 25 seconds');break;
+    case 'r-pause':togglePause();break;
+    case 'r-back':jump(-1);break;
+    case 'r-skip':jump(1);break;
+    case 'r-stop':finishRun(false);break;
+    case 'bk-file':download('training-lab-sta-backup-'+dateStr(new Date())+'.json',JSON.stringify(S));track('sta_backup',{method:'file'});break;
+    case 'bk-copy':{const txt=JSON.stringify(S);(navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject()).then(()=>{b.textContent='Copied'},()=>modal(`<h3>Copy this text</h3><textarea readonly>${esc(txt)}</textarea><button data-act="m-close" style="width:100%;margin-top:10px">Done</button>`));track('sta_backup',{method:'copy'});break}
+    case 'bk-import':modal(`<h3>Restore from backup</h3><p class="sub">Choose a backup file, or paste backup text. It replaces what is on this phone.</p><label class="f">Backup file<input type="file" id="bk-file" accept=".json,application/json,text/plain"></label><label class="f">Or paste backup text<textarea id="bk-in"></textarea></label><p class="sub hide" id="bk-err" style="color:var(--red)">That doesn't look like a Training Lab STA backup.</p><div class="row" style="margin-top:10px"><button class="ghost" data-act="m-close">Cancel</button><span class="sp"></span><button class="go" data-act="bk-do">Restore</button></div>`);break;
+    case 'bk-do':{const f=$('#bk-file').files[0];const fail=()=>$('#bk-err').classList.remove('hide');if(f){f.text().then(t=>{try{restore(t)}catch(err){fail()}},fail)}else{try{restore($('#bk-in').value)}catch(err){fail()}}break}
+    case 'reset-tpl':modal(`<h3>Restore the starting tables?</h3><p class="sub">Puts back the original CO₂ and O₂ tables. Your history and best stay.</p><div class="row"><button class="ghost sp" data-act="m-close">Cancel</button><button class="hot sp" data-act="reset2">Restore</button></div>`);break;
+    case 'reset2':S.tables=TABLES();save();closeModal();render();break;
+  }
+});
+document.addEventListener('input',e=>{
+  const b=e.target.closest('[data-act]');if(!b)return;const A=b.dataset.act,f=b.dataset.f,i=+b.dataset.i,v=b.type==='checkbox'?b.checked:b.value;
+  switch(A){
+    case 'te-f':draft[f]=f==='prep'?parseT(v):v;break;
+    case 'te-r':draft.rows[i][+b.dataset.k]=parseT(v);break;
+    case 'feel':$('#feel-v').textContent=v;break;
+    case 'set-f':S.set[f]=f==='rate'?+v:v;if(f==='rate')$('#rate-v').textContent=v;save();break;
+  }
+});
+document.addEventListener('change',e=>{if(e.target.id==='te-type'&&view)render()});
+$('#modal').addEventListener('click',e=>{if(e.target.id==='modal'&&!$('#modal').dataset.locked)closeModal()});
+addEventListener('hashchange',()=>{const t=location.hash.slice(1);if(['train','history','settings'].includes(t)&&t!==tab)go(t)});
+render();
+if(!S.ok)safetyGate();
+}
+</script>
+</body>
+</html>
