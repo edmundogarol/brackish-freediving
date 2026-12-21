@@ -21,7 +21,12 @@
 .tintro h1{font-size:clamp(42px,6vw,72px);text-transform:uppercase;margin-top:10px}
 .tintro p{max-width:560px;opacity:.88;font-size:18px;margin:16px 0 0}
 .tcat{padding:clamp(40px,6vw,64px) 0 0}
-.tcat:last-of-type{padding-bottom:clamp(56px,8vw,96px)}
+.tcats{max-width:var(--max);margin:0 auto;padding:0 22px clamp(56px,8vw,96px);display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:0 28px;align-items:stretch}
+.tcats .tcat{display:flex;flex-direction:column}
+.tcats .tcat>.wrap{padding:0;max-width:none;width:100%;display:flex;flex-direction:column;flex:1}
+.tcats .ch{flex-direction:column;align-items:flex-start;gap:4px}
+.tcats .tcard .art{height:200px;display:flex;align-items:center}.tcats .tcard .art svg{width:100%;height:100%}
+.tcats .tgrid{flex:1;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
 .tcat .ch{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin-bottom:18px}
 .tcat .ch h2{font-size:clamp(28px,3.6vw,38px);text-transform:uppercase}
 .tcat .ch p{margin:0;color:var(--muted)}
@@ -67,6 +72,7 @@
   </div>
 </section>
 
+<div class="tcats">
 <section class="tcat" id="breath-hold">
   <div class="wrap">
     <div class="ch"><h2>Breath-hold training</h2><p>Dry static apnea, on land.</p></div>
@@ -130,6 +136,7 @@
     </div>
   </div>
 </section>
+</div>
 </main>
 
 <footer>
