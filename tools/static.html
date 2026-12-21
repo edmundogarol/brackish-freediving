@@ -381,9 +381,18 @@ function fromPB(type,pb){
   return {prep:120,rows:Array.from({length:n},(_,k)=>[Math.min(top,start+k*step),120])};
 }
 
+const isIOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const standalone=navigator.standalone===true||(window.matchMedia&&matchMedia('(display-mode: standalone)').matches);
+function hsTip(){if(!isIOS||standalone||S.hsHide)return '';
+  return `<div class="card" style="border-color:#1d5654;background:#0c2a2e"><div class="row" style="align-items:start"><div class="sp"><h3>📲 Add to Home Screen to keep your history</h3>
+  <p class="sub" style="margin:6px 0 0">Safari can clear a website's saved data if you don't open it for about a week. Installed on your Home Screen, your sessions are kept.</p>
+  <ol class="sub" style="margin:8px 0 0;padding-left:20px"><li>Tap <b>Share</b> (the square with the arrow) in Safari</li><li>Tap <b>Add to Home Screen</b>, then <b>Add</b></li><li>From then on, open Training Lab STA from the icon</li></ol>
+  ${S.log.length?'<p class="note">The Home Screen app starts with an empty history. To bring what you have here: Settings → <b>Save backup file</b> now, then <b>Restore from backup</b> inside the Home Screen app.</p>':''}</div>
+  <button class="sm icon ghost" aria-label="Hide this tip" data-act="hs-hide">✕</button></div></div>`}
 function trainHome(){
   const pb=S.pb||0;const staLog=S.log.filter(e=>e.t==='sta');const best=Math.max(0,...staLog.map(e=>e.dur));
   return `<header class="top"><div><h1>Static apnea</h1><div class="sub">Dry, lying down, somewhere safe and comfortable.</div></div></header>
+  ${hsTip()}
   <div class="card"><div class="row"><div class="sp"><h2>Static hold</h2><div class="sub">Stopwatch with first-contraction tap and minute ticks.</div></div></div>
   <div class="stats" style="margin:12px 0 0;grid-template-columns:repeat(2,minmax(0,1fr))"><div class="stat"><b>${pb?fmt(pb):'–'}</b><span>Your STA best <button class="sm ghost" data-act="pb-edit" style="min-height:28px;padding:0 8px;margin-left:4px">Edit</button></span></div><div class="stat"><b>${best?fmt(best):'–'}</b><span>Longest dry hold here</span></div></div>
   <button class="go" data-act="sta-start" style="width:100%;margin-top:12px">Time a static hold</button></div>
@@ -446,9 +455,9 @@ function settingsHome(){
   <div class="card"><h3>Your data</h3><div class="sub">${saveFail?'This browser is not letting the app save. Private browsing can do this.':'Everything is saved on this phone, in this browser. Nothing is sent anywhere, and there is no account.'}</div>
   <div class="row" style="margin-top:10px"><button class="sp" data-act="bk-file">Save backup file</button><button class="sp" data-act="bk-copy">Copy backup</button></div>
   <button data-act="bk-import" style="width:100%;margin-top:8px">Restore from backup</button>
-  <div class="note">Clearing Safari's website data, or switching phones, removes your history. Save a backup file (to Files or iCloud Drive) now and then, and restore it on your new phone.</div></div>
+  <div class="note">Clearing Safari's website data, a week without opening the site in Safari (iPhone), or switching phones can remove your history. Save a backup file (to Files or iCloud Drive) now and then, and restore it on your new phone.</div></div>
   <div class="card"><h3>Safety</h3><p class="sub" style="margin:6px 0 0">This app is for <b>dry</b> static training only: lying down on a bed, mat or sofa. Never practise breath-holds in or near water without a trained buddy watching you. Holding your breath can make you black out without warning. Stop if you feel unwell, and ask a doctor first if you have any heart, lung or blood pressure condition.</p></div>
-  <div class="card"><h3>Add it to your home screen</h3><p class="sub" style="margin:6px 0 0">In Safari, tap <b>Share</b> → <b>Add to Home Screen</b>. It opens like an app.</p></div>
+  <div class="card"><h3>Add it to your Home Screen</h3><p class="sub" style="margin:6px 0 0">${standalone?'You are using the Home Screen app, so your history is kept. Still save a backup file now and then.':'In Safari, tap <b>Share</b> → <b>Add to Home Screen</b>. It opens like an app, and on iPhone it stops Safari clearing your history after a week without a visit. The Home Screen app has its own storage, so move your history over with a backup file.'}</p></div>
   <p class="sub" style="text-align:center;margin:18px 0 8px">Made by <a href="/">Brackish Freediving</a> · <a href="https://www.instagram.com/brackishfreediving/" rel="noopener">@brackishfreediving</a></p>
   <button class="ghost danger" data-act="reset-tpl" style="width:100%;margin-bottom:24px">Restore the starting tables</button>`;
 }
@@ -497,6 +506,7 @@ document.addEventListener('click',e=>{
     case 'sum-open':{const en=S.log.find(x=>x.id===id);if(en)showSummary(en);break}
     case 'run-del':{const en=S.log.find(x=>x.id===id);if(!en)break;modal(`<h3>Delete this session?</h3><p class="sub">${esc(en.t==='sta'?'Static hold '+fmt(en.dur):en.name)} · ${niceDate(en.at)} ${niceTime(en.at)}</p><div class="row"><button class="ghost sp" data-act="m-close">Keep</button><button class="hot sp" data-act="run-del2" data-id="${esc(id)}">Delete</button></div>`);break}
     case 'run-del2':S.log=S.log.filter(x=>x.id!==id);save();closeModal();render();break;
+    case 'hs-hide':S.hsHide=true;save();render();break;
     case 'hist-more':histN+=30;render();break;
     case 'voice-test':unlockAudio();beep();speak('Breathe up. 1 minute 25 seconds');break;
     case 'r-pause':togglePause();break;
