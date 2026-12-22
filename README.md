@@ -21,4 +21,4 @@ To add a post: copy the template, fill the placeholders (publish date as "11 Dec
 
 Related articles: `assets/journal.js` fills the section at the end of every post from the cards in `journal/index.html`. It picks up to 3 posts that share the most `data-tags` (newest first on a tie), or the newest posts if none match. Give each new card 2 to 5 tags, reusing existing ones; older posts need no edits.
 
-Tags and search: the same `data-tags` make the filter buttons on the Journal page and the tag links at the end of each post (`/journal/?tag=goggles`). The search bar looks at titles, summaries, tags and the full text of every post. Nothing to update by hand.
+Tags: the same `data-tags` make the filter buttons on the Journal page and the tag links at the end of each post (`/journal/?tag=goggles`). Nothing to update by hand.

@@ -1,6 +1,6 @@
-/* Journal: tags and search on the list page, tags and related articles on each post.
+/* Journal: tag filters on the list page, tags and related articles on each post.
    The cards in /journal/index.html are the only list, and each card's data-tags is the only place tags are set.
-   Adding a card there is enough for the filters, the search and older posts to pick up the new one. */
+   Adding a card there is enough for the filters and older posts to pick up the new one. */
 (function(){
   function slug(path){ return path.split(/[?#]/)[0].replace(/\/$/,'').split('/').pop().replace(/\.html$/,''); }
   function tags(card){ return (card.getAttribute('data-tags')||'').toLowerCase().split(',').map(function(t){ return t.trim(); }).filter(Boolean); }
@@ -9,65 +9,37 @@
   function send(name,params){ if(window.track) track(name,params); }
   function getDoc(url){ return fetch(url).then(function(r){ if(!r.ok) throw new Error(r.status); return r.text(); }).then(function(h){ return new DOMParser().parseFromString(h,'text/html'); }); }
 
-  var finder=document.querySelector('[data-finder]'), box=document.querySelector('[data-related]');
-  if(finder) listPage(); else if(box) postPage();
+  var bar=document.querySelector('[data-tagbar]'), box=document.querySelector('[data-related]');
+  if(bar) listPage(); else if(box) postPage();
 
   function listPage(){
-    var MAX_TAGS=10;
-    var input=finder.querySelector('input'), row=finder.querySelector('.tags'), count=finder.querySelector('.count');
-    var none=document.querySelector('.noposts'), current='', loaded=false, timer;
-    // lower case, accents and curly quotes removed, so "las pinas" finds "Las Piñas"
-    function plain(s){ return s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[\u2018\u2019]/g,"'").replace(/\s+/g,' '); }
+    var MAX_TAGS=10, current='';
     var posts=cardsIn(document).map(function(c){
-      var t=tags(c), p={card:c,tags:t,text:plain(c.textContent+' '+t.join(' '))};
+      var t=tags(c);
       if(t.length){ var line=el('span','ptags'); t.forEach(function(x){ line.appendChild(el('span','','#'+x)); }); c.querySelector('.bd').insertBefore(line,c.querySelector('.more')); }
-      return p;
+      return {card:c,tags:t};
     });
 
     // tag buttons, most used first
     var uses={}; posts.forEach(function(p){ p.tags.forEach(function(t){ uses[t]=(uses[t]||0)+1; }); });
-    var names=Object.keys(uses).sort(function(a,b){ return uses[b]-uses[a]||(a<b?-1:1); });
+    var names=Object.keys(uses).sort(function(a,b){ return uses[b]-uses[a]||(a<b?-1:1); }); if(!names.length) return;
     var wanted=(new URLSearchParams(location.search).get('tag')||'').toLowerCase();
     if(uses[wanted]) current=wanted;
     var buttons=[''].concat(names).map(function(t,i){
       var b=el('button','tag',t||'All'); b.type='button'; b.hidden=i>MAX_TAGS&&t!==current;
       b.addEventListener('click',function(){ current=(t===current)?'':t; if(current) send('journal_tag',{tag:current}); show(); });
-      row.appendChild(b); return {tag:t,b:b};
+      bar.appendChild(b); return {tag:t,b:b};
     });
     if(buttons.some(function(x){ return x.b.hidden; })){
       var more=el('button','tag more-tags','More tags'); more.type='button';
       more.addEventListener('click',function(){ buttons.forEach(function(x){ x.b.hidden=false; }); more.remove(); });
-      row.appendChild(more);
+      bar.appendChild(more);
     }
-
     function show(){
-      var words=plain(input.value).split(' ').filter(Boolean), n=0;
-      posts.forEach(function(p){
-        var ok=(!current||p.tags.indexOf(current)>-1)&&words.every(function(w){ return p.text.indexOf(w)>-1; });
-        p.card.hidden=!ok; if(ok) n++;
-      });
+      posts.forEach(function(p){ p.card.hidden=!!current&&p.tags.indexOf(current)<0; });
       buttons.forEach(function(x){ x.b.setAttribute('aria-pressed',String(x.tag===current)); });
-      count.textContent=(words.length||current)?n+(n===1?' article':' articles'):'';
-      none.hidden=n>0;
-      return n;
     }
-    // full article text is only fetched once someone goes to search
-    function loadText(){
-      if(loaded) return; loaded=true;
-      posts.forEach(function(p){
-        getDoc(p.card.getAttribute('href')).then(function(d){ var b=d.querySelector('.article .body'); if(b){ p.text+=' '+plain(b.textContent); show(); } }).catch(function(){});
-      });
-    }
-    input.addEventListener('focus',loadText);
-    input.addEventListener('input',function(){
-      loadText(); show(); clearTimeout(timer);
-      // only the number of results is sent, never what was typed
-      timer=setTimeout(function(){ if(input.value.trim()) send('journal_search',{results:show()}); },1500);
-    });
-    finder.addEventListener('submit',function(e){ e.preventDefault(); input.blur(); });
-    none.querySelector('button').addEventListener('click',function(){ input.value=''; current=''; show(); });
-    finder.hidden=false; show();
-    if(input.value) loadText(); // browser restored an earlier search
+    bar.hidden=false; show();
   }
 
   function postPage(){
