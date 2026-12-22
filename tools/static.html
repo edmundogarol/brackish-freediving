@@ -367,11 +367,8 @@ function showSummary(e){modal(summaryHTML(e),false,true);$('#modal').classList.a
 function fmtWords(s){const m=Math.floor(s/60),x=s%60;return (m?m+(m>1?' minutes':' minute'):'')+(m&&x?' ':'')+(x?x+' seconds':'')}
 function tableSegs(t){
   const segs=[];const n=t.rows.length;
-  const restCalls=d=>{const left=[d>=40?{t:d-30,say:'30 seconds'}:null,d>=15?{t:d-10,say:'10 seconds'}:null,{t:d-3,beep:700},{t:d-2,beep:700},{t:d-1,beep:700}].filter(c=>c&&c.t>0);
-    /* minute alerts follow time elapsed (1:00, 2:00...), skipped if they would clash with a "seconds left" cue */
-    const mins=[];for(let x=60;x<d-3;x+=60)if(!left.some(c=>c.say&&Math.abs(c.t-x)<8))mins.push({t:x,say:x/60===1?'1 minute':x/60+' minutes'});
-    return mins.concat(left).sort((a,b)=>a.t-b.t)};
-  const holdCalls=d=>{const c=[];for(let x=60;x<d-2;x+=60)c.push({t:x,sfx:'min'});if(d>12)c.push({t:d-10,sfx:'ten'});return c};
+  const restCalls=d=>[d>=75?{t:d-60,say:'1 minute'}:null,d>=40?{t:d-30,say:'30 seconds'}:null,d>=15?{t:d-10,say:'10 seconds'}:null,{t:d-3,beep:700},{t:d-2,beep:700},{t:d-1,beep:700}].filter(c=>c&&c.t>0);
+  const holdCalls=d=>{const c=[];/* minute tick when the countdown shows a whole minute left (1:00, 2:00...) */for(let x=60;x<d-2;x+=60)c.push({t:d-x,sfx:'min'});c.sort((a,b)=>a.t-b.t);if(d>12)c.push({t:d-10,sfx:'ten'});return c};
   if(t.prep)segs.push({label:'Breathe up',kind:'rest',dur:t.prep,say:'Breathe up. '+fmtWords(t.prep),calls:restCalls(t.prep),step:'Get ready',chip:'Prep'});
   t.rows.forEach(([h,r],k)=>{
     segs.push({label:'Hold',kind:'hold',dur:h,say:'Hold',calls:holdCalls(h),step:`Round ${k+1} of ${n}`,chip:`H${k+1} ${fmt(h)}`});
