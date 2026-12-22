@@ -46,3 +46,9 @@
 .endcta p{margin:4px 0 0;opacity:.8;font-size:15px}
 .post .cat time{color:var(--muted);letter-spacing:.08em}
 .body .pair{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:1.8em 0}.body .pair figure{margin:0}
+/* portrait story screenshots, and numbered step photos */
+.body .pair{align-items:start}
+.body figure.story{max-width:420px;margin-left:auto;margin-right:auto}
+.body .steps{display:grid;grid-template-columns:1fr 1fr;gap:18px 12px;margin:1.4em 0}.body .steps figure{margin:0}.body .steps .wide{grid-column:1/-1}
+.body .steps figcaption{line-height:1.45}.body .steps figcaption b{color:var(--ink)}
+@media(max-width:560px){.body .pair.stories{grid-template-columns:1fr;gap:22px}} /* keep story text readable on phones */
