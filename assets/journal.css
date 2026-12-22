@@ -76,3 +76,4 @@
 .post-tags{margin-top:32px}
 .tagbar{padding-top:32px}
 .tagbar:not([hidden])+.posts{padding-top:28px}
+.body blockquote small{display:block;margin-top:8px;font:400 16px/1.5 var(--body,"DM Sans",sans-serif);color:var(--muted)}
