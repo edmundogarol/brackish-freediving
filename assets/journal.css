@@ -64,3 +64,25 @@
 .rel .cat time{color:var(--muted);letter-spacing:.08em}
 .rel h3{font-size:24px;line-height:1.08}
 @media(max-width:560px){.rel>img{width:112px}.rel>div{padding:14px 16px}.rel h3{font-size:20px}}
+/* search and tags (filled by journal.js) */
+.post[hidden],.tag[hidden]{display:none}
+.finder{padding-top:32px}
+.finder .field{position:relative;max-width:520px}
+.finder .field svg{position:absolute;left:16px;top:50%;margin-top:-10px;color:var(--muted);pointer-events:none}
+.finder input{width:100%;box-sizing:border-box;height:50px;padding:0 18px 0 46px;border:1px solid var(--line);border-radius:25px;background:#fff;color:var(--ink);font:400 16px var(--body);-webkit-appearance:none;appearance:none}
+.finder input::placeholder{color:var(--muted);opacity:1}
+.finder input:focus{outline:2px solid var(--aqua);outline-offset:1px}
+.tags{display:flex;flex-wrap:wrap;gap:8px}
+.finder .tags{margin-top:16px}
+.tag{display:inline-flex;align-items:center;min-height:38px;padding:0 15px;border:1px solid var(--line);border-radius:19px;background:#fff;color:var(--ink);font:500 14px var(--body);text-decoration:none;cursor:pointer}
+.tag::first-letter{text-transform:uppercase}
+.tag:hover{border-color:var(--aqua-dk)}
+.tag:focus-visible{outline:2px solid var(--aqua);outline-offset:2px}
+.tag[aria-pressed=true]{background:var(--navy);border-color:var(--navy);color:var(--cream)}
+.tag.more-tags{background:none;color:var(--aqua-dk)}
+.finder .count{min-height:20px;margin:14px 0 0;font-size:14px;color:var(--muted)}
+.finder:not([hidden])+.posts{padding-top:14px}
+.noposts{padding:10px 0 80px;color:var(--muted)}
+.noposts button{border:0;background:none;padding:0;font:600 16px var(--body);color:var(--aqua-dk);text-decoration:underline;cursor:pointer}
+.post .ptags{display:flex;flex-wrap:wrap;gap:2px 10px;font-size:13px;color:var(--muted)}
+.post-tags{margin-top:32px}
