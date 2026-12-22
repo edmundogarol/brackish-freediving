@@ -207,7 +207,7 @@ input[type=number]{width:64px;padding:6px 8px;border-radius:8px;border:1px solid
 <header>
   <div class="logo">
     <a class="home" href="/" title="Brackish Freediving home"><img src="/assets/brand/logo-dark-notag.svg" alt="Brackish Freediving"></a>
-    <span class="bdl">DIVE LAB</span> <small>for Garmin Descent · v4.23</small>
+    <span class="bdl">DIVE LAB</span> <small>for Garmin Descent · v4.24</small>
   </div>
   <nav class="tabs"><button class="tab on" data-tab="stats">📊 Stats</button><button class="tab" data-tab="video">🎬 Video</button></nav>
   <span class="spacer"></span>
@@ -617,17 +617,17 @@ function render(){
       <div><div class="big">${f1(deepest.maxD)}<small> m</small></div><div class="muted">deepest this session ${B.deep===deepest?'<span class="badge pb">★ PB</span>':''}</div></div>
       ${stat('Dives',dives.length)}${stat('Longest',fmtDur(longest.dur))}${stat('Underwater',fmtDur(under))}${stat('Avg rest',sis.length?fmtDur(sis.reduce((a,b)=>a+b,0)/sis.length):'–')}
     </div>
-    <div id="ov"></div>${dives.length>1?'<div class="note">Click a dive to open it.</div>':''}
+    <div id="ov"></div>
+  </div>
+  <div class="card"><p class="eyebrow">All dives this session${dives.length>1?' · tap one to open it':''}</p><div class="tablewrap"><table><thead><tr>
+    <th>#</th><th>Time</th><th>Depth</th><th>Duration</th><th>Down</th><th>Up</th><th>Last 10 m</th><th>Bottom</th><th>Rest before</th>${hasHR?'<th>HR</th>':''}</tr></thead>
+    <tbody>${dives.map(d=>`<tr data-n="${d.n}" class="click ${d.n===state.dive?'sel':''}"><td>${d.n}${B.deep===d?' <span class="badge pb">PB</span>':''}</td><td>${fmtClockS(d.tStart)}</td><td><b>${f1(d.maxD)} m</b></td><td>${fmtElapsed(d.dur)}</td><td>${f2(d.descV)} m/s</td><td>${f2(d.ascV)} m/s</td><td>${d.last10?f2(d.last10)+' m/s':'–'}</td><td>${fmtDur(d.bottom)}</td><td>${d.si==null?'–':fmtDur(d.si)}${d.shortSI?' <span class="badge warn">short</span>':''}</td>${hasHR?`<td>${d.hrPre??'–'} → ${d.hrMin??'–'}</td>`:''}</tr>`).join('')}</tbody></table></div>
+    <div class="note">Down/up are average speeds. Bottom = time within about 3% of max depth. "Short" rest = under twice the previous dive time.</div>
   </div>
   <div class="card" id="diveCard"></div>
   <div class="grid2">
     <div class="card" id="insCard"></div>
     <div class="card" id="splitCard"></div>
-  </div>
-  <div class="card"><p class="eyebrow">All dives this session</p><div class="tablewrap"><table><thead><tr>
-    <th>#</th><th>Time</th><th>Depth</th><th>Duration</th><th>Down</th><th>Up</th><th>Last 10 m</th><th>Bottom</th><th>Rest before</th>${hasHR?'<th>HR</th>':''}</tr></thead>
-    <tbody>${dives.map(d=>`<tr data-n="${d.n}" class="click ${d.n===state.dive?'sel':''}"><td>${d.n}${B.deep===d?' <span class="badge pb">PB</span>':''}</td><td>${fmtClockS(d.tStart)}</td><td><b>${f1(d.maxD)} m</b></td><td>${fmtElapsed(d.dur)}</td><td>${f2(d.descV)} m/s</td><td>${f2(d.ascV)} m/s</td><td>${d.last10?f2(d.last10)+' m/s':'–'}</td><td>${fmtDur(d.bottom)}</td><td>${d.si==null?'–':fmtDur(d.si)}${d.shortSI?' <span class="badge warn">short</span>':''}</td>${hasHR?`<td>${d.hrPre??'–'} → ${d.hrMin??'–'}</td>`:''}</tr>`).join('')}</tbody></table></div>
-    <div class="note">Down/up are average speeds. Bottom = time within about 3% of max depth. "Short" rest = under twice the previous dive time.</div>
   </div>`;
   const ts=S.map(x=>x.t);
   chart($('#ov'),ts,[{label:'Depth (m)',tipLabel:'Depth',values:S.map(x=>x.d),color:col('--s-depth'),invert:true,min:0,area:true,fmt:v=>f1(v)+' m',h:130}],
