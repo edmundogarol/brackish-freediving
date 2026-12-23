@@ -98,3 +98,4 @@
 .cm-note{margin:14px 0;font-size:14px;color:var(--muted)}
 .cm-err{margin:0 0 14px;color:#b3371a;font-weight:600}
 .cm-err[hidden]{display:none}
+.cm-ask{margin:6px 0 0;color:var(--muted)}

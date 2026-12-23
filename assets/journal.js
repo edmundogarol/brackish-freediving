@@ -85,6 +85,8 @@
       '<div class="cm-trap" aria-hidden="true"><label>Website<input name="website" tabindex="-1" autocomplete="off"></label></div>'+
       '<p class="cm-note">Comments appear once approved. Your email is never shown.</p>'+
       '<p class="cm-err" role="alert" hidden></p><button class="btn dark">Post comment</button></form>';
+    var question=box.getAttribute('data-question'); // optional, set per article
+    if(question) sec.querySelector('.cm-form h3').insertAdjacentElement('afterend',el('p','cm-ask',question));
     box.parentNode.insertBefore(sec,box);
     var list=sec.querySelector('.cm-list'), form=sec.querySelector('form'), err=sec.querySelector('.cm-err'), btn=sec.querySelector('button');
 
