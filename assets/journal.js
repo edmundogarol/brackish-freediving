@@ -1,4 +1,4 @@
-/* Journal: tag filters on the list page, tags and related articles on each post.
+/* Journal: tag filters on the list page; tags, comments and related articles on each post.
    The cards in /journal/index.html are the only list, and each card's data-tags is the only place tags are set.
    Adding a card there is enough for the filters and older posts to pick up the new one. */
 (function(){
@@ -44,6 +44,7 @@
 
   function postPage(){
     var MAX=3, here=slug(location.pathname);
+    comments(here);
     getDoc('/journal/').then(function(doc){
       var cards=cardsIn(doc);
       var self=cards.filter(function(c){ return slug(c.getAttribute('href'))===here; })[0];
@@ -71,5 +72,57 @@
       });
       box.appendChild(list); box.hidden=false;
     }).catch(function(){ /* the section stays hidden */ });
+  }
+
+  /* Comments: saved on the sheet's Comments tab as Pending; only Approved ones come back. API_URL is in brackish.js. */
+  function comments(here){
+    var sec=el('section','comments'); sec.id='comments';
+    sec.innerHTML='<h2>Comments</h2><div class="cm-list" aria-live="polite"></div>'+
+      '<form class="cm-form"><h3>Leave a comment</h3>'+
+      '<label for="cm-text">Your comment</label><textarea id="cm-text" name="text" rows="5" maxlength="1500" required placeholder="A question, a tip, or your own experience"></textarea>'+
+      '<div class="cm-two"><div><label for="cm-name">Name</label><input id="cm-name" name="name" maxlength="60" required autocomplete="name"></div>'+
+      '<div><label for="cm-email">Email (optional)</label><input id="cm-email" name="email" type="email" maxlength="120" autocomplete="email"></div></div>'+
+      '<div class="cm-trap" aria-hidden="true"><label>Website<input name="website" tabindex="-1" autocomplete="off"></label></div>'+
+      '<p class="cm-note">Comments appear once approved. Your email is never shown.</p>'+
+      '<p class="cm-err" role="alert" hidden></p><button class="btn dark">Post comment</button></form>';
+    box.parentNode.insertBefore(sec,box);
+    var list=sec.querySelector('.cm-list'), form=sec.querySelector('form'), err=sec.querySelector('.cm-err'), btn=sec.querySelector('button');
+
+    function day(ymd){ return new Date(ymd+'T12:00:00+08:00').toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'Asia/Manila'}); }
+    function item(c){
+      var d=el('div','cm'), by=el('div','cm-by'); by.appendChild(el('b','',c.name)); if(c.date) by.appendChild(el('span','',day(c.date)));
+      d.appendChild(by); d.appendChild(el('p','',c.text));
+      if(c.reply){ var r=el('div','cm-reply'); r.appendChild(el('b','','Coach Edmundo')); r.appendChild(el('p','',c.reply)); d.appendChild(r); }
+      return d;
+    }
+    fetch(API_URL+'?comments='+encodeURIComponent(here)).then(function(r){ return r.json(); }).then(function(j){
+      if(!j.ok||!Array.isArray(j.comments)) return;
+      if(j.comments.length) sec.querySelector('h2').textContent='Comments ('+j.comments.length+')';
+      else list.appendChild(el('p','cm-none','No comments yet. Be the first.'));
+      j.comments.forEach(function(c){ list.appendChild(item(c)); });
+    }).catch(function(){ /* the form still works without the list */ });
+
+    form.addEventListener('submit',function(ev){
+      ev.preventDefault(); if(btn.disabled) return;
+      var f=form.elements, h1=document.querySelector('.article h1');
+      err.hidden=true;
+      if(!f.text.value.trim()||!f.name.value.trim()){ err.textContent='Please add your name and a comment.'; err.hidden=false; return; }
+      btn.disabled=true; btn.textContent='Sending…';
+      var data={comment:true,post:here,title:h1?h1.textContent.trim():here,text:f.text.value,name:f.name.value,email:f.email.value,website:f.website.value};
+      fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(data)}).then(function(r){ return r.json(); }).then(function(res){
+        if(res.ok&&res.status==='comment'){
+          send('comment_sent',{post:here});
+          var done=el('div','cm-done'); done.tabIndex=-1;
+          done.appendChild(el('h3','','Thanks for your comment')); done.appendChild(el('p','','It will appear here once approved.'));
+          form.replaceWith(done); done.focus(); return;
+        }
+        // an older backend answers with its booking error, which asks for a mobile number
+        fail(res.error&&!/mobile/.test(res.error)?res.error:'');
+      }).catch(function(){ fail(''); });
+      function fail(msg){
+        err.textContent=msg||'Your comment was not sent. Please try again in a moment.'; err.hidden=false;
+        btn.disabled=false; btn.textContent='Post comment';
+      }
+    });
   }
 })();

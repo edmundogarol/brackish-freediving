@@ -77,3 +77,24 @@
 .tagbar{padding-top:32px}
 .tagbar:not([hidden])+.posts{padding-top:28px}
 .body blockquote small{display:block;margin-top:8px;font:400 16px/1.5 var(--body,"DM Sans",sans-serif);color:var(--muted)}
+/* comments (filled by journal.js) */
+.comments{max-width:700px;margin:0 auto;padding:0 22px 64px}
+.comments h2{font-size:28px;text-transform:uppercase;margin-bottom:16px}
+.comments h3{font-size:24px}
+.cm{padding:18px 0;border-top:1px solid var(--line)}
+.cm-by{display:flex;flex-wrap:wrap;gap:2px 10px;align-items:baseline;font-size:15px}.cm-by span{color:var(--muted);font-size:14px}
+.cm p{margin:6px 0 0;white-space:pre-line;overflow-wrap:anywhere}
+.cm-reply{margin-top:14px;padding:12px 16px;background:#e3f5f2;border-radius:12px;font-size:15px}
+.cm-none{margin:0;color:var(--muted)}
+.cm-form,.cm-done{margin-top:20px;background:#fff;border:1px solid var(--line);border-radius:18px;padding:22px}
+.cm-done:focus{outline:none}.cm-done p{margin:6px 0 0;color:var(--muted)}
+.cm-form label{display:block;font-weight:600;font-size:14px;margin:14px 0 6px}
+.cm-form input,.cm-form textarea{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;font:inherit;font-size:16px;background:#fff;color:var(--ink)}
+.cm-form textarea{resize:vertical}
+.cm-form input:focus-visible,.cm-form textarea:focus-visible{outline:2px solid var(--aqua);outline-offset:1px}
+.cm-two{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+@media(max-width:560px){.cm-two{grid-template-columns:1fr}}
+.cm-trap{position:absolute;left:-9999px}
+.cm-note{margin:14px 0;font-size:14px;color:var(--muted)}
+.cm-err{margin:0 0 14px;color:#b3371a;font-weight:600}
+.cm-err[hidden]{display:none}

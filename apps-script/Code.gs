@@ -13,6 +13,9 @@
  *  - "Reviews" tab: gear reviews from the website land here as "Pending".
  *    Change Status to "Approved" to show one on the gear page ("Hidden" to take it down).
  *    The tab is created automatically with the first review.
+ *
+ *  - "Comments" tab: comments on Journal articles, same idea. "Approved" shows one under its article.
+ *    Type in "Your reply" to answer publicly. The tab is created with the first comment.
  */
 
 var TZ = 'Asia/Manila';
@@ -24,6 +27,8 @@ var EV_HEAD = ['ID (auto)', 'Type', 'Name', 'Location', 'Start date', 'End date'
 var REVIEWS = 'Reviews';
 var RV_STATUSES = ['Pending', 'Approved', 'Hidden'];
 var RV_HEAD = ['Received', 'Item ID', 'Item', 'Stars', 'Name', 'Review', 'Email (private)', 'Status'];
+var COMMENTS = 'Comments';
+var CM_HEAD = ['Received', 'Article ID', 'Article', 'Name', 'Comment', 'Email (private)', 'Status', 'Your reply (public)'];
 var BK_HEAD = ['Received', 'Event ID', 'Event', 'Event date', 'Name', 'Email', 'Mobile', 'Spots', 'Level', 'Notes', 'Status'];
 
 /* ---------- Sheet menu & setup ---------- */
@@ -104,6 +109,7 @@ function onEdit(e) {
 
 function doGet(e) {
   if (e && e.parameter && e.parameter.reviews) return json_({ ok: true, reviews: listReviews_() });
+  if (e && e.parameter && e.parameter.comments) return json_({ ok: true, comments: listComments_(e.parameter.comments) });
   return json_({ ok: true, events: listEvents_() });
 }
 
@@ -112,6 +118,7 @@ function doPost(e) {
   try {
     var b = JSON.parse(e.postData.contents);
     if (b.review) return b.website ? json_({ ok: true, status: 'review' }) : review_(b, lock); // spam trap
+    if (b.comment) return b.website ? json_({ ok: true, status: 'comment' }) : comment_(b, lock); // spam trap
     if (b.website) return json_({ ok: true, status: 'held' });            // spam trap
     var name = clean_(b.name, 80), email = clean_(b.email, 120), phone = clean_(b.phone, 40);
     var spots = Math.max(1, Math.min(10, parseInt(b.spots, 10) || 1));
@@ -244,6 +251,74 @@ function reviewsSheet_() {
   return sh;
 }
 
+/** A comment on a Journal article. Saved as Pending; only rows set to Approved appear on the website. */
+function comment_(b, lock) {
+  var c = {
+    post: String(b.post || ''), title: clean_(b.title, 120), name: clean_(b.name, 60),
+    email: clean_(b.email, 120), text: cleanLines_(b.text, 1500)
+  };
+  if (!/^[a-z0-9-]{1,100}$/.test(c.post)) return json_({ ok: false, error: 'Something went wrong. Please refresh and try again.' });
+  if (!c.name || !c.text) return json_({ ok: false, error: 'Please add your name and a comment.' });
+  if (c.email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(c.email)) return json_({ ok: false, error: 'Please check your email address, or leave it blank.' });
+  lock.waitLock(20000);
+  var sh = commentsSheet_();
+  sh.appendRow([new Date(), c.post, safe_(c.title), safe_(c.name), safe_(c.text), safe_(c.email), 'Pending', '']);
+  SpreadsheetApp.flush();
+  lock.releaseLock();
+  // The comment is already saved, so an email problem must not look like a failed comment.
+  // Keep some of the daily email allowance free for bookings.
+  try {
+    if (MailApp.getRemainingDailyQuota() > 30) {
+      var mail = {
+        to: ownerEmail_(),
+        subject: 'New comment: ' + (c.title || c.post) + ' – ' + c.name,
+        body: [
+          c.name + ' commented on "' + (c.title || c.post) + '":', '', c.text, '',
+          'To show it under the article, set Status to Approved on the Comments tab:',
+          SpreadsheetApp.getActive().getUrl() + '#gid=' + sh.getSheetId(), '',
+          c.email ? 'Reply to this email to reach ' + c.name + ' privately.' : 'They did not leave an email address.'
+        ].join('\n')
+      };
+      if (c.email) mail.replyTo = c.email;
+      MailApp.sendEmail(mail);
+    }
+  } catch (_) {}
+  return json_({ ok: true, status: 'comment' });
+}
+
+/** Approved comments on one article, oldest first. Email is never sent to the website. */
+function listComments_(post) {
+  var sh = SpreadsheetApp.getActive().getSheetByName(COMMENTS);
+  if (!sh || sh.getLastRow() < 2) return [];
+  return sh.getRange(2, 1, sh.getLastRow() - 1, CM_HEAD.length).getValues()
+    .filter(function (r) { return String(r[1]) === String(post) && String(r[6]).trim().toLowerCase() === 'approved'; })
+    .map(function (r) {
+      return {
+        name: String(r[3]).replace(/^'/, ''), text: String(r[4]).replace(/^'/, ''),
+        date: ymd_(r[0]), reply: String(r[7]).trim()
+      };
+    });
+}
+
+/** Creates the Comments tab (headers, Status dropdown, colours) if it isn't there yet. */
+function commentsSheet_() {
+  var ss = SpreadsheetApp.getActive();
+  var sh = ss.getSheetByName(COMMENTS);
+  if (sh) return sh;
+  sh = ss.insertSheet(COMMENTS);
+  sh.getRange(1, 1, 1, CM_HEAD.length).setValues([CM_HEAD]);
+  style_(sh, CM_HEAD.length, [140, 120, 240, 150, 380, 200, 100, 320]);
+  sh.getRange('A2:A').setNumberFormat('d mmm yyyy h:mm am/pm');
+  sh.getRange('E2:E').setWrap(true);
+  sh.getRange('H2:H').setWrap(true);
+  sh.getRange('G2:G').setDataValidation(SpreadsheetApp.newDataValidation().requireValueInList(RV_STATUSES, true).build());
+  sh.setConditionalFormatRules([['Pending', '#fef3c7'], ['Approved', '#dcfce7'], ['Hidden', '#f3f4f6']].map(function (r) {
+    return SpreadsheetApp.newConditionalFormatRule().whenTextEqualTo(r[0]).setBackground(r[1])
+      .setRanges([sh.getRange('G2:G')]).build();
+  }));
+  return sh;
+}
+
 /* ---------- Helpers ---------- */
 
 function listEvents_() {
@@ -317,6 +392,11 @@ function ymd_(v) {
 function clean_(s, max) {
   var t = String(s == null ? '' : s).replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, max);
   return t;
+}
+/** Like clean_, but keeps line breaks (at most one blank line in a row). */
+function cleanLines_(s, max) {
+  return String(s == null ? '' : s).replace(/\r\n?/g, '\n').replace(/[\u0000-\u0009\u000b-\u001f]/g, ' ')
+    .replace(/\n\s*\n/g, '\n\n').trim().slice(0, max);
 }
 function safe_(t) { return /^[=+\-@]/.test(t) ? "'" + t : t; } // never let typed text become a sheet formula
 function nice_(ymd) { return ymd ? Utilities.formatDate(new Date(ymd + 'T12:00:00+08:00'), TZ, 'EEE d MMM yyyy') : ''; }
