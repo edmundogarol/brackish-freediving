@@ -5,6 +5,7 @@ Website for [brackishfreediving.com](https://brackishfreediving.com): courses, c
 - `index.html` home page, `events.html` calendar and events list
 - `assets/` styles, script, brand art and photos
 - `apps-script/Code.gs` the Google Apps Script behind the "Brackish Schedule" sheet (events, bookings, emails)
+- `apps-script/ArticleViews.gs` second script file in the same sheet: fills the "Article views" tab from Google Analytics every hour (setup steps at the top of the file)
 
 Events are managed in the Google Sheet. Pushing to `main` deploys the site on Vercel.
 
