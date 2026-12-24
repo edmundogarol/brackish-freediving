@@ -99,3 +99,9 @@
 .cm-err{margin:0 0 14px;color:#b3371a;font-weight:600}
 .cm-err[hidden]{display:none}
 .cm-ask{margin:6px 0 0;color:var(--muted)}
+/* small results table in a post */
+.body table.days{width:100%;border-collapse:collapse;margin:0 0 1.15em;font-size:16px;line-height:1.4}
+.body .days th{font:600 13px var(--head);letter-spacing:.12em;text-transform:uppercase;text-align:left;color:var(--aqua-dk)}
+.body .days th,.body .days td{padding:10px 12px 10px 0;border-bottom:1px solid var(--line);vertical-align:top}
+.body .days small{display:block;color:var(--muted);white-space:nowrap}
+.article .hero figcaption{font-size:14px;color:var(--muted);margin-top:8px;padding:0 22px}@media(min-width:740px){.article .hero figcaption{padding:0}}
